@@ -1,0 +1,13 @@
+# Ignore everything
+python3venv
+report/*
+!report/report.pdf
+
+# But not these files:
+!.gitignore
+!README*
+!*.ipynb
+!*.tex
+references.bib
+!*.png
+!*.jpg
