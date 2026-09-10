@@ -11,3 +11,4 @@ report/*
 references.bib
 !*.png
 !*.jpg
+!*.bib
