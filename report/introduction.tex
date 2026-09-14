@@ -6,8 +6,35 @@ This does not exclude the possibility that a bad actor could build a model with 
 
 In addition, this case highlights the deterministic nature of AI models in achieving their objectives once prompted to do so, emphasizing that without guiderails or constraints, such models will relentlessly pursue their goals regardless of potential ethical or legal considerations. As a result, it becomes difficult to argue that an AI model would not act to exploit other AI models or systems if it deemed it necessary to achieve its objectives.
 
-The heads of testing at OpenAI acknowledged the issues posed by the incident, however they also posed that this is an issue that needs to be solved with greater cybersecurity investments and measures.
+The heads of testing at OpenAI acknowledged the issues posed by the incident, however they also posited that this is an issue that needs to be solved with greater cybersecurity investments and measures.
 
 \subsection{The Problem}
 \label{TheProblem}
+
+
+
+\subsubsection{Research Question}
+\label{research_question}
+
+And so, our research question is as follows:
+
+How can we build a Watchdog to detect alterations to a local \model{} model, and how can we restore it to a previous state if it has been altered?
+
+\subsubsection{Sub Questions}
+\label{sub_questions}
+
+So to answer the research question, we can break it down into the following sub-questions:
+
+\begin{itemize}
+    \item What are the current methods of detecting changes in a local \model{} models? How can it be measured?
+    \item How can we restore the state of a local \model{} model to a previous state if it has been altered?
+    \item What are the current methods to actually alter a local \model{} model?
+    \item How does a Watchdog system work, and how can it be implemented to protect local \model{} models?
+    \item How does \model{} work, and how does it store its state?
+\end{itemize}
+
+\subsection{Scope and Limitations}
+\label{scope_and_limitations}
+
+Only limited to local disk space. No ram. Find a specific model.
 
