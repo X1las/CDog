@@ -1,0 +1,26 @@
+# -*- mode: ruby -*-
+# Isolated sandbox VM for running bit-flip attack simulations on local models
+
+# Memory and CPU Thread allocation
+VM_MEMORY = (ENV["CDOG_VM_MEMORY"] || 4096).to_i
+VM_CPUS   = (ENV["CDOG_VM_CPUS"] || 4).to_i
+
+# Vagrant configurations for the sandbox VM
+Vagrant.configure("2") do |config|
+  config.vm.box = "debian/bookworm64"
+  config.vm.hostname = "cdog-sandbox"
+
+  # VirtualBox-specific configuration for the sandbox VM.
+  config.vm.provider "virtualbox" do |vb|
+    vb.name = "cdog-sandbox"
+    vb.memory = VM_MEMORY
+    vb.cpus = VM_CPUS
+    # No GPU passthrough - Intended model should be small enough to run on CPU efficiently.
+  end
+
+  # Loads the provisioning script for setting up the sandbox environment on first `vagrant up`.
+  config.vm.provision "shell", path: "provision.sh", privileged: false
+end
+
+# Snapshot this clean state after first `vagrant up` so experiments can be
+# reverted with `vagrant snapshot restore clean`.

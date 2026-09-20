@@ -2,6 +2,7 @@
 python3venv
 report/*
 !report/report.pdf
+vm/.vagrant/
 
 # But not these files:
 !.gitignore
