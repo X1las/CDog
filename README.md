@@ -39,6 +39,11 @@ After testing:
 ```bash
 vagrant snapshot restore clean
 ```
+To stop the VM:
+
+```bash
+vagrant halt
+```
 
 To tear down the VM entirely:
 
