@@ -1,21 +1,22 @@
 #!/usr/bin/env bash
-# Provisions the CDog sandbox VM: build tools, llama.cpp (CPU build), and a
-# Python venv for manipulating GGUF model weights (bit-flip experiments).
+# Provisions the sandbox VM: Ollama, and a python venv for manipulating GGUF model weights (bit-flip experiments).
+
 set -euo pipefail
 
+# Update package lists and install dependencies.
 sudo apt-get update
 sudo apt-get install -y --no-install-recommends \
-    build-essential cmake git curl \
+    git curl zstd \
     python3 python3-pip python3-venv
 
-LLAMA_DIR="$HOME/llama.cpp"
-if [ ! -d "$LLAMA_DIR" ]; then
-    git clone --depth 1 https://github.com/ggml-org/llama.cpp.git "$LLAMA_DIR"
+# Install Ollama if not already installed and pull the qwen3.5 model.
+if ! command -v ollama >/dev/null 2>&1; then
+    curl -fsSL https://ollama.com/install.sh | sudo sh
 fi
-cmake -S "$LLAMA_DIR" -B "$LLAMA_DIR/build" -DCMAKE_BUILD_TYPE=Release -DGGML_CUDA=OFF
-cmake --build "$LLAMA_DIR/build" --config Release -j "$(nproc)"
+sudo systemctl enable --now ollama
 ollama pull qwen3.5:0.8b
 
+# Set up and activate the Python virtual environment for GGUF model manipulation.
 VENV_DIR="$HOME/venv"
 python3 -m venv "$VENV_DIR"
 source "$VENV_DIR/bin/activate"
@@ -24,4 +25,4 @@ pip install numpy gguf huggingface_hub
 
 echo "source \$HOME/venv/bin/activate" >> "$HOME/.bashrc"
 
-echo "Provisioning complete. llama.cpp built at $LLAMA_DIR/build, Python venv at $VENV_DIR."
+echo "Provisioning complete. Python venv at $VENV_DIR."

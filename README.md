@@ -26,7 +26,7 @@ vagrant ssh
 
 Inside the VM:
 
-- llama.cpp is built at `~/llama.cpp/build`
+- Ollama is installed and running as a systemd service, with the `qwen3.5:0.8b` model pulled
 - a Python venv with `numpy`, `gguf`, `huggingface_hub` is active by default
 
 Take a snapshot once provisioning finishes so you can always revert after an experiment:
