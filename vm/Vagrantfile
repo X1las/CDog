@@ -10,6 +10,11 @@ Vagrant.configure("2") do |config|
   config.vm.box = "debian/bookworm64"
   config.vm.hostname = "cdog-sandbox"
 
+  # Make the repo's code/ scripts available inside the VM at /cdog-code.
+  # Model files are kept out of this sync (downloaded/generated inside the VM
+  # only) so multi-GB weights never round-trip through the host repo.
+  config.vm.synced_folder "../code", "/cdog-code"
+
   # VirtualBox-specific configuration for the sandbox VM.
   config.vm.provider "virtualbox" do |vb|
     vb.name = "cdog-sandbox"
