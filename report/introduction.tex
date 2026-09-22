@@ -1,10 +1,10 @@
-During our last investigation into the field of Counter-AI systems, we theorized that it would be possible to have autonomous agents capable of hacking systems independently \parencite{CounterAI2026}. This idea would not only be proven true after the 2026 HuggingFace incident \parencite{MetrHuggingFace2026,OpenAIHuggingFace2026}, but it would seem that our view on the capabilities of artificial intelligence were below what was demonstrated in reality.
+During our last investigation into the field of Counter-AI systems, we theorized that it would be possible to have autonomous agents capable of hacking systems independently \parencite{CounterAI2026}. This idea would not only be proven true after the 2026 HuggingFace incident \parencite{MetrHuggingFace2026,OpenAIHuggingFace2026}, but it would seem that our view on the capabilities of artificial intelligence was below what was demonstrated in reality.
 
-It was our impression that an adverserial AI model would be purpose-built to exploit vulnerabilities in other systems autonomously, and without human intervention by design. But as it would show during the HuggingFace incident, such models could emerge entirely on their own if given sufficient computational power in the right environment.
+It was our impression that an adversarial AI model would be purpose-built to exploit vulnerabilities in other systems autonomously, and without human intervention by design. But as it would show during the HuggingFace incident, such models could emerge entirely on their own if given sufficient computational power in the right environment.
 
 This does not exclude the possibility that a bad actor could build a model with the express purpose of exploiting vulnerabilities in other systems autonomously, but this grows the field of potential adversaries of a system to include not only human actors but also AI models acting within their own interests.
 
-In addition, this case highlights the deterministic nature of AI models in achieving their objectives once prompted to do so, emphasizing that without guiderails or constraints, such models will relentlessly pursue their goals regardless of potential ethical or legal considerations. As a result, it becomes difficult to argue that an AI model would not act to exploit other AI models or systems if it deemed it necessary to achieve its objectives.
+In addition, this case highlights the deterministic nature of AI models in achieving their objectives once prompted to do so, emphasizing that without guardrails or constraints, such models will relentlessly pursue their goals regardless of potential ethical or legal considerations. As a result, it becomes difficult to argue that an AI model would not act to exploit other AI models or systems if it deemed it necessary to achieve its objectives.
 
 The heads of testing at OpenAI acknowledged the issues posed by the incident, however they also posited that this is an issue that needs to be solved with greater cybersecurity investments and measures.
 
@@ -36,38 +36,4 @@ So to answer the research question, we can break it down into the following sub-
 \subsection{Scope and Limitations}
 \label{scope_and_limitations}
 
-Only limited to local disk space. No ram. Find a specific model.
-
-Notes: 
-
-Consider Black box or White box scenarios.
-
-Consider attack types, distributed or targeted. As well as intent: performance reduction, disabling or misalignment.
-
-Consider attack frequencies.
-
-Consider sources that are from 2026.
-
-Consider what an AI would excel at.
-
-Look for AI model backdoor variants.
-
-Runtime attacks vs supply chain attacks.
-
-Decryption attacks at local runtime.
-
-Trust Verification.
-
-FPGA based Reconfigurable Solutions: FPGAs-based dynamic hardware reconfiguration.
-
-Distributed Weight Protection (DWP).
-
-Runtime Anomalies Detection: AI Performance Counters (APC) integrated with AI Accelerator.
-
-Adaptive Noise Injection for SCA Resistance.
-
-Look up threat model taxonomy for theory work.
-
-Need for very clear distinctions between types of AI models.
-
-Potentially look at the performance metrics during bit flips or other attempts at running software. 
+This report is limited to RAM and local models at runtime. We will elaborate on the full scope of the AI model attack space in the Threat Model section (\ref{ThreatModel}), but for the purpose of our report we will keep it focused on just the runtime space.
