@@ -4,14 +4,14 @@ It was our impression that an adversarial AI model would be purpose-built to exp
 
 This does not exclude the possibility that a bad actor could build a model with the express purpose of exploiting vulnerabilities in other systems autonomously, but this grows the field of potential adversaries of a system to include not only human actors but also AI models acting within their own interests.
 
-In addition, this case highlights the deterministic nature of AI models in achieving their objectives once prompted to do so, emphasizing that without guardrails or constraints, such models will relentlessly pursue their goals regardless of potential ethical or legal considerations. As a result, it becomes difficult to argue that an AI model would not act to exploit other AI models or systems if it deemed it necessary to achieve its objectives.
+In addition, this case highlights the (deterministic) nature of AI models in achieving their objectives once prompted to do so, emphasizing that without guardrails or constraints, such models will relentlessly pursue their goals regardless of potential ethical or legal considerations. As a result, it becomes difficult to argue that an AI model would not act to exploit other AI models or systems if it deemed it necessary to achieve its objectives.
 
 The heads of testing at OpenAI acknowledged the issues posed by the incident, however they also posited that this is an issue that needs to be solved with greater cybersecurity investments and measures.
 
 \subsection{The Problem}
 \label{TheProblem}
 
-As such, the overarching problematique revolves around what threats autonomous AI systems could pose to other systems. Specifically, we are concerned with the potential for these systems to alter or compromise other AI models, as these models are theorized to aid in cyber security measures, if not already actively doing so. This could make AI models critical infrastructure that now must also be protected from adversarial AI.
+As such, the overarching problematique revolves around what threats autonomous AI systems could pose to other systems. Specifically, what we are concerned with is the potential for these systems to alter or compromise other AI models, as these models are theorized to aid in cyber security measures, if not already actively doing so. This could make AI models critical infrastructure that now must also be protected from adversarial AI.
 
 Identifying what constitutes a harmful alteration, what angles of attack an adversarial AI could utilize, detecting when such alterations have occurred, and finding effective ways to mitigate or reverse these changes are central topics we hope to explore in this report.
 
@@ -20,8 +20,8 @@ Identifying what constitutes a harmful alteration, what angles of attack an adve
 
 With this broad problem area in mind, we attempt to narrow it down, and propose the following research question:
 
-- How can we execute and detect bitflips in local AI models at runtime, and what methods can be employed to mitigate or reverse such changes?
-%How can we build a Watchdog to detect alterations to a local \model{} model, and how can we restore it to a previous state if it has been altered?
+How can we execute and detect bitflips in local AI models at runtime, what could an adversarial AI model use that for, and what methods can be employed to mitigate or reverse such changes?
+% How can we build a Watchdog to detect alterations to a local \model{} model, and how can we restore it to a previous state if it has been altered?
 
 \subsubsection{Sub Questions}
 \label{sub_questions}
@@ -29,14 +29,21 @@ With this broad problem area in mind, we attempt to narrow it down, and propose 
 So to answer the research question, we can break it down into the following sub-questions:
 
 \begin{itemize}
-    \item What are the current methods of detecting changes in a local \model{} models? How can it be measured?
-    \item How can we restore the state of a local \model{} model to a previous state if it has been altered?
-    \item What are the current methods to actually alter a local \model{} model?
-    \item How does a Watchdog system work, and how can it be implemented to protect local \model{} models?
-    \item How does \model{} work, and how does it store its state?
+    \item How do bitflip attacks work, and does the process differ when executed on AI models, and if so how?
+    \item How does bitflip detection work in practice, and is it measurable on local models at runtime?
+    \item What could an adversarial AI model use bitflips for, what are the potential attack vectors and ramifications?
+    \item What are the current methods of mitigating or reversing bitflips in local AI models, and how might they perform against adversarial AI attacks?
+
+%    \item What are the current methods of detecting changes in a local \model{} models? How can it be measured?
+%    \item How can we restore the state of a local \model{} model to a previous state if it has been altered?
+%    \item What are the current methods to actually alter a local \model{} model?
+%    \item How does a Watchdog system work, and how can it be implemented to protect local \model{} models?
+%    \item How does \model{} work, and how does it store its state?
 \end{itemize}
 
 \subsection{Scope and Limitations}
 \label{scope_and_limitations}
 
-This report is limited to RAM and local models at runtime. We will elaborate on the full scope of the AI model attack space in the Threat Model section (\ref{ThreatModel}), but for the purpose of our report we will keep it focused on just the runtime space.
+This report is limited in scope to attacks that target AI models at runtime. Specifically, we are looking at bitflip attacks and DRAM memory when we speak of running these attacks. 
+
+The operating system used for the experiments and system contexts is Debian-based Linux. Potential commands and system configurations mentioned in this report are specific to this environment and may need adaptation for other operating systems.
