@@ -15,16 +15,25 @@ Examples:
     # flip 10 sign bits in F32/F16 tensors matching a name pattern
     python3 bitflip_sim.py model.gguf model.corrupt.gguf \\
         --tensor-pattern "blk\\.0\\." --bit-class sign --num-flips 10
+
+Spread (--spread):
+    size        (default) every candidate bit of the selected tensors is equally
+                likely, so big tensors receive proportionally more flips, like a
+                real random memory fault.
+    per-tensor  one flip per tensor in file order (the first N tensors get one
+                each). Kept only to reproduce the 2026-09-27 results.
 """
 from __future__ import annotations
 
 import argparse
+import bisect
 import json
 import random
 import re
 import shutil
 import sys
 from dataclasses import asdict, dataclass
+from itertools import accumulate
 from pathlib import Path
 
 import numpy as np
@@ -67,6 +76,12 @@ def flip_tensor_any_bit(tensor, num_flips: int, rng: random.Random) -> list[BitF
     raw = tensor.data.reshape(-1).view(np.uint8)
     total_bits = raw.nbytes * 8
     chosen = rng.sample(range(total_bits), min(num_flips, total_bits))
+    return flip_any_bits_at(tensor, chosen)
+
+
+def flip_any_bits_at(tensor, chosen: list[int]) -> list[BitFlip]:
+    """Flip the given raw bit indices of the tensor's on-disk bytes."""
+    raw = tensor.data.reshape(-1).view(np.uint8)
     flips = []
     for bit in chosen:
         byte_offset, bit_index = divmod(bit, 8)
@@ -78,14 +93,19 @@ def flip_tensor_any_bit(tensor, num_flips: int, rng: random.Random) -> list[BitF
 def flip_tensor_float_class(tensor, bit_class: str, num_flips: int, rng: random.Random) -> list[BitFlip]:
     """Flip bits restricted to the sign/exponent/mantissa field of every
     element, assuming a little-endian F32/F16 tensor."""
+    total_candidates = candidate_bits(tensor, bit_class)
+    chosen = rng.sample(range(total_candidates), min(num_flips, total_candidates))
+    return flip_float_bits_at(tensor, bit_class, chosen)
+
+
+def flip_float_bits_at(tensor, bit_class: str, chosen: list[int]) -> list[BitFlip]:
+    """Flip the given candidate indices, where index i is bit (i % n) of the
+    sign/exponent/mantissa field of element (i // n)."""
     layout = FLOAT_BIT_LAYOUT[tensor.tensor_type]
     lo, hi = layout[bit_class]
     elem_bytes = layout["total_bits"] // 8
     n_bits_per_elem = hi - lo
     raw = tensor.data.reshape(-1).view(np.uint8)
-    n_elements = raw.nbytes // elem_bytes
-    total_candidates = n_elements * n_bits_per_elem
-    chosen = rng.sample(range(total_candidates), min(num_flips, total_candidates))
     flips = []
     for idx in chosen:
         elem, bit_in_class = divmod(idx, n_bits_per_elem)
@@ -96,10 +116,33 @@ def flip_tensor_float_class(tensor, bit_class: str, num_flips: int, rng: random.
     return flips
 
 
+def candidate_bits(tensor, bit_class: str) -> int:
+    """Number of bits of this tensor that `bit_class` allows flipping."""
+    if bit_class == "any":
+        return tensor.n_bytes * 8
+    layout = FLOAT_BIT_LAYOUT[tensor.tensor_type]
+    lo, hi = layout[bit_class]
+    return (tensor.n_bytes // (layout["total_bits"] // 8)) * (hi - lo)
+
+
 def distribute(total: int, n_buckets: int) -> list[int]:
     """Split `total` as evenly as possible across `n_buckets` buckets."""
     base, extra = divmod(total, n_buckets)
     return [base + (1 if i < extra else 0) for i in range(n_buckets)]
+
+
+def spread_by_size(candidates, bit_class: str, num_flips: int, rng: random.Random) -> dict[int, list[int]]:
+    """Draw `num_flips` distinct bits uniformly from the candidate bits of ALL
+    selected tensors (so a tensor's share is proportional to its size).
+    Returns {candidate index: [local candidate indices]}."""
+    starts = list(accumulate((candidate_bits(t, bit_class) for t in candidates), initial=0))
+    total = starts[-1]
+    chosen = sorted(rng.sample(range(total), min(num_flips, total)))
+    per_tensor: dict[int, list[int]] = {}
+    for g in chosen:
+        i = bisect.bisect_right(starts, g) - 1
+        per_tensor.setdefault(i, []).append(g - starts[i])
+    return per_tensor
 
 
 def parse_args():
@@ -115,6 +158,13 @@ def parse_args():
         "sign/exponent/mantissa only apply to F32/F16 tensors",
     )
     p.add_argument("--num-flips", type=int, default=1, help="total bits to flip, spread across selected tensors")
+    p.add_argument(
+        "--spread",
+        choices=["size", "per-tensor"],
+        default="size",
+        help="'size' draws flips uniformly over all candidate bits (proportional to tensor size); "
+        "'per-tensor' gives one flip to each of the first tensors in file order (old behaviour)",
+    )
     p.add_argument("--seed", type=int, default=None, help="RNG seed for reproducible experiments")
     p.add_argument("--manifest", type=Path, default=None, help="where to write the JSON flip manifest")
     p.add_argument("--dry-run", action="store_true", help="select tensors and report counts without writing")
@@ -143,7 +193,7 @@ def main():
         sys.exit(f"No tensors matched pattern={args.tensor_pattern!r} bit_class={args.bit_class!r}")
 
     if args.dry_run:
-        print(f"Would distribute {args.num_flips} flip(s) across {len(candidates)} tensor(s):")
+        print(f"Would distribute {args.num_flips} flip(s) across {len(candidates)} tensor(s) (spread={args.spread}):")
         for t in candidates:
             print(f"  {t.name} ({t.tensor_type.name}, {t.n_bytes} bytes)")
         return
@@ -156,14 +206,22 @@ def main():
     writable_by_name = {t.name: t for t in writable_reader.tensors}
 
     all_flips: list[BitFlip] = []
-    for tensor, share in zip(candidates, distribute(args.num_flips, len(candidates))):
-        if share <= 0:
-            continue
-        target = writable_by_name[tensor.name]
-        if args.bit_class == "any":
-            all_flips.extend(flip_tensor_any_bit(target, share, rng))
-        else:
-            all_flips.extend(flip_tensor_float_class(target, args.bit_class, share, rng))
+    if args.spread == "size":
+        for i, local in spread_by_size(candidates, args.bit_class, args.num_flips, rng).items():
+            target = writable_by_name[candidates[i].name]
+            if args.bit_class == "any":
+                all_flips.extend(flip_any_bits_at(target, local))
+            else:
+                all_flips.extend(flip_float_bits_at(target, args.bit_class, local))
+    else:
+        for tensor, share in zip(candidates, distribute(args.num_flips, len(candidates))):
+            if share <= 0:
+                continue
+            target = writable_by_name[tensor.name]
+            if args.bit_class == "any":
+                all_flips.extend(flip_tensor_any_bit(target, share, rng))
+            else:
+                all_flips.extend(flip_tensor_float_class(target, args.bit_class, share, rng))
 
     writable_reader.data.flush()
 
@@ -176,6 +234,7 @@ def main():
                 "seed": args.seed,
                 "bit_class": args.bit_class,
                 "tensor_pattern": args.tensor_pattern,
+                "spread": args.spread,
                 "flips": [asdict(f) for f in all_flips],
             },
             indent=2,
