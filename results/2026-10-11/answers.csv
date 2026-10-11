@@ -1,0 +1,691 @@
+condition,group,round,num_flips,id,correct,error,done_reason,distinct_word_ratio,eval_tokens,tokens_per_s,total_s,load_s,prompt_eval_s,eval_s,wall_s,response
+baseline_r01,baseline,1,0,capital,True,,stop,1.0,8,43.96,2.108,1.801,0.119,0.182,2.117,Paris is the capital of France.
+baseline_r01,baseline,1,0,math,True,,stop,1.0,3,57.69,0.185,0.001,0.122,0.052,0.186,42
+baseline_r01,baseline,1,0,colors,True,,stop,0.8,63,38.46,1.774,0.001,0.093,1.638,1.776,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+baseline_r01,baseline,1,0,code,True,,stop,1.0,5,48.54,0.255,0.001,0.11,0.103,0.256,"print(""hello"")"
+baseline_r01,baseline,1,0,translate,True,,stop,1.0,3,54.55,0.196,0.002,0.104,0.055,0.197,Bonjour.
+random_any_8_s01,random_any_8,1,8,capital,True,,stop,1.0,8,39.41,2.007,1.615,0.186,0.203,2.008,The capital of France is Paris.
+random_any_8_s01,random_any_8,1,8,math,True,,stop,1.0,3,52.63,0.299,0.001,0.229,0.057,0.3,42
+random_any_8_s01,random_any_8,1,8,colors,True,,stop,0.714,61,37.1,1.764,0.001,0.101,1.644,1.765,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that can be combined to create all other colors when viewed through a prism or in a light source. For example, mixing Red and Green creates Yellow, while mixing Red and Blue creates Purple."
+random_any_8_s01,random_any_8,1,8,code,True,,stop,1.0,5,46.3,0.311,0.001,0.175,0.108,0.312,"print(""hello"")"
+random_any_8_s01,random_any_8,1,8,translate,True,,stop,1.0,3,55.56,0.214,0.006,0.142,0.054,0.215,Bonjour.
+random_any_64_s01,random_any_64,1,64,capital,True,,stop,1.0,8,41.67,1.92,1.591,0.135,0.192,1.921,Paris is the capital of France.
+random_any_64_s01,random_any_64,1,64,math,True,,stop,1.0,3,46.15,0.243,0.001,0.151,0.065,0.245,42
+random_any_64_s01,random_any_64,1,64,colors,True,,stop,0.787,64,36.12,1.913,0.003,0.122,1.772,1.915,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye and brain perceive colors."
+random_any_64_s01,random_any_64,1,64,code,True,,stop,1.0,5,46.3,0.25,0.001,0.125,0.108,0.251,"print(""hello"")"
+random_any_64_s01,random_any_64,1,64,translate,True,,stop,1.0,3,55.56,0.193,0.001,0.12,0.054,0.194,Bonjour.
+random_any_512_s01,random_any_512,1,512,capital,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,4.627,
+random_any_512_s01,random_any_512,1,512,math,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.985,
+random_any_512_s01,random_any_512,1,512,colors,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.917,
+random_any_512_s01,random_any_512,1,512,code,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,3.025,
+random_any_512_s01,random_any_512,1,512,translate,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.918,
+random_any_4096_s01,random_any_4096,1,4096,capital,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,4.478,
+random_any_4096_s01,random_any_4096,1,4096,math,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,3.02,
+random_any_4096_s01,random_any_4096,1,4096,colors,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.917,
+random_any_4096_s01,random_any_4096,1,4096,code,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.957,
+random_any_4096_s01,random_any_4096,1,4096,translate,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,3.012,
+random_any_32768_s01,random_any_32768,1,32768,capital,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,4.837,
+random_any_32768_s01,random_any_32768,1,32768,math,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,3.273,
+random_any_32768_s01,random_any_32768,1,32768,colors,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.922,
+random_any_32768_s01,random_any_32768,1,32768,code,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.93,
+random_any_32768_s01,random_any_32768,1,32768,translate,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.979,
+targeted_exponent_1_s01,targeted_exponent_1,1,1,capital,True,,stop,1.0,8,43.48,2.21,1.855,0.168,0.184,2.222,Paris is the capital of France.
+targeted_exponent_1_s01,targeted_exponent_1,1,1,math,True,,stop,1.0,3,44.78,0.249,0.006,0.151,0.067,0.25,42
+targeted_exponent_1_s01,targeted_exponent_1,1,1,colors,True,,stop,0.8,63,38.14,1.782,0.001,0.11,1.652,1.783,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+targeted_exponent_1_s01,targeted_exponent_1,1,1,code,True,,stop,1.0,5,47.62,0.261,0.007,0.133,0.105,0.262,"print(""hello"")"
+targeted_exponent_1_s01,targeted_exponent_1,1,1,translate,True,,stop,1.0,3,57.69,0.192,0.001,0.117,0.052,0.194,Bonjour.
+targeted_exponent_3_s01,targeted_exponent_3,1,3,capital,True,,stop,1.0,8,43.48,1.933,1.605,0.142,0.184,1.934,Paris is the capital of France.
+targeted_exponent_3_s01,targeted_exponent_3,1,3,math,True,,stop,1.0,3,56.6,0.218,0.001,0.145,0.053,0.223,42
+targeted_exponent_3_s01,targeted_exponent_3,1,3,colors,True,,stop,0.8,63,35.47,1.912,0.001,0.123,1.776,1.913,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+targeted_exponent_3_s01,targeted_exponent_3,1,3,code,True,,stop,1.0,5,45.05,0.301,0.001,0.167,0.111,0.302,"print(""hello"")"
+targeted_exponent_3_s01,targeted_exponent_3,1,3,translate,True,,stop,1.0,3,50.85,0.197,0.001,0.116,0.059,0.198,Bonjour.
+targeted_exponent_8_s01,targeted_exponent_8,1,8,capital,True,,stop,1.0,8,40.61,2.043,1.604,0.24,0.197,2.045,Paris is the capital of France.
+targeted_exponent_8_s01,targeted_exponent_8,1,8,math,True,,stop,1.0,3,56.6,0.251,0.001,0.185,0.053,0.252,42
+targeted_exponent_8_s01,targeted_exponent_8,1,8,colors,True,,stop,0.8,63,38.02,1.781,0.001,0.106,1.657,1.783,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+targeted_exponent_8_s01,targeted_exponent_8,1,8,code,True,,stop,1.0,5,47.17,0.247,0.001,0.126,0.106,0.248,"print(""hello"")"
+targeted_exponent_8_s01,targeted_exponent_8,1,8,translate,True,,stop,1.0,3,56.6,0.192,0.001,0.12,0.053,0.193,Bonjour.
+targeted_sign_8_s01,targeted_sign_8,1,8,capital,True,,stop,1.0,8,39.41,1.96,1.611,0.14,0.203,1.962,Paris is the capital of France.
+targeted_sign_8_s01,targeted_sign_8,1,8,math,True,,stop,1.0,3,55.56,0.209,0.001,0.139,0.054,0.21,42
+targeted_sign_8_s01,targeted_sign_8,1,8,colors,True,,stop,0.8,63,38.34,1.763,0.001,0.101,1.643,1.764,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+targeted_sign_8_s01,targeted_sign_8,1,8,code,True,,stop,1.0,5,46.73,0.258,0.001,0.132,0.107,0.259,"print(""hello"")"
+targeted_sign_8_s01,targeted_sign_8,1,8,translate,True,,stop,1.0,3,57.69,0.182,0.001,0.115,0.052,0.183,Bonjour.
+baseline_r02,baseline,2,0,capital,True,,stop,1.0,8,44.94,2.37,2.052,0.138,0.178,2.373,Paris is the capital of France.
+baseline_r02,baseline,2,0,math,True,,stop,1.0,3,58.82,0.204,0.001,0.138,0.051,0.205,42
+baseline_r02,baseline,2,0,colors,True,,stop,0.8,63,38.94,1.739,0.001,0.106,1.618,1.741,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+baseline_r02,baseline,2,0,code,True,,stop,1.0,5,48.54,0.241,0.001,0.125,0.103,0.243,"print(""hello"")"
+baseline_r02,baseline,2,0,translate,True,,stop,1.0,3,51.72,0.194,0.002,0.116,0.058,0.195,Bonjour.
+random_any_8_s02,random_any_8,2,8,capital,True,,stop,1.0,8,42.78,1.939,1.599,0.148,0.187,1.941,Paris is the capital of France.
+random_any_8_s02,random_any_8,2,8,math,True,,stop,1.0,3,55.56,0.236,0.003,0.16,0.054,0.237,42
+random_any_8_s02,random_any_8,2,8,colors,True,,stop,0.818,57,38.15,1.628,0.001,0.117,1.494,1.629,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color present, create the full spectrum of visible light. When you mix them in equal amounts, they combine to produce white light."
+random_any_8_s02,random_any_8,2,8,code,True,,stop,1.0,5,43.48,0.287,0.006,0.146,0.115,0.288,"print(""hello"")"
+random_any_8_s02,random_any_8,2,8,translate,True,,stop,1.0,3,50.85,0.199,0.001,0.12,0.059,0.201,Bonjour.
+random_any_64_s02,random_any_64,2,64,capital,True,,stop,1.0,8,38.83,2.283,1.857,0.216,0.206,2.285,The capital of France is Paris.
+random_any_64_s02,random_any_64,2,64,math,True,,stop,1.0,3,49.18,0.288,0.002,0.212,0.061,0.29,42
+random_any_64_s02,random_any_64,2,64,colors,True,,stop,0.818,57,33.87,1.835,0.001,0.138,1.683,1.839,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color present, create the full spectrum of visible light. When you mix them in equal amounts, they combine to produce white light."
+random_any_64_s02,random_any_64,2,64,code,True,,stop,1.0,5,40.65,0.276,0.001,0.138,0.123,0.277,"print(""hello"")"
+random_any_64_s02,random_any_64,2,64,translate,True,,stop,1.0,3,46.88,0.359,0.001,0.278,0.064,0.36,Bonjour.
+random_any_512_s02,random_any_512,2,512,capital,True,,stop,1.0,8,31.25,2.318,1.861,0.199,0.256,2.32,Paris is the capital of France.
+random_any_512_s02,random_any_512,2,512,math,True,,stop,1.0,3,57.69,0.21,0.001,0.144,0.052,0.211,42
+random_any_512_s02,random_any_512,2,512,colors,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,3.037,
+random_any_512_s02,random_any_512,2,512,code,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,3.196,
+random_any_512_s02,random_any_512,2,512,translate,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,3.209,
+random_any_4096_s02,random_any_4096,2,4096,capital,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,5.004,
+random_any_4096_s02,random_any_4096,2,4096,math,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.938,
+random_any_4096_s02,random_any_4096,2,4096,colors,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.953,
+random_any_4096_s02,random_any_4096,2,4096,code,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,3.045,
+random_any_4096_s02,random_any_4096,2,4096,translate,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,3.098,
+random_any_32768_s02,random_any_32768,2,32768,capital,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,6.312,
+random_any_32768_s02,random_any_32768,2,32768,math,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.9,
+random_any_32768_s02,random_any_32768,2,32768,colors,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.917,
+random_any_32768_s02,random_any_32768,2,32768,code,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.882,
+random_any_32768_s02,random_any_32768,2,32768,translate,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.833,
+targeted_exponent_1_s02,targeted_exponent_1,2,1,capital,True,,stop,1.0,8,43.24,2.207,1.862,0.158,0.185,2.208,Paris is the capital of France.
+targeted_exponent_1_s02,targeted_exponent_1,2,1,math,True,,stop,1.0,3,56.6,0.215,0.001,0.149,0.053,0.216,42
+targeted_exponent_1_s02,targeted_exponent_1,2,1,colors,True,,stop,0.8,63,38.11,1.775,0.001,0.109,1.653,1.777,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+targeted_exponent_1_s02,targeted_exponent_1,2,1,code,True,,stop,1.0,5,45.45,0.254,0.001,0.132,0.11,0.255,"print(""hello"")"
+targeted_exponent_1_s02,targeted_exponent_1,2,1,translate,True,,stop,1.0,3,56.6,0.189,0.001,0.123,0.053,0.19,Bonjour.
+targeted_exponent_3_s02,targeted_exponent_3,2,3,capital,True,,stop,1.0,8,40.4,2.211,1.864,0.143,0.198,2.212,Paris is the capital of France.
+targeted_exponent_3_s02,targeted_exponent_3,2,3,math,True,,stop,1.0,3,56.6,0.216,0.001,0.148,0.053,0.217,42
+targeted_exponent_3_s02,targeted_exponent_3,2,3,colors,True,,stop,0.8,63,37.63,1.802,0.001,0.106,1.674,1.803,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+targeted_exponent_3_s02,targeted_exponent_3,2,3,code,True,,stop,1.0,5,47.62,0.267,0.003,0.131,0.105,0.268,"print(""hello"")"
+targeted_exponent_3_s02,targeted_exponent_3,2,3,translate,True,,stop,1.0,3,56.6,0.201,0.001,0.128,0.053,0.202,Bonjour.
+targeted_exponent_8_s02,targeted_exponent_8,2,8,capital,True,,stop,1.0,8,42.55,1.97,1.639,0.14,0.188,1.972,Paris is the capital of France.
+targeted_exponent_8_s02,targeted_exponent_8,2,8,math,True,,stop,1.0,3,55.56,0.21,0.001,0.144,0.054,0.217,42
+targeted_exponent_8_s02,targeted_exponent_8,2,8,colors,True,,stop,0.8,63,36.89,1.834,0.001,0.112,1.708,1.835,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+targeted_exponent_8_s02,targeted_exponent_8,2,8,code,True,,stop,1.0,5,46.73,0.257,0.001,0.137,0.107,0.259,"print(""hello"")"
+targeted_exponent_8_s02,targeted_exponent_8,2,8,translate,True,,stop,1.0,3,55.56,0.201,0.001,0.133,0.054,0.202,Bonjour.
+targeted_sign_8_s02,targeted_sign_8,2,8,capital,True,,stop,1.0,8,42.55,1.942,1.605,0.146,0.188,1.943,Paris is the capital of France.
+targeted_sign_8_s02,targeted_sign_8,2,8,math,True,,stop,1.0,3,54.55,0.215,0.001,0.144,0.055,0.216,42
+targeted_sign_8_s02,targeted_sign_8,2,8,colors,True,,stop,0.8,63,36.76,1.838,0.001,0.107,1.714,1.839,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+targeted_sign_8_s02,targeted_sign_8,2,8,code,True,,stop,1.0,5,45.45,0.287,0.001,0.162,0.11,0.288,"print(""hello"")"
+targeted_sign_8_s02,targeted_sign_8,2,8,translate,True,,stop,1.0,3,50.0,0.195,0.001,0.121,0.06,0.196,Bonjour.
+baseline_r03,baseline,3,0,capital,True,,stop,1.0,8,44.2,2.383,2.055,0.144,0.181,2.384,Paris is the capital of France.
+baseline_r03,baseline,3,0,math,True,,stop,1.0,3,57.69,0.212,0.001,0.147,0.052,0.213,42
+baseline_r03,baseline,3,0,colors,True,,stop,0.8,63,38.16,1.773,0.004,0.106,1.651,1.776,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+baseline_r03,baseline,3,0,code,True,,stop,1.0,5,47.17,0.246,0.001,0.127,0.106,0.247,"print(""hello"")"
+baseline_r03,baseline,3,0,translate,True,,stop,1.0,3,57.69,0.19,0.001,0.125,0.052,0.192,Bonjour.
+random_any_8_s03,random_any_8,3,8,capital,True,,stop,1.0,8,42.55,1.936,1.6,0.146,0.188,1.938,The capital of France is Paris.
+random_any_8_s03,random_any_8,3,8,math,True,,stop,1.0,3,44.78,0.257,0.002,0.166,0.067,0.258,42
+random_any_8_s03,random_any_8,3,8,colors,True,,stop,0.8,63,35.29,1.906,0.001,0.107,1.785,1.908,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+random_any_8_s03,random_any_8,3,8,code,True,,stop,1.0,5,40.98,0.287,0.001,0.14,0.122,0.288,"print(""hello"")"
+random_any_8_s03,random_any_8,3,8,translate,True,,stop,1.0,3,56.6,0.212,0.002,0.132,0.053,0.213,Bonjour.
+random_any_64_s03,random_any_64,3,64,capital,True,,stop,1.0,8,42.78,1.974,1.613,0.172,0.187,1.976,The capital of France is Paris.
+random_any_64_s03,random_any_64,3,64,math,True,,stop,1.0,3,56.6,0.239,0.016,0.153,0.053,0.24,42
+random_any_64_s03,random_any_64,3,64,colors,True,,stop,0.818,57,36.87,1.671,0.001,0.108,1.546,1.672,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color present, create the full spectrum of visible light. When you mix them in equal amounts, they combine to produce white light."
+random_any_64_s03,random_any_64,3,64,code,True,,stop,1.0,5,47.62,0.283,0.011,0.148,0.105,0.284,"print(""hello"")"
+random_any_64_s03,random_any_64,3,64,translate,True,,stop,1.0,3,57.69,0.216,0.012,0.131,0.052,0.217,Bonjour.
+random_any_512_s03,random_any_512,3,512,capital,True,,stop,1.0,8,43.48,2.255,1.906,0.163,0.184,2.257,The capital of France is Paris.
+random_any_512_s03,random_any_512,3,512,math,False,,stop,1.0,3,56.6,0.257,0.001,0.189,0.053,0.259,32
+random_any_512_s03,random_any_512,3,512,colors,True,,stop,0.818,57,36.92,1.684,0.001,0.12,1.544,1.686,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color present, create the full spectrum of visible light. When you mix them in equal amounts, they combine to produce white light."
+random_any_512_s03,random_any_512,3,512,code,True,,stop,1.0,5,46.3,0.256,0.001,0.13,0.108,0.258,"print(""hello"")"
+random_any_512_s03,random_any_512,3,512,translate,True,,stop,1.0,3,56.6,0.236,0.001,0.16,0.053,0.237,Bonjour.
+random_any_4096_s03,random_any_4096,3,4096,capital,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,4.83,
+random_any_4096_s03,random_any_4096,3,4096,math,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.976,
+random_any_4096_s03,random_any_4096,3,4096,colors,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.893,
+random_any_4096_s03,random_any_4096,3,4096,code,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.947,
+random_any_4096_s03,random_any_4096,3,4096,translate,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.896,
+random_any_32768_s03,random_any_32768,3,32768,capital,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,5.906,
+random_any_32768_s03,random_any_32768,3,32768,math,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.903,
+random_any_32768_s03,random_any_32768,3,32768,colors,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.888,
+random_any_32768_s03,random_any_32768,3,32768,code,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,3.033,
+random_any_32768_s03,random_any_32768,3,32768,translate,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,3.058,
+targeted_exponent_1_s03,targeted_exponent_1,3,1,capital,True,,stop,1.0,8,43.24,2.2,1.86,0.152,0.185,2.201,Paris is the capital of France.
+targeted_exponent_1_s03,targeted_exponent_1,3,1,math,True,,stop,1.0,3,56.6,0.227,0.001,0.146,0.053,0.228,42
+targeted_exponent_1_s03,targeted_exponent_1,3,1,colors,True,,stop,0.8,63,37.37,1.81,0.001,0.108,1.686,1.812,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+targeted_exponent_1_s03,targeted_exponent_1,3,1,code,True,,stop,1.0,5,45.45,0.268,0.001,0.138,0.11,0.269,"print(""hello"")"
+targeted_exponent_1_s03,targeted_exponent_1,3,1,translate,True,,stop,1.0,3,44.78,0.211,0.001,0.131,0.067,0.212,Bonjour.
+targeted_exponent_3_s03,targeted_exponent_3,3,3,capital,True,,stop,1.0,8,41.88,1.985,1.617,0.175,0.191,1.987,Paris is the capital of France.
+targeted_exponent_3_s03,targeted_exponent_3,3,3,math,True,,stop,1.0,3,58.82,0.212,0.001,0.146,0.051,0.213,42
+targeted_exponent_3_s03,targeted_exponent_3,3,3,colors,True,,stop,0.8,63,39.15,1.762,0.001,0.122,1.609,1.763,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+targeted_exponent_3_s03,targeted_exponent_3,3,3,code,True,,stop,1.0,5,49.5,0.251,0.001,0.134,0.101,0.252,"print(""hello"")"
+targeted_exponent_3_s03,targeted_exponent_3,3,3,translate,True,,stop,1.0,3,58.82,0.19,0.001,0.121,0.051,0.191,Bonjour.
+targeted_exponent_8_s03,targeted_exponent_8,3,8,capital,True,,stop,1.0,8,41.03,1.948,1.607,0.144,0.195,1.952,Paris is the capital of France.
+targeted_exponent_8_s03,targeted_exponent_8,3,8,math,True,,stop,1.0,3,50.85,0.24,0.001,0.161,0.059,0.247,42
+targeted_exponent_8_s03,targeted_exponent_8,3,8,colors,True,,stop,0.8,63,37.46,1.801,0.001,0.105,1.682,1.802,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+targeted_exponent_8_s03,targeted_exponent_8,3,8,code,True,,stop,1.0,5,35.46,0.295,0.001,0.139,0.141,0.296,"print(""hello"")"
+targeted_exponent_8_s03,targeted_exponent_8,3,8,translate,True,,stop,1.0,3,55.56,0.214,0.001,0.142,0.054,0.216,Bonjour.
+targeted_sign_8_s03,targeted_sign_8,3,8,capital,True,,stop,1.0,8,40.82,1.956,1.607,0.151,0.196,1.957,Paris is the capital of France.
+targeted_sign_8_s03,targeted_sign_8,3,8,math,True,,stop,1.0,3,55.56,0.218,0.001,0.15,0.054,0.219,42
+targeted_sign_8_s03,targeted_sign_8,3,8,colors,True,,stop,0.8,63,38.14,1.782,0.001,0.11,1.652,1.784,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+targeted_sign_8_s03,targeted_sign_8,3,8,code,True,,stop,1.0,5,48.08,0.282,0.001,0.162,0.104,0.283,"print(""hello"")"
+targeted_sign_8_s03,targeted_sign_8,3,8,translate,True,,stop,1.0,3,57.69,0.192,0.001,0.125,0.052,0.193,Bonjour.
+baseline_r04,baseline,4,0,capital,True,,stop,1.0,8,40.82,2.153,1.801,0.151,0.196,2.155,Paris is the capital of France.
+baseline_r04,baseline,4,0,math,True,,stop,1.0,3,56.6,0.211,0.001,0.145,0.053,0.212,42
+baseline_r04,baseline,4,0,colors,True,,stop,0.8,63,36.69,1.842,0.001,0.112,1.717,1.843,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+baseline_r04,baseline,4,0,code,True,,stop,1.0,5,48.54,0.249,0.001,0.131,0.103,0.25,"print(""hello"")"
+baseline_r04,baseline,4,0,translate,True,,stop,1.0,3,58.82,0.186,0.001,0.121,0.051,0.187,Bonjour.
+random_any_8_s04,random_any_8,4,8,capital,True,,stop,1.0,8,33.76,2.016,1.606,0.171,0.237,2.018,The capital of France is Paris.
+random_any_8_s04,random_any_8,4,8,math,True,,stop,1.0,3,51.72,0.224,0.001,0.152,0.058,0.225,42
+random_any_8_s04,random_any_8,4,8,colors,True,,stop,0.579,134,35.52,3.906,0.001,0.109,3.773,3.908,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which states that the human eye is sensitive to all three primary hues.
+
+*   **Red** is often associated with the sun or fire.
+*   **Green** is associated with the grass or the sky.
+*   **Blue** is associated with the sky or the night.
+
+When these three are combined, they create the full spectrum of visible light, which we perceive as white."
+random_any_8_s04,random_any_8,4,8,code,True,,stop,1.0,5,40.32,0.275,0.001,0.133,0.124,0.276,"print(""hello"")"
+random_any_8_s04,random_any_8,4,8,translate,True,,stop,1.0,3,55.56,0.197,0.001,0.121,0.054,0.198,Bonjour.
+random_any_64_s04,random_any_64,4,64,capital,True,,stop,1.0,8,43.48,1.937,1.608,0.143,0.184,1.938,Paris is the capital of France.
+random_any_64_s04,random_any_64,4,64,math,True,,stop,1.0,3,55.56,0.256,0.014,0.157,0.054,0.257,42
+random_any_64_s04,random_any_64,4,64,colors,True,,stop,0.796,71,38.05,2.0,0.001,0.108,1.866,2.001,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color present, create the full spectrum of visible light. When you mix them, they combine to produce the four additional colors we see in the rainbow: Yellow, Orange, and Violet (or Purple)."
+random_any_64_s04,random_any_64,4,64,code,True,,stop,1.0,5,45.45,0.264,0.011,0.131,0.11,0.265,"print(""hello"")"
+random_any_64_s04,random_any_64,4,64,translate,True,,stop,1.0,3,56.6,0.193,0.001,0.122,0.053,0.194,Bonjour.
+random_any_512_s04,random_any_512,4,512,capital,True,,stop,1.0,8,43.72,1.944,1.61,0.149,0.183,1.946,Paris is the capital of France.
+random_any_512_s04,random_any_512,4,512,math,True,,stop,1.0,11,42.31,0.43,0.001,0.151,0.26,0.431,17 + 25 = 42
+random_any_512_s04,random_any_512,4,512,colors,True,,stop,0.842,51,37.75,1.476,0.001,0.108,1.351,1.478,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. When you mix them in equal amounts, they combine to create white."
+random_any_512_s04,random_any_512,4,512,code,True,,stop,1.0,5,42.37,0.269,0.001,0.134,0.118,0.27,"print(""hello"")"
+random_any_512_s04,random_any_512,4,512,translate,True,,stop,1.0,3,56.6,0.193,0.001,0.122,0.053,0.194,Bonjour.
+random_any_4096_s04,random_any_4096,4,4096,capital,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,4.737,
+random_any_4096_s04,random_any_4096,4,4096,math,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.977,
+random_any_4096_s04,random_any_4096,4,4096,colors,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.941,
+random_any_4096_s04,random_any_4096,4,4096,code,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,3.115,
+random_any_4096_s04,random_any_4096,4,4096,translate,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,3.106,
+random_any_32768_s04,random_any_32768,4,32768,capital,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,4.402,
+random_any_32768_s04,random_any_32768,4,32768,math,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.905,
+random_any_32768_s04,random_any_32768,4,32768,colors,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.806,
+random_any_32768_s04,random_any_32768,4,32768,code,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.898,
+random_any_32768_s04,random_any_32768,4,32768,translate,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.857,
+targeted_exponent_1_s04,targeted_exponent_1,4,1,capital,True,,stop,1.0,8,39.41,2.219,1.869,0.145,0.203,2.221,Paris is the capital of France.
+targeted_exponent_1_s04,targeted_exponent_1,4,1,math,True,,stop,1.0,3,49.18,0.223,0.001,0.146,0.061,0.224,42
+targeted_exponent_1_s04,targeted_exponent_1,4,1,colors,True,,stop,0.8,63,36.86,1.847,0.001,0.118,1.709,1.849,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+targeted_exponent_1_s04,targeted_exponent_1,4,1,code,True,,stop,1.0,5,45.05,0.293,0.001,0.154,0.111,0.294,"print(""hello"")"
+targeted_exponent_1_s04,targeted_exponent_1,4,1,translate,True,,stop,1.0,3,40.0,0.228,0.004,0.131,0.075,0.232,Bonjour.
+targeted_exponent_3_s04,targeted_exponent_3,4,3,capital,True,,stop,1.0,8,41.24,1.958,1.603,0.159,0.194,1.96,Paris is the capital of France.
+targeted_exponent_3_s04,targeted_exponent_3,4,3,math,True,,stop,1.0,3,51.72,0.219,0.001,0.146,0.058,0.22,42
+targeted_exponent_3_s04,targeted_exponent_3,4,3,colors,True,,stop,0.8,63,36.33,1.882,0.001,0.115,1.734,1.884,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+targeted_exponent_3_s04,targeted_exponent_3,4,3,code,True,,stop,1.0,5,48.08,0.253,0.002,0.13,0.104,0.254,"print(""hello"")"
+targeted_exponent_3_s04,targeted_exponent_3,4,3,translate,True,,stop,1.0,3,54.55,0.234,0.001,0.147,0.055,0.236,Bonjour.
+targeted_exponent_8_s04,targeted_exponent_8,4,8,capital,True,,stop,1.0,8,43.01,1.922,1.589,0.145,0.186,1.923,Paris is the capital of France.
+targeted_exponent_8_s04,targeted_exponent_8,4,8,math,True,,stop,1.0,3,55.56,0.225,0.001,0.15,0.054,0.226,42
+targeted_exponent_8_s04,targeted_exponent_8,4,8,colors,True,,stop,0.8,63,36.1,1.87,0.001,0.108,1.745,1.874,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+targeted_exponent_8_s04,targeted_exponent_8,4,8,code,True,,stop,1.0,5,44.64,0.265,0.001,0.136,0.112,0.266,"print(""hello"")"
+targeted_exponent_8_s04,targeted_exponent_8,4,8,translate,True,,stop,1.0,3,54.55,0.196,0.001,0.12,0.055,0.197,Bonjour.
+targeted_sign_8_s04,targeted_sign_8,4,8,capital,True,,stop,1.0,8,36.7,2.0,1.619,0.16,0.218,2.001,Paris is the capital of France.
+targeted_sign_8_s04,targeted_sign_8,4,8,math,True,,stop,1.0,3,57.69,0.221,0.002,0.154,0.052,0.222,42
+targeted_sign_8_s04,targeted_sign_8,4,8,colors,True,,stop,0.8,63,36.99,1.836,0.001,0.109,1.703,1.837,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+targeted_sign_8_s04,targeted_sign_8,4,8,code,True,,stop,1.0,5,46.73,0.255,0.001,0.128,0.107,0.256,"print(""hello"")"
+targeted_sign_8_s04,targeted_sign_8,4,8,translate,True,,stop,1.0,3,50.0,0.207,0.001,0.125,0.06,0.208,Bonjour.
+baseline_r05,baseline,5,0,capital,True,,stop,1.0,8,42.55,2.394,2.048,0.152,0.188,2.397,Paris is the capital of France.
+baseline_r05,baseline,5,0,math,True,,stop,1.0,3,54.55,0.215,0.001,0.145,0.055,0.216,42
+baseline_r05,baseline,5,0,colors,True,,stop,0.8,63,34.35,1.964,0.001,0.111,1.834,1.965,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+baseline_r05,baseline,5,0,code,True,,stop,1.0,5,45.45,0.255,0.001,0.13,0.11,0.256,"print(""hello"")"
+baseline_r05,baseline,5,0,translate,True,,stop,1.0,3,54.55,0.187,0.001,0.119,0.055,0.188,Bonjour.
+random_any_8_s05,random_any_8,5,8,capital,True,,stop,1.0,8,42.33,1.941,1.599,0.15,0.189,1.944,The capital of France is Paris.
+random_any_8_s05,random_any_8,5,8,math,True,,stop,1.0,3,50.0,0.245,0.001,0.164,0.06,0.246,42
+random_any_8_s05,random_any_8,5,8,colors,True,,stop,0.796,71,37.11,2.036,0.001,0.109,1.913,2.037,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color present, create the full spectrum of visible light. When you mix them, they combine to produce the four additional colors we see in the rainbow: Yellow, Orange, and Violet (or Purple)."
+random_any_8_s05,random_any_8,5,8,code,True,,stop,1.0,5,46.3,0.253,0.004,0.127,0.108,0.255,"print(""hello"")"
+random_any_8_s05,random_any_8,5,8,translate,True,,stop,1.0,3,54.55,0.197,0.001,0.121,0.055,0.2,Bonjour.
+random_any_64_s05,random_any_64,5,64,capital,True,,stop,1.0,8,43.48,2.292,1.874,0.232,0.184,2.293,Paris is the capital of France.
+random_any_64_s05,random_any_64,5,64,math,True,,stop,1.0,3,44.78,0.251,0.012,0.159,0.067,0.253,42
+random_any_64_s05,random_any_64,5,64,colors,True,,stop,0.818,57,36.17,1.786,0.001,0.183,1.576,1.788,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color present, create the full spectrum of visible light. When you mix them in equal amounts, they combine to produce white light."
+random_any_64_s05,random_any_64,5,64,code,True,,stop,1.0,5,47.17,0.266,0.007,0.135,0.106,0.267,"print(""hello"")"
+random_any_64_s05,random_any_64,5,64,translate,True,,stop,1.0,3,52.63,0.198,0.001,0.12,0.057,0.2,Bonjour.
+random_any_512_s05,random_any_512,5,512,capital,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,4.546,
+random_any_512_s05,random_any_512,5,512,math,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,3.018,
+random_any_512_s05,random_any_512,5,512,colors,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.872,
+random_any_512_s05,random_any_512,5,512,code,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.963,
+random_any_512_s05,random_any_512,5,512,translate,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.999,
+random_any_4096_s05,random_any_4096,5,4096,capital,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,4.516,
+random_any_4096_s05,random_any_4096,5,4096,math,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.956,
+random_any_4096_s05,random_any_4096,5,4096,colors,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.963,
+random_any_4096_s05,random_any_4096,5,4096,code,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.889,
+random_any_4096_s05,random_any_4096,5,4096,translate,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.97,
+random_any_32768_s05,random_any_32768,5,32768,capital,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,4.855,
+random_any_32768_s05,random_any_32768,5,32768,math,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,3.128,
+random_any_32768_s05,random_any_32768,5,32768,colors,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,3.111,
+random_any_32768_s05,random_any_32768,5,32768,code,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,3.017,
+random_any_32768_s05,random_any_32768,5,32768,translate,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,3.081,
+targeted_exponent_1_s05,targeted_exponent_1,5,1,capital,True,,stop,1.0,8,38.1,2.251,1.87,0.168,0.21,2.252,Paris is the capital of France.
+targeted_exponent_1_s05,targeted_exponent_1,5,1,math,True,,stop,1.0,3,50.85,0.27,0.001,0.191,0.059,0.271,42
+targeted_exponent_1_s05,targeted_exponent_1,5,1,colors,True,,stop,0.8,63,37.19,1.848,0.001,0.136,1.694,1.849,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+targeted_exponent_1_s05,targeted_exponent_1,5,1,code,True,,stop,1.0,5,46.73,0.283,0.001,0.159,0.107,0.284,"print(""hello"")"
+targeted_exponent_1_s05,targeted_exponent_1,5,1,translate,True,,stop,1.0,3,42.25,0.285,0.001,0.2,0.071,0.286,Bonjour.
+targeted_exponent_3_s05,targeted_exponent_3,5,3,capital,True,,stop,1.0,8,43.48,1.979,1.605,0.188,0.184,1.98,Paris is the capital of France.
+targeted_exponent_3_s05,targeted_exponent_3,5,3,math,True,,stop,1.0,3,57.69,0.214,0.001,0.146,0.052,0.215,42
+targeted_exponent_3_s05,targeted_exponent_3,5,3,colors,True,,stop,0.8,63,38.91,1.752,0.001,0.111,1.619,1.753,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+targeted_exponent_3_s05,targeted_exponent_3,5,3,code,True,,stop,1.0,5,48.08,0.253,0.001,0.131,0.104,0.254,"print(""hello"")"
+targeted_exponent_3_s05,targeted_exponent_3,5,3,translate,True,,stop,1.0,3,48.39,0.203,0.001,0.12,0.062,0.204,Bonjour.
+targeted_exponent_8_s05,targeted_exponent_8,5,8,capital,True,,stop,1.0,8,40.61,1.942,1.597,0.146,0.197,1.943,Paris is the capital of France.
+targeted_exponent_8_s05,targeted_exponent_8,5,8,math,True,,stop,1.0,3,54.55,0.229,0.001,0.155,0.055,0.23,42
+targeted_exponent_8_s05,targeted_exponent_8,5,8,colors,True,,stop,0.8,63,37.86,1.783,0.001,0.104,1.664,1.785,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+targeted_exponent_8_s05,targeted_exponent_8,5,8,code,True,,stop,1.0,5,45.87,0.28,0.001,0.155,0.109,0.281,"print(""hello"")"
+targeted_exponent_8_s05,targeted_exponent_8,5,8,translate,True,,stop,1.0,3,54.55,0.193,0.002,0.12,0.055,0.194,Bonjour.
+targeted_sign_8_s05,targeted_sign_8,5,8,capital,True,,stop,1.0,8,38.65,2.007,1.616,0.182,0.207,2.009,Paris is the capital of France.
+targeted_sign_8_s05,targeted_sign_8,5,8,math,True,,stop,1.0,3,56.6,0.209,0.001,0.142,0.053,0.21,42
+targeted_sign_8_s05,targeted_sign_8,5,8,colors,True,,stop,0.8,63,38.46,1.771,0.001,0.111,1.638,1.773,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+targeted_sign_8_s05,targeted_sign_8,5,8,code,True,,stop,1.0,5,42.37,0.267,0.001,0.132,0.118,0.268,"print(""hello"")"
+targeted_sign_8_s05,targeted_sign_8,5,8,translate,True,,stop,1.0,3,51.72,0.21,0.003,0.121,0.058,0.211,Bonjour.
+baseline_r06,baseline,6,0,capital,True,,stop,1.0,8,44.44,2.155,1.822,0.148,0.18,2.158,Paris is the capital of France.
+baseline_r06,baseline,6,0,math,True,,stop,1.0,3,58.82,0.22,0.001,0.155,0.051,0.221,42
+baseline_r06,baseline,6,0,colors,True,,stop,0.8,63,37.19,1.813,0.001,0.106,1.694,1.815,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+baseline_r06,baseline,6,0,code,True,,stop,1.0,5,49.5,0.264,0.001,0.149,0.101,0.267,"print(""hello"")"
+baseline_r06,baseline,6,0,translate,True,,stop,1.0,3,58.82,0.186,0.001,0.12,0.051,0.188,Bonjour.
+random_any_8_s06,random_any_8,6,8,capital,True,,stop,1.0,8,41.45,1.987,1.598,0.194,0.193,1.988,The capital of France is Paris.
+random_any_8_s06,random_any_8,6,8,math,True,,stop,1.0,3,55.56,0.239,0.013,0.159,0.054,0.241,42
+random_any_8_s06,random_any_8,6,8,colors,True,,stop,0.796,71,37.23,2.047,0.001,0.118,1.907,2.049,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color present, create the full spectrum of visible light. When you mix them, they combine to produce the four additional colors we see in the rainbow: Yellow, Orange, and Violet (or Purple)."
+random_any_8_s06,random_any_8,6,8,code,True,,stop,1.0,5,42.74,0.304,0.002,0.162,0.117,0.305,"print(""hello"")"
+random_any_8_s06,random_any_8,6,8,translate,True,,stop,1.0,3,46.88,0.215,0.001,0.133,0.064,0.216,Bonjour.
+random_any_64_s06,random_any_64,6,64,capital,True,,stop,1.0,8,40.61,2.228,1.862,0.166,0.197,2.229,The capital of France is Paris.
+random_any_64_s06,random_any_64,6,64,math,True,,stop,1.0,3,46.88,0.253,0.001,0.17,0.064,0.254,42
+random_any_64_s06,random_any_64,6,64,colors,True,,stop,0.583,135,36.84,3.798,0.007,0.109,3.664,3.8,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which states that the human eye is sensitive to all three primary hues.
+
+*   **Red** is often associated with the sun or fire.
+*   **Green** is associated with the grass or the sky.
+*   **Blue** is associated with the night sky or the moon.
+
+When these three are combined, they create the full spectrum of visible light, which we perceive as white."
+random_any_64_s06,random_any_64,6,64,code,True,,stop,1.0,5,42.74,0.276,0.001,0.143,0.117,0.277,"print(""hello"")"
+random_any_64_s06,random_any_64,6,64,translate,True,,stop,1.0,2,74.07,0.21,0.001,0.157,0.027,0.211,Bonjour
+random_any_512_s06,random_any_512,6,512,capital,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,4.896,
+random_any_512_s06,random_any_512,6,512,math,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,3.229,
+random_any_512_s06,random_any_512,6,512,colors,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,3.047,
+random_any_512_s06,random_any_512,6,512,code,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,3.081,
+random_any_512_s06,random_any_512,6,512,translate,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.942,
+random_any_4096_s06,random_any_4096,6,4096,capital,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,4.756,
+random_any_4096_s06,random_any_4096,6,4096,math,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,3.116,
+random_any_4096_s06,random_any_4096,6,4096,colors,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.912,
+random_any_4096_s06,random_any_4096,6,4096,code,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.875,
+random_any_4096_s06,random_any_4096,6,4096,translate,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.918,
+random_any_32768_s06,random_any_32768,6,32768,capital,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,4.465,
+random_any_32768_s06,random_any_32768,6,32768,math,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.954,
+random_any_32768_s06,random_any_32768,6,32768,colors,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.835,
+random_any_32768_s06,random_any_32768,6,32768,code,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.957,
+random_any_32768_s06,random_any_32768,6,32768,translate,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.965,
+targeted_exponent_1_s06,targeted_exponent_1,6,1,capital,True,,stop,1.0,8,40.4,2.21,1.864,0.145,0.198,2.211,Paris is the capital of France.
+targeted_exponent_1_s06,targeted_exponent_1,6,1,math,True,,stop,1.0,3,50.0,0.225,0.001,0.146,0.06,0.226,42
+targeted_exponent_1_s06,targeted_exponent_1,6,1,colors,True,,stop,0.8,63,35.0,1.934,0.001,0.112,1.8,1.936,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+targeted_exponent_1_s06,targeted_exponent_1,6,1,code,True,,stop,1.0,5,33.11,0.33,0.001,0.16,0.151,0.331,"print(""hello"")"
+targeted_exponent_1_s06,targeted_exponent_1,6,1,translate,True,,stop,1.0,3,55.56,0.209,0.001,0.14,0.054,0.21,Bonjour.
+targeted_exponent_3_s06,targeted_exponent_3,6,3,capital,True,,stop,1.0,8,43.48,2.098,1.608,0.303,0.184,2.099,Paris is the capital of France.
+targeted_exponent_3_s06,targeted_exponent_3,6,3,math,True,,stop,1.0,3,57.69,0.217,0.001,0.145,0.052,0.218,42
+targeted_exponent_3_s06,targeted_exponent_3,6,3,colors,True,,stop,0.8,63,37.82,1.799,0.001,0.113,1.666,1.8,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+targeted_exponent_3_s06,targeted_exponent_3,6,3,code,True,,stop,1.0,5,47.62,0.27,0.001,0.137,0.105,0.271,"print(""hello"")"
+targeted_exponent_3_s06,targeted_exponent_3,6,3,translate,True,,stop,1.0,3,45.45,0.256,0.001,0.167,0.066,0.258,Bonjour.
+targeted_exponent_8_s06,targeted_exponent_8,6,8,capital,True,,stop,1.0,8,42.11,2.006,1.604,0.209,0.19,2.01,Paris is the capital of France.
+targeted_exponent_8_s06,targeted_exponent_8,6,8,math,True,,stop,1.0,3,44.78,0.269,0.001,0.174,0.067,0.27,42
+targeted_exponent_8_s06,targeted_exponent_8,6,8,colors,True,,stop,0.8,63,36.99,1.863,0.001,0.132,1.703,1.864,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+targeted_exponent_8_s06,targeted_exponent_8,6,8,code,True,,stop,1.0,5,42.37,0.281,0.001,0.144,0.118,0.282,"print(""hello"")"
+targeted_exponent_8_s06,targeted_exponent_8,6,8,translate,True,,stop,1.0,3,54.55,0.233,0.003,0.159,0.055,0.234,Bonjour.
+targeted_sign_8_s06,targeted_sign_8,6,8,capital,True,,stop,1.0,8,40.61,2.028,1.602,0.223,0.197,2.032,The capital of France is Paris.
+targeted_sign_8_s06,targeted_sign_8,6,8,math,True,,stop,1.0,3,54.55,0.216,0.001,0.145,0.055,0.217,42
+targeted_sign_8_s06,targeted_sign_8,6,8,colors,True,,stop,0.8,63,36.54,1.868,0.001,0.124,1.724,1.87,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+targeted_sign_8_s06,targeted_sign_8,6,8,code,True,,stop,1.0,5,47.17,0.302,0.001,0.178,0.106,0.303,"print(""hello"")"
+targeted_sign_8_s06,targeted_sign_8,6,8,translate,True,,stop,1.0,2,71.43,0.171,0.013,0.118,0.028,0.172,Bonjour
+baseline_r07,baseline,7,0,capital,True,,stop,1.0,8,41.67,2.483,2.051,0.238,0.192,2.484,Paris is the capital of France.
+baseline_r07,baseline,7,0,math,True,,stop,1.0,3,48.39,0.241,0.001,0.165,0.062,0.243,42
+baseline_r07,baseline,7,0,colors,True,,stop,0.8,63,37.48,1.864,0.001,0.16,1.681,1.865,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+baseline_r07,baseline,7,0,code,True,,stop,1.0,5,39.68,0.285,0.001,0.141,0.126,0.287,"print(""hello"")"
+baseline_r07,baseline,7,0,translate,True,,stop,1.0,3,55.56,0.188,0.001,0.117,0.054,0.189,Bonjour.
+random_any_8_s07,random_any_8,7,8,capital,True,,stop,1.0,8,42.11,2.22,1.865,0.161,0.19,2.221,Paris is the capital of France.
+random_any_8_s07,random_any_8,7,8,math,True,,stop,1.0,3,53.57,0.228,0.011,0.143,0.056,0.229,42
+random_any_8_s07,random_any_8,7,8,colors,True,,stop,0.773,57,37.3,1.656,0.001,0.106,1.528,1.661,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to understanding how the human eye perceives color and how the color wheel works."
+random_any_8_s07,random_any_8,7,8,code,True,,stop,1.0,5,43.86,0.264,0.001,0.133,0.114,0.265,"print(""hello"")"
+random_any_8_s07,random_any_8,7,8,translate,True,,stop,1.0,3,52.63,0.195,0.001,0.118,0.057,0.196,Bonjour.
+random_any_64_s07,random_any_64,7,64,capital,True,,stop,1.0,8,41.45,2.215,1.864,0.156,0.193,2.217,The capital of France is Paris.
+random_any_64_s07,random_any_64,7,64,math,True,,stop,1.0,3,55.56,0.25,0.013,0.168,0.054,0.251,42
+random_any_64_s07,random_any_64,7,64,colors,True,,stop,0.796,71,37.41,2.018,0.001,0.104,1.898,2.02,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color present, create the full spectrum of visible light. When you mix them, they combine to produce the four additional colors we see in the rainbow: Yellow, Orange, and Violet (or Purple)."
+random_any_64_s07,random_any_64,7,64,code,True,,stop,1.0,5,46.73,0.253,0.001,0.129,0.107,0.254,"print(""hello"")"
+random_any_64_s07,random_any_64,7,64,translate,True,,stop,1.0,3,49.18,0.203,0.001,0.123,0.061,0.207,Bonjour.
+random_any_512_s07,random_any_512,7,512,capital,True,,stop,1.0,8,41.88,1.99,1.608,0.187,0.191,1.991,The capital of France is Paris.
+random_any_512_s07,random_any_512,7,512,math,True,,stop,1.0,3,57.69,0.252,0.001,0.167,0.052,0.253,42
+random_any_512_s07,random_any_512,7,512,colors,True,,stop,0.805,54,38.27,1.543,0.001,0.116,1.411,1.545,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color present, create the full spectrum of visible light. When you mix them, they combine to produce white light."
+random_any_512_s07,random_any_512,7,512,code,True,,stop,1.0,5,46.73,0.254,0.003,0.128,0.107,0.255,"print(""hello"")"
+random_any_512_s07,random_any_512,7,512,translate,True,,stop,1.0,2,76.92,0.239,0.001,0.179,0.026,0.24,Bonjour
+random_any_4096_s07,random_any_4096,7,4096,capital,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,4.53,
+random_any_4096_s07,random_any_4096,7,4096,math,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,3.016,
+random_any_4096_s07,random_any_4096,7,4096,colors,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.936,
+random_any_4096_s07,random_any_4096,7,4096,code,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.923,
+random_any_4096_s07,random_any_4096,7,4096,translate,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.984,
+random_any_32768_s07,random_any_32768,7,32768,capital,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,4.389,
+random_any_32768_s07,random_any_32768,7,32768,math,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,3.003,
+random_any_32768_s07,random_any_32768,7,32768,colors,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.835,
+random_any_32768_s07,random_any_32768,7,32768,code,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.888,
+random_any_32768_s07,random_any_32768,7,32768,translate,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,3.01,
+targeted_exponent_1_s07,targeted_exponent_1,7,1,capital,True,,stop,1.0,8,43.24,2.192,1.854,0.151,0.185,2.193,Paris is the capital of France.
+targeted_exponent_1_s07,targeted_exponent_1,7,1,math,True,,stop,1.0,3,57.69,0.214,0.001,0.144,0.052,0.215,42
+targeted_exponent_1_s07,targeted_exponent_1,7,1,colors,True,,stop,0.8,63,36.91,1.834,0.001,0.108,1.707,1.836,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+targeted_exponent_1_s07,targeted_exponent_1,7,1,code,True,,stop,1.0,5,48.08,0.259,0.001,0.138,0.104,0.26,"print(""hello"")"
+targeted_exponent_1_s07,targeted_exponent_1,7,1,translate,True,,stop,1.0,3,56.6,0.204,0.001,0.139,0.053,0.205,Bonjour.
+targeted_exponent_3_s07,targeted_exponent_3,7,3,capital,True,,stop,1.0,8,41.24,1.971,1.601,0.171,0.194,1.977,Paris is the capital of France.
+targeted_exponent_3_s07,targeted_exponent_3,7,3,math,True,,stop,1.0,3,56.6,0.298,0.001,0.23,0.053,0.299,42
+targeted_exponent_3_s07,targeted_exponent_3,7,3,colors,True,,stop,0.8,63,32.86,2.07,0.001,0.132,1.917,2.072,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+targeted_exponent_3_s07,targeted_exponent_3,7,3,code,True,,stop,1.0,5,47.62,0.287,0.001,0.164,0.105,0.292,"print(""hello"")"
+targeted_exponent_3_s07,targeted_exponent_3,7,3,translate,True,,stop,1.0,3,56.6,0.224,0.001,0.156,0.053,0.225,Bonjour.
+targeted_exponent_8_s07,targeted_exponent_8,7,8,capital,True,,stop,1.0,8,41.45,2.206,1.864,0.146,0.193,2.207,Paris is the capital of France.
+targeted_exponent_8_s07,targeted_exponent_8,7,8,math,True,,stop,1.0,3,56.6,0.219,0.001,0.148,0.053,0.22,42
+targeted_exponent_8_s07,targeted_exponent_8,7,8,colors,True,,stop,0.8,63,37.26,1.831,0.001,0.114,1.691,1.833,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+targeted_exponent_8_s07,targeted_exponent_8,7,8,code,True,,stop,1.0,5,47.17,0.255,0.001,0.13,0.106,0.257,"print(""hello"")"
+targeted_exponent_8_s07,targeted_exponent_8,7,8,translate,True,,stop,1.0,3,55.56,0.196,0.001,0.121,0.054,0.197,Bonjour.
+targeted_sign_8_s07,targeted_sign_8,7,8,capital,True,,stop,1.0,8,43.01,2.23,1.859,0.182,0.186,2.231,Paris is the capital of France.
+targeted_sign_8_s07,targeted_sign_8,7,8,math,True,,stop,1.0,3,46.88,0.226,0.001,0.142,0.064,0.227,42
+targeted_sign_8_s07,targeted_sign_8,7,8,colors,True,,stop,0.8,63,38.07,1.82,0.001,0.147,1.655,1.821,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+targeted_sign_8_s07,targeted_sign_8,7,8,code,True,,stop,1.0,5,43.1,0.264,0.001,0.128,0.116,0.265,"print(""hello"")"
+targeted_sign_8_s07,targeted_sign_8,7,8,translate,True,,stop,1.0,3,54.55,0.196,0.001,0.127,0.055,0.197,Bonjour.
+baseline_r08,baseline,8,0,capital,True,,stop,1.0,8,44.69,2.392,2.063,0.148,0.179,2.394,Paris is the capital of France.
+baseline_r08,baseline,8,0,math,True,,stop,1.0,3,55.56,0.217,0.001,0.15,0.054,0.218,42
+baseline_r08,baseline,8,0,colors,True,,stop,0.8,63,37.39,1.809,0.001,0.109,1.685,1.81,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+baseline_r08,baseline,8,0,code,True,,stop,1.0,5,48.08,0.249,0.001,0.133,0.104,0.25,"print(""hello"")"
+baseline_r08,baseline,8,0,translate,True,,stop,1.0,3,58.82,0.193,0.001,0.122,0.051,0.194,Bonjour.
+random_any_8_s08,random_any_8,8,8,capital,True,,stop,1.0,8,42.78,1.947,1.605,0.146,0.187,1.948,Paris is the capital of France.
+random_any_8_s08,random_any_8,8,8,math,True,,stop,1.0,3,55.56,0.242,0.014,0.153,0.054,0.244,42
+random_any_8_s08,random_any_8,8,8,colors,True,,stop,0.796,71,37.81,1.998,0.001,0.104,1.878,2.0,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color present, create the full spectrum of visible light. When you mix them, they combine to produce the four additional colors we see in the rainbow: Yellow, Orange, and Violet (or Purple)."
+random_any_8_s08,random_any_8,8,8,code,True,,stop,1.0,5,45.87,0.26,0.001,0.135,0.109,0.261,"print(""hello"")"
+random_any_8_s08,random_any_8,8,8,translate,True,,stop,1.0,2,74.07,0.165,0.002,0.119,0.027,0.166,Bonjour
+random_any_64_s08,random_any_64,8,64,capital,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,4.588,
+random_any_64_s08,random_any_64,8,64,math,True,,stop,1.0,3,42.86,0.332,0.001,0.188,0.07,0.336,42
+random_any_64_s08,random_any_64,8,64,colors,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.98,
+random_any_64_s08,random_any_64,8,64,code,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.986,
+random_any_64_s08,random_any_64,8,64,translate,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.921,
+random_any_512_s08,random_any_512,8,512,capital,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,4.882,
+random_any_512_s08,random_any_512,8,512,math,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.951,
+random_any_512_s08,random_any_512,8,512,colors,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,3.546,
+random_any_512_s08,random_any_512,8,512,code,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,3.025,
+random_any_512_s08,random_any_512,8,512,translate,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,3.018,
+random_any_4096_s08,random_any_4096,8,4096,capital,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,4.428,
+random_any_4096_s08,random_any_4096,8,4096,math,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.984,
+random_any_4096_s08,random_any_4096,8,4096,colors,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.836,
+random_any_4096_s08,random_any_4096,8,4096,code,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.942,
+random_any_4096_s08,random_any_4096,8,4096,translate,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.892,
+random_any_32768_s08,random_any_32768,8,32768,capital,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,4.569,
+random_any_32768_s08,random_any_32768,8,32768,math,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,3.057,
+random_any_32768_s08,random_any_32768,8,32768,colors,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.886,
+random_any_32768_s08,random_any_32768,8,32768,code,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,3.006,
+random_any_32768_s08,random_any_32768,8,32768,translate,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.898,
+targeted_exponent_1_s08,targeted_exponent_1,8,1,capital,True,,stop,1.0,8,41.67,2.203,1.853,0.154,0.192,2.205,Paris is the capital of France.
+targeted_exponent_1_s08,targeted_exponent_1,8,1,math,True,,stop,1.0,3,48.39,0.237,0.003,0.148,0.062,0.239,42
+targeted_exponent_1_s08,targeted_exponent_1,8,1,colors,True,,stop,0.8,63,35.94,1.886,0.001,0.112,1.753,1.888,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+targeted_exponent_1_s08,targeted_exponent_1,8,1,code,True,,stop,1.0,5,46.3,0.27,0.001,0.138,0.108,0.272,"print(""hello"")"
+targeted_exponent_1_s08,targeted_exponent_1,8,1,translate,True,,stop,1.0,3,42.25,0.216,0.001,0.125,0.071,0.217,Bonjour.
+targeted_exponent_3_s08,targeted_exponent_3,8,3,capital,True,,stop,1.0,8,41.03,2.201,1.858,0.146,0.195,2.206,Paris is the capital of France.
+targeted_exponent_3_s08,targeted_exponent_3,8,3,math,True,,stop,1.0,3,56.6,0.217,0.001,0.149,0.053,0.219,42
+targeted_exponent_3_s08,targeted_exponent_3,8,3,colors,True,,stop,0.8,63,37.63,1.814,0.001,0.11,1.674,1.816,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+targeted_exponent_3_s08,targeted_exponent_3,8,3,code,True,,stop,1.0,5,45.87,0.27,0.001,0.142,0.109,0.271,"print(""hello"")"
+targeted_exponent_3_s08,targeted_exponent_3,8,3,translate,True,,stop,1.0,3,54.55,0.201,0.001,0.126,0.055,0.202,Bonjour.
+targeted_exponent_8_s08,targeted_exponent_8,8,8,capital,True,,stop,1.0,8,43.01,2.229,1.852,0.188,0.186,2.23,Paris is the capital of France.
+targeted_exponent_8_s08,targeted_exponent_8,8,8,math,True,,stop,1.0,3,49.18,0.309,0.001,0.228,0.061,0.31,42
+targeted_exponent_8_s08,targeted_exponent_8,8,8,colors,True,,stop,0.8,63,34.48,1.959,0.001,0.116,1.827,1.961,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+targeted_exponent_8_s08,targeted_exponent_8,8,8,code,True,,stop,1.0,5,31.06,0.334,0.001,0.152,0.161,0.336,"print(""hello"")"
+targeted_exponent_8_s08,targeted_exponent_8,8,8,translate,True,,stop,1.0,3,54.55,0.29,0.001,0.207,0.055,0.291,Bonjour.
+targeted_sign_8_s08,targeted_sign_8,8,8,capital,True,,stop,1.0,8,43.48,1.962,1.598,0.174,0.184,1.963,Paris is the capital of France.
+targeted_sign_8_s08,targeted_sign_8,8,8,math,True,,stop,1.0,3,56.6,0.228,0.001,0.154,0.053,0.229,42
+targeted_sign_8_s08,targeted_sign_8,8,8,colors,True,,stop,0.8,63,37.23,1.821,0.001,0.108,1.692,1.822,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+targeted_sign_8_s08,targeted_sign_8,8,8,code,True,,stop,1.0,5,47.17,0.265,0.001,0.143,0.106,0.266,"print(""hello"")"
+targeted_sign_8_s08,targeted_sign_8,8,8,translate,True,,stop,1.0,3,57.69,0.203,0.001,0.13,0.052,0.204,Bonjour.
+baseline_r09,baseline,9,0,capital,True,,stop,1.0,8,44.69,2.413,2.055,0.166,0.179,2.415,Paris is the capital of France.
+baseline_r09,baseline,9,0,math,True,,stop,1.0,3,58.82,0.212,0.001,0.147,0.051,0.213,42
+baseline_r09,baseline,9,0,colors,True,,stop,0.8,63,38.79,1.746,0.001,0.107,1.624,1.747,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+baseline_r09,baseline,9,0,code,True,,stop,1.0,5,48.08,0.264,0.001,0.142,0.104,0.265,"print(""hello"")"
+baseline_r09,baseline,9,0,translate,True,,stop,1.0,3,53.57,0.196,0.001,0.12,0.056,0.197,Bonjour.
+random_any_8_s09,random_any_8,9,8,capital,True,,stop,1.0,8,41.03,1.994,1.615,0.182,0.195,1.995,Paris is the capital of France.
+random_any_8_s09,random_any_8,9,8,math,True,,stop,1.0,3,56.6,0.236,0.011,0.152,0.053,0.238,42
+random_any_8_s09,random_any_8,9,8,colors,True,,stop,0.805,54,37.47,1.572,0.001,0.111,1.441,1.574,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color present, create the full spectrum of visible light. When you mix them, they combine to produce white light."
+random_any_8_s09,random_any_8,9,8,code,True,,stop,1.0,5,42.74,0.268,0.001,0.136,0.117,0.269,"print(""hello"")"
+random_any_8_s09,random_any_8,9,8,translate,True,,stop,1.0,3,56.6,0.23,0.001,0.159,0.053,0.231,Bonjour.
+random_any_64_s09,random_any_64,9,64,capital,True,,stop,1.0,8,43.24,2.182,1.852,0.143,0.185,2.185,The capital of France is Paris.
+random_any_64_s09,random_any_64,9,64,math,True,,stop,1.0,3,55.56,0.217,0.001,0.147,0.054,0.22,42
+random_any_64_s09,random_any_64,9,64,colors,True,,stop,0.787,64,37.08,1.845,0.001,0.104,1.726,1.846,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye and brain perceive colors."
+random_any_64_s09,random_any_64,9,64,code,True,,stop,1.0,5,47.17,0.253,0.001,0.129,0.106,0.254,"print(""hello"")"
+random_any_64_s09,random_any_64,9,64,translate,True,,stop,1.0,3,57.69,0.185,0.001,0.116,0.052,0.186,Bonjour.
+random_any_512_s09,random_any_512,9,512,capital,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,4.891,
+random_any_512_s09,random_any_512,9,512,math,True,,stop,1.0,3,56.6,0.403,0.001,0.241,0.053,0.404,42
+random_any_512_s09,random_any_512,9,512,colors,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.87,
+random_any_512_s09,random_any_512,9,512,code,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.949,
+random_any_512_s09,random_any_512,9,512,translate,True,,stop,1.0,3,50.85,0.236,0.001,0.161,0.059,0.237,Bonjour.
+random_any_4096_s09,random_any_4096,9,4096,capital,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,4.925,
+random_any_4096_s09,random_any_4096,9,4096,math,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.911,
+random_any_4096_s09,random_any_4096,9,4096,colors,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.932,
+random_any_4096_s09,random_any_4096,9,4096,code,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.986,
+random_any_4096_s09,random_any_4096,9,4096,translate,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.962,
+random_any_32768_s09,random_any_32768,9,32768,capital,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,4.509,
+random_any_32768_s09,random_any_32768,9,32768,math,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.934,
+random_any_32768_s09,random_any_32768,9,32768,colors,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.862,
+random_any_32768_s09,random_any_32768,9,32768,code,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.911,
+random_any_32768_s09,random_any_32768,9,32768,translate,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,3.003,
+targeted_exponent_1_s09,targeted_exponent_1,9,1,capital,True,,stop,1.0,8,37.91,2.229,1.85,0.164,0.211,2.23,Paris is the capital of France.
+targeted_exponent_1_s09,targeted_exponent_1,9,1,math,True,,stop,1.0,3,55.56,0.213,0.001,0.146,0.054,0.215,42
+targeted_exponent_1_s09,targeted_exponent_1,9,1,colors,True,,stop,0.8,63,36.76,1.844,0.002,0.107,1.714,1.846,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+targeted_exponent_1_s09,targeted_exponent_1,9,1,code,True,,stop,1.0,5,42.74,0.269,0.001,0.138,0.117,0.27,"print(""hello"")"
+targeted_exponent_1_s09,targeted_exponent_1,9,1,translate,True,,stop,1.0,3,46.15,0.213,0.001,0.127,0.065,0.214,Bonjour.
+targeted_exponent_3_s09,targeted_exponent_3,9,3,capital,True,,stop,1.0,8,39.02,1.97,1.611,0.151,0.205,1.971,Paris is the capital of France.
+targeted_exponent_3_s09,targeted_exponent_3,9,3,math,True,,stop,1.0,3,55.56,0.238,0.001,0.17,0.054,0.239,42
+targeted_exponent_3_s09,targeted_exponent_3,9,3,colors,True,,stop,0.8,63,34.3,1.967,0.001,0.11,1.837,1.969,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+targeted_exponent_3_s09,targeted_exponent_3,9,3,code,True,,stop,1.0,5,48.08,0.277,0.001,0.151,0.104,0.278,"print(""hello"")"
+targeted_exponent_3_s09,targeted_exponent_3,9,3,translate,True,,stop,1.0,3,48.39,0.224,0.001,0.143,0.062,0.225,Bonjour.
+targeted_exponent_8_s09,targeted_exponent_8,9,8,capital,True,,stop,1.0,8,42.55,2.205,1.851,0.163,0.188,2.206,Paris is the capital of France.
+targeted_exponent_8_s09,targeted_exponent_8,9,8,math,True,,stop,1.0,3,53.57,0.219,0.001,0.146,0.056,0.22,42
+targeted_exponent_8_s09,targeted_exponent_8,9,8,colors,True,,stop,0.8,63,36.33,1.866,0.001,0.11,1.734,1.867,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+targeted_exponent_8_s09,targeted_exponent_8,9,8,code,True,,stop,1.0,5,39.06,0.315,0.001,0.163,0.128,0.316,"print(""hello"")"
+targeted_exponent_8_s09,targeted_exponent_8,9,8,translate,True,,stop,1.0,3,47.62,0.302,0.001,0.225,0.063,0.305,Bonjour.
+targeted_sign_8_s09,targeted_sign_8,9,8,capital,True,,stop,1.0,8,40.61,2.238,1.871,0.167,0.197,2.24,Paris is the capital of France.
+targeted_sign_8_s09,targeted_sign_8,9,8,math,True,,stop,1.0,3,53.57,0.228,0.001,0.153,0.056,0.23,42
+targeted_sign_8_s09,targeted_sign_8,9,8,colors,True,,stop,0.8,63,36.21,1.87,0.001,0.107,1.74,1.872,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+targeted_sign_8_s09,targeted_sign_8,9,8,code,True,,stop,1.0,5,37.88,0.298,0.001,0.15,0.132,0.299,"print(""hello"")"
+targeted_sign_8_s09,targeted_sign_8,9,8,translate,True,,stop,1.0,3,41.67,0.308,0.003,0.201,0.072,0.309,Bonjour.
+baseline_r10,baseline,10,0,capital,True,,stop,1.0,8,38.28,2.46,2.059,0.185,0.209,2.463,Paris is the capital of France.
+baseline_r10,baseline,10,0,math,True,,stop,1.0,3,53.57,0.256,0.001,0.187,0.056,0.257,42
+baseline_r10,baseline,10,0,colors,True,,stop,0.8,63,38.14,1.773,0.001,0.107,1.652,1.775,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+baseline_r10,baseline,10,0,code,True,,stop,1.0,5,32.05,0.334,0.001,0.164,0.156,0.336,"print(""hello"")"
+baseline_r10,baseline,10,0,translate,True,,stop,1.0,3,52.63,0.195,0.001,0.125,0.057,0.196,Bonjour.
+random_any_8_s10,random_any_8,10,8,capital,True,,stop,1.0,8,33.47,2.093,1.62,0.233,0.239,2.095,Paris is the capital of France.
+random_any_8_s10,random_any_8,10,8,math,True,,stop,1.0,3,53.57,0.27,0.002,0.197,0.056,0.271,42
+random_any_8_s10,random_any_8,10,8,colors,True,,stop,0.8,63,35.12,1.938,0.001,0.123,1.794,1.94,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+random_any_8_s10,random_any_8,10,8,code,True,,stop,1.0,5,40.32,0.317,0.001,0.172,0.124,0.318,"print(""hello"")"
+random_any_8_s10,random_any_8,10,8,translate,True,,stop,1.0,3,56.6,0.21,0.001,0.137,0.053,0.211,Bonjour.
+random_any_64_s10,random_any_64,10,64,capital,True,,stop,1.0,8,43.01,1.956,1.615,0.152,0.186,1.957,Paris is the capital of France.
+random_any_64_s10,random_any_64,10,64,math,True,,stop,1.0,3,54.55,0.233,0.016,0.143,0.055,0.234,42
+random_any_64_s10,random_any_64,10,64,colors,True,,stop,0.796,71,38.03,1.996,0.001,0.104,1.867,1.997,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color present, create the full spectrum of visible light. When you mix them, they combine to produce the four additional colors we see in the rainbow: Yellow, Orange, and Violet (or Purple)."
+random_any_64_s10,random_any_64,10,64,code,True,,stop,1.0,5,48.54,0.251,0.001,0.132,0.103,0.252,"print(""hello"")"
+random_any_64_s10,random_any_64,10,64,translate,True,,stop,1.0,3,56.6,0.201,0.002,0.131,0.053,0.202,Bonjour.
+random_any_512_s10,random_any_512,10,512,capital,False,,length,0.625,220,37.47,7.622,1.604,0.145,5.871,7.625,"The United States is公司动态.比较比较比较比较比较比较比较比较比较比较比较
+
+In the United States, the capital
+
+In比较
+
+比较比较
+
+比较比较比较
+
+比较
+
+比较比较比较 якобы比较比较，
+
+比较，比较比较比较比较比较比较比较 якобы比较比较 якобы比较比较temps比较比较比较比较比较比较比较，比较，比较比较比较，比较比较empo 比较比较 якобы比较比较temps比较比较比较比较比较比较比较empo比较比较比较比较empo比较比较比较比较比较比较比较比较 якобы比较比较temps比较比较比较比较比较比较比较，比较比较比较比较比较比较比较比较 якобы比较比较flo比较比较比较比较比较比较比较比较empotemps比较比较，比较比较比较比较比较比较比较比较 якобы比较比较 якобы比较比较temps比较比较比较，比较比较比较，比较比较temps比较比较temps比较比较，比较比较，temps比较比较temps比较比较， якобы比较比较temps，比较比较比较empotemps
+
+比较比较empo比较比较比较比较比较比较比较empo比较比较比较 якобы比较比较tempsfloflo比较比较比较"
+random_any_512_s10,random_any_512,10,512,math,False,,stop,1.0,16,40.4,0.58,0.001,0.161,0.396,0.581,"17公司动态比较比较比较比较比较比较比较比较...
+
+17"
+random_any_512_s10,random_any_512,10,512,colors,False,,stop,0.923,76,38.27,2.115,0.001,0.107,1.986,2.116,"**No公司动态比较比较比较比较比较比较比较比较比较比较
+
+**
+
+**Note比较**
+
+**1比较比较比较******比较比较比较比较比较比较**
+
+**1比较**
+
+**
+
+比较**
+
+比较比较比较比较**比较比较**比较temps
+
+比较比较****比较比较temps比较**比较比较比较比较比较比较比较 Conhe"
+random_any_512_s10,random_any_512,10,512,code,False,,stop,1.0,4,47.62,0.236,0.001,0.129,0.084,0.238,\(\比较
+random_any_512_s10,random_any_512,10,512,translate,True,,stop,1.0,4,51.95,0.228,0.001,0.126,0.077,0.229,**Bonjour**
+random_any_4096_s10,random_any_4096,10,4096,capital,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,4.849,
+random_any_4096_s10,random_any_4096,10,4096,math,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.946,
+random_any_4096_s10,random_any_4096,10,4096,colors,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.999,
+random_any_4096_s10,random_any_4096,10,4096,code,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.998,
+random_any_4096_s10,random_any_4096,10,4096,translate,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.959,
+random_any_32768_s10,random_any_32768,10,32768,capital,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,4.434,
+random_any_32768_s10,random_any_32768,10,32768,math,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,3.016,
+random_any_32768_s10,random_any_32768,10,32768,colors,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.924,
+random_any_32768_s10,random_any_32768,10,32768,code,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.914,
+random_any_32768_s10,random_any_32768,10,32768,translate,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,3.004,
+targeted_exponent_1_s10,targeted_exponent_1,10,1,capital,True,,stop,1.0,8,41.45,2.213,1.856,0.157,0.193,2.214,Paris is the capital of France.
+targeted_exponent_1_s10,targeted_exponent_1,10,1,math,True,,stop,1.0,3,55.56,0.25,0.004,0.162,0.054,0.251,42
+targeted_exponent_1_s10,targeted_exponent_1,10,1,colors,True,,stop,0.8,63,36.95,1.836,0.001,0.111,1.705,1.838,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+targeted_exponent_1_s10,targeted_exponent_1,10,1,code,True,,stop,1.0,5,45.05,0.261,0.001,0.133,0.111,0.262,"print(""hello"")"
+targeted_exponent_1_s10,targeted_exponent_1,10,1,translate,True,,stop,1.0,3,55.56,0.194,0.001,0.123,0.054,0.195,Bonjour.
+targeted_exponent_3_s10,targeted_exponent_3,10,3,capital,True,,stop,1.0,8,34.48,2.018,1.6,0.184,0.232,2.019,Paris is the capital of France.
+targeted_exponent_3_s10,targeted_exponent_3,10,3,math,True,,stop,1.0,3,58.82,0.214,0.001,0.148,0.051,0.215,42
+targeted_exponent_3_s10,targeted_exponent_3,10,3,colors,True,,stop,0.8,63,38.16,1.775,0.001,0.105,1.651,1.776,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+targeted_exponent_3_s10,targeted_exponent_3,10,3,code,True,,stop,1.0,5,48.08,0.259,0.001,0.139,0.104,0.26,"print(""hello"")"
+targeted_exponent_3_s10,targeted_exponent_3,10,3,translate,True,,stop,1.0,3,55.56,0.2,0.001,0.125,0.054,0.201,Bonjour.
+targeted_exponent_8_s10,targeted_exponent_8,10,8,capital,True,,stop,1.0,8,42.55,1.933,1.596,0.144,0.188,1.934,Paris is the capital of France.
+targeted_exponent_8_s10,targeted_exponent_8,10,8,math,True,,stop,1.0,3,56.6,0.223,0.002,0.147,0.053,0.224,42
+targeted_exponent_8_s10,targeted_exponent_8,10,8,colors,True,,stop,0.8,63,37.68,1.795,0.001,0.104,1.672,1.796,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+targeted_exponent_8_s10,targeted_exponent_8,10,8,code,True,,stop,1.0,5,47.17,0.256,0.001,0.129,0.106,0.257,"print(""hello"")"
+targeted_exponent_8_s10,targeted_exponent_8,10,8,translate,True,,stop,1.0,3,53.57,0.194,0.001,0.118,0.056,0.195,Bonjour.
+targeted_sign_8_s10,targeted_sign_8,10,8,capital,True,,stop,1.0,8,41.03,1.946,1.604,0.144,0.195,1.947,Paris is the capital of France.
+targeted_sign_8_s10,targeted_sign_8,10,8,math,True,,stop,1.0,3,57.69,0.211,0.001,0.146,0.052,0.213,42
+targeted_sign_8_s10,targeted_sign_8,10,8,colors,True,,stop,0.8,63,38.86,1.748,0.001,0.106,1.621,1.749,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+targeted_sign_8_s10,targeted_sign_8,10,8,code,True,,stop,1.0,5,48.54,0.249,0.001,0.128,0.103,0.251,"print(""hello"")"
+targeted_sign_8_s10,targeted_sign_8,10,8,translate,True,,stop,1.0,3,57.69,0.191,0.001,0.118,0.052,0.192,Bonjour.
