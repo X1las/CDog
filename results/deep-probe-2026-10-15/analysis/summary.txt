@@ -1,0 +1,8 @@
+     condition  num_flips  n_tensors_hit  create_error  n_correct  n_errors  mean_tokens_per_s  pct_correct
+      baseline          0              0         False         24         0              60.16         88.9
+flip_any_1_s01          1              1         False         24         0              57.68         88.9
+flip_any_1_s02          1              1         False         24         0              58.79         88.9
+flip_any_1_s03          1              1         False         24         0              59.71         88.9
+flip_any_1_s04          1              1         False         24         0              57.63         88.9
+flip_any_1_s05          1              1         False         24         0              58.09         88.9
+

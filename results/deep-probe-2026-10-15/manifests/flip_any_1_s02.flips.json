@@ -1,0 +1,17 @@
+{
+  "input": "/home/vagrant/exp/qwen3.5-0.8b.clean.gguf",
+  "output": "/home/vagrant/exp/deep-probe-2026-10-15/flip_any_1_s02.gguf",
+  "seed": 2,
+  "bit_class": "any",
+  "tensor_pattern": null,
+  "spread": "size",
+  "flips": [
+    {
+      "tensor_name": "blk.1.attn_qkv.weight",
+      "byte_offset": 5147219,
+      "bit_index": 7,
+      "old_byte": 49,
+      "new_byte": 177
+    }
+  ]
+}

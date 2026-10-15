@@ -1,0 +1,521 @@
+{
+  "pid": 6619,
+  "gguf_path": "/home/vagrant/exp/qwen3.5-0.8b.clean.gguf",
+  "seed": 10,
+  "bit_class": "any",
+  "tensor_pattern": null,
+  "flips": [
+    {
+      "tensor_name": "blk.0.attn_gate.weight",
+      "address": "0x7fdf70c6461f",
+      "byte_offset": 136671,
+      "bit_index": 5,
+      "old_byte": 16,
+      "new_byte": 48
+    },
+    {
+      "tensor_name": "blk.0.attn_norm.weight",
+      "address": "0x7fdf705e1df9",
+      "byte_offset": 3513,
+      "bit_index": 3,
+      "old_byte": 32,
+      "new_byte": 40
+    },
+    {
+      "tensor_name": "blk.0.attn_qkv.weight",
+      "address": "0x7fdf709bf4d4",
+      "byte_offset": 4048020,
+      "bit_index": 5,
+      "old_byte": 23,
+      "new_byte": 55
+    },
+    {
+      "tensor_name": "blk.0.ffn_down.weight",
+      "address": "0x7fdf716aba32",
+      "byte_offset": 2424690,
+      "bit_index": 5,
+      "old_byte": 238,
+      "new_byte": 206
+    },
+    {
+      "tensor_name": "blk.0.ffn_gate.weight",
+      "address": "0x7fdf710b2dc3",
+      "byte_offset": 62211,
+      "bit_index": 6,
+      "old_byte": 230,
+      "new_byte": 166
+    },
+    {
+      "tensor_name": "blk.0.ffn_up.weight",
+      "address": "0x7fdf718e6b76",
+      "byte_offset": 864438,
+      "bit_index": 5,
+      "old_byte": 47,
+      "new_byte": 15
+    },
+    {
+      "tensor_name": "blk.0.post_attention_norm.weight",
+      "address": "0x7fdf705e2f0d",
+      "byte_offset": 3789,
+      "bit_index": 3,
+      "old_byte": 112,
+      "new_byte": 120
+    },
+    {
+      "tensor_name": "blk.0.ssm_a",
+      "address": "0x7fdf70e7b0be",
+      "byte_offset": 62,
+      "bit_index": 7,
+      "old_byte": 150,
+      "new_byte": 22
+    },
+    {
+      "tensor_name": "blk.0.ssm_alpha.weight",
+      "address": "0x7fdf70e81845",
+      "byte_offset": 9093,
+      "bit_index": 6,
+      "old_byte": 170,
+      "new_byte": 234
+    },
+    {
+      "tensor_name": "blk.0.ssm_beta.weight",
+      "address": "0x7fdf70e7c542",
+      "byte_offset": 5250,
+      "bit_index": 3,
+      "old_byte": 233,
+      "new_byte": 225
+    },
+    {
+      "tensor_name": "blk.0.ssm_conv1d.weight",
+      "address": "0x7fdf70e641dd",
+      "byte_offset": 4509,
+      "bit_index": 2,
+      "old_byte": 0,
+      "new_byte": 4
+    },
+    {
+      "tensor_name": "blk.0.ssm_dt",
+      "address": "0x7fdf70e7b07e",
+      "byte_offset": 62,
+      "bit_index": 5,
+      "old_byte": 79,
+      "new_byte": 111
+    },
+    {
+      "tensor_name": "blk.0.ssm_norm.weight",
+      "address": "0x7fdf70e83a0f",
+      "byte_offset": 335,
+      "bit_index": 5,
+      "old_byte": 63,
+      "new_byte": 31
+    },
+    {
+      "tensor_name": "blk.0.ssm_out.weight",
+      "address": "0x7fdf70ed1965",
+      "byte_offset": 319141,
+      "bit_index": 6,
+      "old_byte": 253,
+      "new_byte": 189
+    },
+    {
+      "tensor_name": "blk.1.attn_gate.weight",
+      "address": "0x7fdf7232dab2",
+      "byte_offset": 1048562,
+      "bit_index": 0,
+      "old_byte": 39,
+      "new_byte": 38
+    },
+    {
+      "tensor_name": "blk.1.attn_norm.weight",
+      "address": "0x7fdf71bcc64e",
+      "byte_offset": 2958,
+      "bit_index": 4,
+      "old_byte": 185,
+      "new_byte": 169
+    },
+    {
+      "tensor_name": "blk.1.attn_qkv.weight",
+      "address": "0x7fdf71c28ec6",
+      "byte_offset": 373766,
+      "bit_index": 0,
+      "old_byte": 247,
+      "new_byte": 246
+    },
+    {
+      "tensor_name": "blk.1.ffn_down.weight",
+      "address": "0x7fdf72bf4d05",
+      "byte_offset": 1763269,
+      "bit_index": 3,
+      "old_byte": 209,
+      "new_byte": 217
+    },
+    {
+      "tensor_name": "blk.1.ffn_gate.weight",
+      "address": "0x7fdf729ff220",
+      "byte_offset": 3607776,
+      "bit_index": 7,
+      "old_byte": 236,
+      "new_byte": 108
+    },
+    {
+      "tensor_name": "blk.1.ffn_up.weight",
+      "address": "0x7fdf72e8c588",
+      "byte_offset": 581704,
+      "bit_index": 7,
+      "old_byte": 197,
+      "new_byte": 69
+    },
+    {
+      "tensor_name": "blk.1.post_attention_norm.weight",
+      "address": "0x7fdf71bcd61c",
+      "byte_offset": 2908,
+      "bit_index": 6,
+      "old_byte": 0,
+      "new_byte": 64
+    },
+    {
+      "tensor_name": "blk.1.ssm_a",
+      "address": "0x7fdf72465b30",
+      "byte_offset": 48,
+      "bit_index": 6,
+      "old_byte": 76,
+      "new_byte": 12
+    },
+    {
+      "tensor_name": "blk.1.ssm_alpha.weight",
+      "address": "0x7fdf7246d52b",
+      "byte_offset": 13803,
+      "bit_index": 7,
+      "old_byte": 247,
+      "new_byte": 119
+    },
+    {
+      "tensor_name": "blk.1.ssm_beta.weight",
+      "address": "0x7fdf72467f8d",
+      "byte_offset": 9293,
+      "bit_index": 4,
+      "old_byte": 191,
+      "new_byte": 175
+    },
+    {
+      "tensor_name": "blk.1.ssm_conv1d.weight",
+      "address": "0x7fdf72463454",
+      "byte_offset": 88468,
+      "bit_index": 7,
+      "old_byte": 0,
+      "new_byte": 128
+    },
+    {
+      "tensor_name": "blk.1.ssm_dt",
+      "address": "0x7fdf72465ae1",
+      "byte_offset": 33,
+      "bit_index": 4,
+      "old_byte": 0,
+      "new_byte": 16
+    },
+    {
+      "tensor_name": "blk.1.ssm_norm.weight",
+      "address": "0x7fdf7246e513",
+      "byte_offset": 467,
+      "bit_index": 6,
+      "old_byte": 63,
+      "new_byte": 127
+    },
+    {
+      "tensor_name": "blk.1.ssm_out.weight",
+      "address": "0x7fdf7252130d",
+      "byte_offset": 732621,
+      "bit_index": 4,
+      "old_byte": 13,
+      "new_byte": 29
+    },
+    {
+      "tensor_name": "blk.2.attn_gate.weight",
+      "address": "0x7fdf7394eb52",
+      "byte_offset": 1271314,
+      "bit_index": 7,
+      "old_byte": 43,
+      "new_byte": 171
+    },
+    {
+      "tensor_name": "blk.2.attn_norm.weight",
+      "address": "0x7fdf731b70da",
+      "byte_offset": 2970,
+      "bit_index": 2,
+      "old_byte": 191,
+      "new_byte": 187
+    },
+    {
+      "tensor_name": "blk.2.attn_qkv.weight",
+      "address": "0x7fdf732c8aad",
+      "byte_offset": 1115501,
+      "bit_index": 4,
+      "old_byte": 45,
+      "new_byte": 61
+    },
+    {
+      "tensor_name": "blk.2.ffn_down.weight",
+      "address": "0x7fdf74204e10",
+      "byte_offset": 1916496,
+      "bit_index": 5,
+      "old_byte": 240,
+      "new_byte": 208
+    },
+    {
+      "tensor_name": "blk.2.ffn_gate.weight",
+      "address": "0x7fdf73f8b401",
+      "byte_offset": 3220545,
+      "bit_index": 1,
+      "old_byte": 13,
+      "new_byte": 15
+    },
+    {
+      "tensor_name": "blk.2.ffn_up.weight",
+      "address": "0x7fdf74759acb",
+      "byte_offset": 3607307,
+      "bit_index": 4,
+      "old_byte": 55,
+      "new_byte": 39
+    },
+    {
+      "tensor_name": "blk.2.post_attention_norm.weight",
+      "address": "0x7fdf731b7ce9",
+      "byte_offset": 1961,
+      "bit_index": 0,
+      "old_byte": 24,
+      "new_byte": 25
+    },
+    {
+      "tensor_name": "blk.2.ssm_a",
+      "address": "0x7fdf73a505b8",
+      "byte_offset": 56,
+      "bit_index": 2,
+      "old_byte": 158,
+      "new_byte": 154
+    },
+    {
+      "tensor_name": "blk.2.ssm_alpha.weight",
+      "address": "0x7fdf73a579c7",
+      "byte_offset": 12295,
+      "bit_index": 7,
+      "old_byte": 17,
+      "new_byte": 145
+    },
+    {
+      "tensor_name": "blk.2.ssm_beta.weight",
+      "address": "0x7fdf73a50b6a",
+      "byte_offset": 1450,
+      "bit_index": 2,
+      "old_byte": 59,
+      "new_byte": 63
+    },
+    {
+      "tensor_name": "blk.2.ssm_conv1d.weight",
+      "address": "0x7fdf73a4afb6",
+      "byte_offset": 76406,
+      "bit_index": 0,
+      "old_byte": 219,
+      "new_byte": 218
+    },
+    {
+      "tensor_name": "blk.2.ssm_dt",
+      "address": "0x7fdf73a50540",
+      "byte_offset": 0,
+      "bit_index": 4,
+      "old_byte": 0,
+      "new_byte": 16
+    },
+    {
+      "tensor_name": "blk.2.ssm_norm.weight",
+      "address": "0x7fdf73a58eb1",
+      "byte_offset": 241,
+      "bit_index": 2,
+      "old_byte": 48,
+      "new_byte": 52
+    },
+    {
+      "tensor_name": "blk.2.ssm_out.weight",
+      "address": "0x7fdf73ae22c1",
+      "byte_offset": 561921,
+      "bit_index": 4,
+      "old_byte": 1,
+      "new_byte": 17
+    },
+    {
+      "tensor_name": "blk.3.attn_k.weight",
+      "address": "0x7fdf74c14e47",
+      "byte_offset": 204423,
+      "bit_index": 2,
+      "old_byte": 184,
+      "new_byte": 188
+    },
+    {
+      "tensor_name": "blk.3.attn_k_norm.weight",
+      "address": "0x7fdf74f1362c",
+      "byte_offset": 620,
+      "bit_index": 2,
+      "old_byte": 0,
+      "new_byte": 4
+    },
+    {
+      "tensor_name": "blk.3.attn_norm.weight",
+      "address": "0x7fdf747a1b77",
+      "byte_offset": 2999,
+      "bit_index": 3,
+      "old_byte": 63,
+      "new_byte": 55
+    },
+    {
+      "tensor_name": "blk.3.attn_output.weight",
+      "address": "0x7fdf74de8ee5",
+      "byte_offset": 1007397,
+      "bit_index": 3,
+      "old_byte": 240,
+      "new_byte": 248
+    },
+    {
+      "tensor_name": "blk.3.attn_q.weight",
+      "address": "0x7fdf74a26cd2",
+      "byte_offset": 2637074,
+      "bit_index": 5,
+      "old_byte": 81,
+      "new_byte": 113
+    },
+    {
+      "tensor_name": "blk.3.attn_q_norm.weight",
+      "address": "0x7fdf74f1335a",
+      "byte_offset": 922,
+      "bit_index": 7,
+      "old_byte": 170,
+      "new_byte": 42
+    },
+    {
+      "tensor_name": "blk.3.attn_v.weight",
+      "address": "0x7fdf74cda9bb",
+      "byte_offset": 457211,
+      "bit_index": 4,
+      "old_byte": 10,
+      "new_byte": 26
+    },
+    {
+      "tensor_name": "blk.3.ffn_down.weight",
+      "address": "0x7fdf754acbcd",
+      "byte_offset": 1971213,
+      "bit_index": 5,
+      "old_byte": 39,
+      "new_byte": 7
+    },
+    {
+      "tensor_name": "blk.3.ffn_gate.weight",
+      "address": "0x7fdf74f5609d",
+      "byte_offset": 272605,
+      "bit_index": 2,
+      "old_byte": 239,
+      "new_byte": 235
+    },
+    {
+      "tensor_name": "blk.3.ffn_up.weight",
+      "address": "0x7fdf75920223",
+      "byte_offset": 2738787,
+      "bit_index": 0,
+      "old_byte": 31,
+      "new_byte": 30
+    },
+    {
+      "tensor_name": "blk.3.post_attention_norm.weight",
+      "address": "0x7fdf747a2a23",
+      "byte_offset": 2659,
+      "bit_index": 6,
+      "old_byte": 63,
+      "new_byte": 127
+    },
+    {
+      "tensor_name": "blk.4.attn_gate.weight",
+      "address": "0x7fdf7629f728",
+      "byte_offset": 2105192,
+      "bit_index": 4,
+      "old_byte": 214,
+      "new_byte": 198
+    },
+    {
+      "tensor_name": "blk.4.attn_norm.weight",
+      "address": "0x7fdf75a3bcc1",
+      "byte_offset": 1281,
+      "bit_index": 3,
+      "old_byte": 64,
+      "new_byte": 72
+    },
+    {
+      "tensor_name": "blk.4.attn_qkv.weight",
+      "address": "0x7fdf75c08d94",
+      "byte_offset": 1881556,
+      "bit_index": 0,
+      "old_byte": 191,
+      "new_byte": 190
+    },
+    {
+      "tensor_name": "blk.4.ffn_down.weight",
+      "address": "0x7fdf76a5ceb7",
+      "byte_offset": 1731703,
+      "bit_index": 1,
+      "old_byte": 26,
+      "new_byte": 24
+    },
+    {
+      "tensor_name": "blk.4.ffn_gate.weight",
+      "address": "0x7fdf765f23c5",
+      "byte_offset": 999813,
+      "bit_index": 0,
+      "old_byte": 207,
+      "new_byte": 206
+    },
+    {
+      "tensor_name": "blk.4.ffn_up.weight",
+      "address": "0x7fdf76c93f3a",
+      "byte_offset": 154874,
+      "bit_index": 1,
+      "old_byte": 235,
+      "new_byte": 233
+    },
+    {
+      "tensor_name": "blk.4.post_attention_norm.weight",
+      "address": "0x7fdf75a3c8c4",
+      "byte_offset": 260,
+      "bit_index": 0,
+      "old_byte": 0,
+      "new_byte": 1
+    },
+    {
+      "tensor_name": "blk.4.ssm_a",
+      "address": "0x7fdf762d583f",
+      "byte_offset": 63,
+      "bit_index": 4,
+      "old_byte": 189,
+      "new_byte": 173
+    },
+    {
+      "tensor_name": "blk.4.ssm_alpha.weight",
+      "address": "0x7fdf762dc2cc",
+      "byte_offset": 9868,
+      "bit_index": 4,
+      "old_byte": 20,
+      "new_byte": 4
+    },
+    {
+      "tensor_name": "blk.4.ssm_beta.weight",
+      "address": "0x7fdf762d6178",
+      "byte_offset": 2360,
+      "bit_index": 3,
+      "old_byte": 228,
+      "new_byte": 236
+    },
+    {
+      "tensor_name": "blk.4.ssm_conv1d.weight",
+      "address": "0x7fdf762ce8e4",
+      "byte_offset": 69924,
+      "bit_index": 6,
+      "old_byte": 0,
+      "new_byte": 64
+    }
+  ]
+}

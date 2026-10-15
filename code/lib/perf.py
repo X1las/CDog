@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Background system monitor for the bit-flip experiments.
 
 Samples, every `interval` seconds, from /proc only (no extra dependency):
@@ -21,6 +20,8 @@ import os
 import threading
 import time
 from pathlib import Path
+
+from .ollama_client import ollama_processes
 
 CLK_TCK = os.sysconf("SC_CLK_TCK")
 PAGE_KB = os.sysconf("SC_PAGE_SIZE") // 1024
@@ -46,25 +47,6 @@ def read_vm_mem_mb() -> tuple[float, float]:
         key, rest = line.split(":", 1)
         info[key] = int(rest.split()[0])
     return info["MemTotal"] / 1024, (info["MemTotal"] - info["MemAvailable"]) / 1024
-
-
-def ollama_processes() -> dict[int, str]:
-    """{pid: 'server' | 'runner'} for every running ollama process.
-    The runner is `llama-server` (Ollama 0.34.x) or `ollama runner` (older)."""
-    procs = {}
-    for entry in Path("/proc").iterdir():
-        if not entry.name.isdigit():
-            continue
-        try:
-            comm = (entry / "comm").read_text().strip()
-            if comm == "llama-server":
-                procs[int(entry.name)] = "runner"
-            elif comm == "ollama":
-                argv = (entry / "cmdline").read_bytes().split(b"\0")
-                procs[int(entry.name)] = "runner" if b"runner" in argv else "server"
-        except OSError:  # process exited while we looked at it
-            continue
-    return procs
 
 
 def read_proc(pid: int) -> tuple[int, float] | None:
