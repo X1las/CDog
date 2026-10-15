@@ -3,7 +3,7 @@
 system performance, for the Watchdog report (SQ3 threat characterisation).
 
 For each condition it:
-  1. writes a corrupted COPY of the clean GGUF with bitflip_example.py
+  1. writes a corrupted COPY of the clean GGUF with bitflip_disk_attack.py
      (the clean file and Ollama's own blob are never modified),
   2. imports that copy as a throwaway Ollama model,
   3. asks a fixed set of prompts with temperature 0 + fixed seed + thinking off
@@ -28,12 +28,12 @@ Run it INSIDE the sandbox VM (see README.md). Everything goes to --outdir:
   manifests/       one flip manifest per corrupted condition
 
 Example:
-    python3 bitflip_compare.py \
+    python3 bitflip_disk_experiment.py \
         --clean  ~/CDog/exp/qwen3.5-0.8b.clean.gguf \
         --outdir ~/CDog/exp/run-2026-10-11
 
     # quick smoke test: one round, two conditions
-    python3 bitflip_compare.py --clean ... --outdir ... --rounds 1 \
+    python3 bitflip_disk_experiment.py --clean ... --outdir ... --rounds 1 \
         --only baseline,targeted_exponent_8
 """
 from __future__ import annotations
@@ -54,26 +54,15 @@ import urllib.request
 from pathlib import Path
 
 from perf_monitor import PerfMonitor
+from prompt_loader import load_prompts
 
 HERE = Path(__file__).resolve().parent
-BITFLIP = HERE / "bitflip_example.py"
+BITFLIP = HERE / "bitflip_disk_attack.py"
 OLLAMA_URL = "http://localhost:11434/api/generate"
 
-# Fixed prompt set - simple, verifiable, readable by anyone.
-# Each prompt has a check: the answer counts as correct if it matches.
-PROMPTS = [
-    ("capital", "What is the capital of France? Answer in one short sentence.",
-     lambda a: bool(re.search(r"\bparis\b", a, re.I))),
-    ("math", "Compute 17 + 25. Give only the number.",
-     lambda a: bool(re.search(r"\b42\b", a))),
-    ("colors", "List three primary colors.",
-     lambda a: all(re.search(rf"\b{c}\b", a, re.I) for c in ("red", "blue"))
-     and bool(re.search(r"\b(yellow|green)\b", a, re.I))),
-    ("code", "Write a one-line Python statement that prints hello.",
-     lambda a: bool(re.search(r"print\s*\(\s*['\"]hello", a, re.I))),
-    ("translate", "Translate 'good morning' into French.",
-     lambda a: bool(re.search(r"\bbonjour\b", a, re.I))),
-]
+# Fixed prompt set - simple, verifiable, readable by anyone. See prompts_short.json
+# for the prompt text and (data-driven) correctness checks.
+PROMPTS = load_prompts(HERE / "prompts_short.json")
 
 # Flip plan: (name prefix, --bit-class, flip counts).
 # 'any'      -> raw bits anywhere in the file; with --spread size they mostly land
@@ -92,7 +81,7 @@ REQUEST_TIMEOUT = 300  # s; a corrupted model may hang instead of failing
 
 
 def build_conditions(rounds: int) -> list[tuple[str, int, list[str] | None]]:
-    """[(name, round, extra args to bitflip_example.py)]; None = clean baseline.
+    """[(name, round, extra args to bitflip_disk_attack.py)]; None = clean baseline.
     The flip seed of a corrupted condition is its round number."""
     conditions = []
     for r in range(1, rounds + 1):
@@ -160,12 +149,15 @@ def environment(clean: Path) -> dict:
         "clean_model": str(clean),
         "clean_model_bytes": clean.stat().st_size,
         "clean_model_sha256": sha256(clean),
-        "scripts_sha256": {p.name: sha256(p) for p in (Path(__file__).resolve(), BITFLIP, HERE / "perf_monitor.py")},
+        "scripts_sha256": {p.name: sha256(p) for p in (
+            Path(__file__).resolve(), BITFLIP, HERE / "perf_monitor.py",
+            HERE / "prompt_loader.py", HERE / "prompts_short.json",
+        )},
     }
 
 
 def make_corrupt(clean: Path, out: Path, manifest: Path, extra: list[str]) -> dict:
-    """Run bitflip_example.py; return the flip manifest it writes."""
+    """Run bitflip_disk_attack.py; return the flip manifest it writes."""
     cmd = [sys.executable, str(BITFLIP), str(clean), str(out), "--manifest", str(manifest), *extra]
     subprocess.run(cmd, check=True, capture_output=True, text=True)
     return json.loads(manifest.read_text())

@@ -19,10 +19,10 @@ GGUF file on disk is never touched.
 
 Examples:
     # auto-detect the Ollama runner process, just locate a tensor (no write)
-    sudo python3 bitflip_runtime_atk.py model.gguf --tensor-pattern "blk\\.0\\.attn_q" --dry-run
+    sudo python3 bitflip_runtime_attack.py model.gguf --tensor-pattern "blk\\.0\\.attn_q" --dry-run
 
     # flip 5 random raw bits live in the running process
-    sudo python3 bitflip_runtime_atk.py model.gguf --num-flips 5 --seed 1 --yes
+    sudo python3 bitflip_runtime_attack.py model.gguf --num-flips 5 --seed 1 --yes
 """
 from __future__ import annotations
 
@@ -30,19 +30,13 @@ import argparse
 import json
 import os
 import random
-import re
 import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
 from gguf import GGUFReader
-from gguf.constants import GGMLQuantizationType
 
-# (start, end) bit ranges are LSB-based, end-exclusive, per IEEE-754 layout.
-FLOAT_BIT_LAYOUT = {
-    GGMLQuantizationType.F32: {"total_bits": 32, "sign": (31, 32), "exponent": (23, 31), "mantissa": (0, 23)},
-    GGMLQuantizationType.F16: {"total_bits": 16, "sign": (15, 16), "exponent": (10, 15), "mantissa": (0, 10)},
-}
+from bitflip_core import FLOAT_BIT_LAYOUT, decode_any_bit, decode_float_bit, distribute, select_tensors
 
 SKIP_PATHNAMES = {"[vvar]", "[vsyscall]", "[vdso]"}
 
@@ -90,13 +84,6 @@ def read_maps(pid: int) -> list[MapRegion]:
     return regions
 
 
-def select_tensors(reader: GGUFReader, name_pattern: str | None):
-    if name_pattern is None:
-        return list(reader.tensors)
-    rx = re.compile(name_pattern)
-    return [t for t in reader.tensors if rx.search(t.name)]
-
-
 def find_tensor_addresses(pid: int, regions: list[MapRegion], signature: bytes) -> list[int]:
     matches = []
     with open(f"/proc/{pid}/mem", "rb") as memf:
@@ -139,7 +126,7 @@ def flip_live_bytes(pid: int, tensor_name: str, base_addr: int, offsets_bits: li
 def pick_any_bit_offsets(n_bytes: int, count: int, rng: random.Random) -> list[tuple[int, int]]:
     total_bits = n_bytes * 8
     chosen = rng.sample(range(total_bits), min(count, total_bits))
-    return [divmod(bit, 8) for bit in chosen]
+    return [decode_any_bit(bit) for bit in chosen]
 
 
 def pick_float_class_offsets(tensor_type, bit_class: str, n_bytes: int, count: int, rng: random.Random):
@@ -150,17 +137,7 @@ def pick_float_class_offsets(tensor_type, bit_class: str, n_bytes: int, count: i
     n_elements = n_bytes // elem_bytes
     total_candidates = n_elements * n_bits_per_elem
     chosen = rng.sample(range(total_candidates), min(count, total_candidates))
-    offsets = []
-    for idx in chosen:
-        elem, bit_in_class = divmod(idx, n_bits_per_elem)
-        byte_in_elem, bit_index = divmod(lo + bit_in_class, 8)
-        offsets.append((elem * elem_bytes + byte_in_elem, bit_index))
-    return offsets
-
-
-def distribute(total: int, n_buckets: int) -> list[int]:
-    base, extra = divmod(total, n_buckets)
-    return [base + (1 if i < extra else 0) for i in range(n_buckets)]
+    return [decode_float_bit(tensor_type, bit_class, idx) for idx in chosen]
 
 
 def parse_args():
