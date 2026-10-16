@@ -1,0 +1,27 @@
+{
+  "model": "main",
+  "design": "balanced",
+  "k": 30,
+  "seed": 20261009,
+  "fields": "d,dmin,sc,m,qs",
+  "bits": "",
+  "locations": {
+    "emb_seen": 1086,
+    "emb_unseen": 910530,
+    "ffn_early": 1236480,
+    "attn_early": 204288,
+    "ffn_mid": 1290240,
+    "attn_mid": 188928,
+    "ffn_late": 1236480,
+    "attn_late": 187392
+  },
+  "control_k": 5,
+  "ctx": 512,
+  "chunks": 1,
+  "out": "exp1_sensitivity/results/plan_standard.csv",
+  "n_samples": 1465,
+  "n_cells": 53,
+  "model_file": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+  "eval_tokens": 512,
+  "eval_distinct_tokens": 181
+}

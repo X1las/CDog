@@ -1,0 +1,9 @@
+# gguf itself is NOT installed from PyPI: lib/paths.py imports the copy shipped in the pinned llama.cpp checkout.
+# These are its dependencies + the analysis stack.
+numpy
+tqdm
+pyyaml
+requests
+pandas
+scipy
+matplotlib

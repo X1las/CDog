@@ -1,0 +1,38 @@
+{'cell': 'clean', 'sample_key': '', 'acc': 0.63, 'n': 100, 'mean_kld': 0.0, 'wall': 344.4228174686432}
+{'cell': 'd.b14', 'sample_key': 'd.b14#028', 'location': 'ffn_late', 'tensor': 'blk.26.ffn_up.weight', 'acc': 0.28, 'n': 100, 'mean_kld': np.float64(13.954893), 'wall': 329.7127175331116}
+{'cell': 'd.b13', 'sample_key': 'd.b13#013', 'location': 'ffn_late', 'tensor': 'blk.25.ffn_gate.weight', 'acc': 0.57, 'n': 100, 'mean_kld': np.float64(0.388235), 'wall': 345.56134605407715}
+{'cell': 'd.b12', 'sample_key': 'd.b12#010', 'location': 'emb_seen', 'tensor': 'token_embd.weight', 'acc': 0.63, 'n': 100, 'mean_kld': np.float64(0.006532), 'wall': 371.9410674571991}
+{'cell': 'd.b15', 'sample_key': 'd.b15#028', 'location': 'attn_early', 'tensor': 'blk.4.attn_q.weight', 'acc': 0.62, 'n': 100, 'mean_kld': np.float64(0.0055), 'wall': 344.9100968837738}
+{'cell': 'dmin.b14', 'sample_key': 'dmin.b14#020', 'location': 'ffn_early', 'tensor': 'blk.2.ffn_up.weight', 'acc': 0.23, 'n': 100, 'mean_kld': np.float64(12.38761), 'wall': 331.79376196861267}
+{'cell': 'sc.b05', 'sample_key': 'sc.b05#000', 'location': 'emb_seen', 'tensor': 'token_embd.weight', 'acc': 0.63, 'n': 100, 'mean_kld': np.float64(0.004832), 'wall': 328.0929982662201}
+{'cell': 'm.b05', 'sample_key': 'm.b05#029', 'location': 'attn_mid', 'tensor': 'blk.15.attn_q.weight', 'acc': 0.63, 'n': 100, 'mean_kld': np.float64(0.00464), 'wall': 441.2277081012726}
+{'cell': 'qs.b03', 'sample_key': 'qs.b03#012', 'location': 'ffn_mid', 'tensor': 'blk.16.ffn_up.weight', 'acc': 0.63, 'n': 100, 'mean_kld': np.float64(0.004628), 'wall': 431.9131417274475}
+{'cell': 'd.b00', 'sample_key': 'd.b00#021', 'location': 'attn_mid', 'tensor': 'blk.14.attn_output.weight', 'acc': 0.63, 'n': 100, 'mean_kld': np.float64(0.004915), 'wall': 816.9172613620758}
+Traceback (most recent call last):
+  File "C:\Users\_\Documents\RUC-advanced_project\sim\exp1_sensitivity\acc_panel.py", line 75, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\_\Documents\RUC-advanced_project\sim\exp1_sensitivity\acc_panel.py", line 69, in main
+    t["dacc"] = t.acc - ca
+                ~~~~~~^~~~
+  File "C:\Users\_\Documents\RUC-advanced_project\sim\.venv\Lib\site-packages\pandas\core\ops\common.py", line 85, in new_method
+    return method(self, other)
+  File "C:\Users\_\Documents\RUC-advanced_project\sim\.venv\Lib\site-packages\pandas\core\arraylike.py", line 198, in __sub__
+    return self._arith_method(other, operator.sub)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\_\Documents\RUC-advanced_project\sim\.venv\Lib\site-packages\pandas\core\series.py", line 6751, in _arith_method
+    return base.IndexOpsMixin._arith_method(self, other, op)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\_\Documents\RUC-advanced_project\sim\.venv\Lib\site-packages\pandas\core\base.py", line 1644, in _arith_method
+    result = ops.arithmetic_op(lvalues, rvalues, op)
+  File "C:\Users\_\Documents\RUC-advanced_project\sim\.venv\Lib\site-packages\pandas\core\ops\array_ops.py", line 279, in arithmetic_op
+    res_values = op(left, right)
+  File "C:\Users\_\Documents\RUC-advanced_project\sim\.venv\Lib\site-packages\pandas\core\ops\common.py", line 85, in new_method
+    return method(self, other)
+  File "C:\Users\_\Documents\RUC-advanced_project\sim\.venv\Lib\site-packages\pandas\core\arraylike.py", line 198, in __sub__
+    return self._arith_method(other, operator.sub)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\_\Documents\RUC-advanced_project\sim\.venv\Lib\site-packages\pandas\core\arrays\string_.py", line 1233, in _cmp_method
+    result[valid] = op(self._ndarray[valid], other)
+                    ~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: unsupported operand type(s) for -: 'str' and 'float'

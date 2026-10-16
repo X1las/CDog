@@ -1,0 +1,43 @@
+{
+  "_comment": "Single source of truth for everything downloaded. Change a pin => every number downstream is invalidated.",
+  "llama_cpp": {
+    "repo": "https://github.com/ggml-org/llama.cpp.git",
+    "commit": "d4d82d67f48bb8f51e9a3518063e49d9ee54f58b",
+    "commit_date": "2026-10-09T08:04:09+02:00"
+  },
+  "models": {
+    "main": {
+      "name": "qwen2.5-1.5b-instruct-q4_k_m",
+      "file": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+      "url": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/91cad51170dc346986eccefdc2dd33a9da36ead9/qwen2.5-1.5b-instruct-q4_k_m.gguf",
+      "hf_repo": "Qwen/Qwen2.5-1.5B-Instruct-GGUF",
+      "hf_revision": "91cad51170dc346986eccefdc2dd33a9da36ead9",
+      "sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+      "size": 1117320736,
+      "purpose": "primary model for EXP-0/EXP-1 (68% of bytes are Q4_K; attention, FFN and embedding all covered)."
+    },
+    "smoke": {
+      "name": "qwen2.5-0.5b-instruct-q4_k_m",
+      "file": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+      "url": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/9217f5db79a29953eb74d5343926648285ec7e67/qwen2.5-0.5b-instruct-q4_k_m.gguf",
+      "hf_repo": "Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+      "hf_revision": "9217f5db79a29953eb74d5343926648285ec7e67",
+      "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+      "size": 491400032,
+      "purpose": "pipeline smoke tests only. NOT scientifically valid: only 12 ffn_down tensors are Q4_K (hidden size 896 is not a multiple of 256, so llama.cpp fell back to Q5_0/Q8_0/Q6_K)."
+    }
+  },
+  "datasets": {
+    "wikitext2": {
+      "file": "wikitext-2-raw-v1.zip",
+      "url": "https://huggingface.co/datasets/ggml-org/ci/resolve/main/wikitext-2-raw-v1.zip",
+      "extract": "wikitext-2-raw/wiki.test.raw",
+      "sha256": "ef7edb566e3e2b2d31b29c1fdb0c89a4cc683597484c3dc2517919c615435a11"
+    },
+    "hellaswag": {
+      "file": "hellaswag_val_full.txt",
+      "url": "https://raw.githubusercontent.com/klosax/hellaswag_text_data/main/hellaswag_val_full.txt",
+      "sha256": "d572539320eb2050e858ca34b495bbe2103e3b3f1391a9c3bcdf215b0bb93bd1"
+    }
+  }
+}
