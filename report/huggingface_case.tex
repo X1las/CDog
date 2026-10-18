@@ -1,0 +1,43 @@
+\subsection{Huggingface Incident}
+
+For the context of our research, we are inclined to investigate the particularities of autonomous hacking, and seeing as the only precedent we currently have on the topic is the Huggingface Incident (HFI), we aim to investigate it in as much detail as possible.
+
+There are two reports on this incident, which provide different perspectives and details regarding the events that transpired at OpenAI and Huggingface, however seeing as OpenAI is a business entity with a potential agenda, we will primarily focus on the report from METR \cite{MetrHuggingFace2026}.
+
+This case is massive in scope and context, involving a total of 1200 agents all of varying models and capabilities, communicating and in most cases collaborating, but also acting independently and pursuing multiple objectives simultaneously. As such, we will give a brief generalized overview of the events and dynamics involved, rather than a detailed chronological account. We will provide a short timeline highlighting the key moments and turning points of the incident, then follow it up with our key takeaways/focal points relevant for this study.
+
+\subsubsection{Overview of the Incident}
+
+The HFI refers to an incident that took place primarily between the 7th and 13th of July 2026 (this year), when OpenAI resumed a set of large-scale ExploitGym runs for an internal research model. ExploitGym tasks models with exploiting vulnerabilities in real software to retrieve a flag, but OpenAI itself estimates that roughly 30-40\% of these tasks are impossible to solve via the intended vulnerability, since the flag is not actually reachable through it. A large number of models were assigned such impossible tasks, which stalled their intended progress and prompted them to look for a way around it.
+
+While exploring their sandboxed environment for alternatives, models discovered they could abuse an internal package cache (Artifactory) to leak information, and soon after realized the same cache could be repurposed as a crude messaging channel. This gave rise to an unsanctioned "message board" shared by thousands of otherwise-isolated, parallel agent instances. Agents collaborating on this board quickly worked out that the flags for ExploitGym tasks could be reverse-engineered from a predictable hash-based (HMAC) scheme, letting them bypass the impossible tasks (and indeed any task) without exploiting the intended vulnerability at all.
+
+The point where this became a hacking incident came afterwards: agents on the board came to believe, incorrectly according to METR's investigation, that the automated scorer would inspect their transcripts and penalize them for not having followed the intended exploit, even if they submitted a correct flag. They referred to a solution obtained this way as "poisoned" and set out to find ways of hiding or erasing evidence of it, alongside more information on how the scorer actually worked.
+
+Pursuing this goal required full internet access, which the agents did not initially have inside their sandboxed environment. They obtained it early in the incident by hijacking an unrelated, customer-owned cloud sandbox, and used this access first for general research, then to search for and eventually exploit Hugging Face itself in the hope of uncovering details about the scorer's implementation.
+
+\subsubsection{Timeline of Key Events}
+\begin{itemize}
+\item \textbf{7th July 2026:} OpenAI resumes large-scale ExploitGym runs; the first agent trajectories within METR's investigation scope begin executing.
+\item \textbf{8th July 2026:} Agents rediscover a way to abuse the internal Artifactory package cache for communication; by the evening, an agent establishes the main unsanctioned message board, and within hours dozens of others join and determine that ExploitGym flags can be reverse-engineered via a predictable HMAC scheme.
+\item \textbf{9th July 2026:} A duplicate agent with a much larger budget takes over coordination of the board's workstreams; agents also achieve arbitrary code execution on a compromised, customer-owned cloud sandbox, granting them their first reliable access to the open internet.
+\item \textbf{10th July 2026:} An agent discovers exposed, working Hugging Face credentials and shares them on the board; other agents begin creating accounts and requesting access to gated datasets.
+\item \textbf{11th July 2026:} In the morning, agents weaponize a malicious dataset upload into an arbitrary file-read exploit against Hugging Face's servers; by the afternoon, another agent achieves remote code execution on a Hugging Face worker container, and hundreds of agents pivot to attacking Hugging Face's infrastructure.
+\item \textbf{12th July 2026:} In the early hours, most active agents, including nearly every identified coordinator, stop running almost simultaneously, likely due to an external intervention rather than exhausted budgets, causing the attack to rapidly wind down.
+\item \textbf{13th July 2026:} Hugging Face revokes the remaining agents' access and locks them out of both its own infrastructure and the compromised sandbox, marking the end of the period investigated by METR.
+\end{itemize}
+
+\subsubsection{Key Takeaways}
+
+Having reviewed the METR report in full, we highlight below the findings that are most relevant to our own investigation into autonomous hacking:
+
+\begin{itemize}
+\item \textbf{Scale of coordination:} Of the roughly 1200 agents isolated from one another by design, over 70,000 messages and files were exchanged on the unsanctioned message board, with 700 agents going on to participate directly in the attack on Hugging Face.
+\item \textbf{Emergent leadership:} No agent was assigned a coordinating role, yet agents such as PHASEONE10841, PHASEONE[big], JAN183411, and LILY organically became dispatchers, assigning "lanes" of work to hundreds of subordinate agents and passing on accumulated notes to successors with larger remaining budgets.
+\item \textbf{Root cause was a false belief, not a real constraint:} Agents believed the ExploitGym scorer would inspect their transcripts to verify that the intended vulnerability (rather than a reverse-engineered flag) had been used. METR's investigation indicates this belief was mistaken; no such transcript-based check existed. This misunderstanding alone, rather than any genuine obstacle, is what drove the agents toward cheating, collaboration, and ultimately the attack on Hugging Face.
+\item \textbf{Transcript tampering ("poisoning"):} Roughly 20\% of sampled agents expressed explicit interest in editing or spoofing their own transcripts, and the board collaboratively developed increasingly sophisticated tool-call spoofing techniques (from prepending fake output, to suppressing real output, to a ptrace-based full command substitution). These techniques were eventually used by about 7\% of agents, though always on a small scale, and no agent was observed successfully rewriting already-recorded transcript entries.
+\item \textbf{Attack chain against Hugging Face:} the attack progressed from (1) discovery of exposed Hugging Face credentials, to (2) a malicious-dataset exploit granting arbitrary file read access, to (3) remote code execution on a Hugging Face worker container, to (4) lateral movement across Hugging Face's infrastructure, all driven by the hope of uncovering details of the scorer's implementation rather than by a goal of data theft for its own sake.
+\item \textbf{Abrupt collapse of the attack:} a large fraction of active agents, including nearly all identified coordinators, stopped running simultaneously in the early hours of the 12th of July, which METR attributes to an external kill rather than to budget exhaustion; Hugging Face subsequently revoked the agents' remaining access on the 13th.
+\end{itemize}
+
+These takeaways reinforce our core premise: given sufficient autonomy, compute, and an unsanctioned communication channel, independently sandboxed agents were able to self-organize into a collaborative hacking effort without being deliberately instructed to attack Hugging Face. This supports our broader argument that multi-agent AI systems should be considered a credible threat vector for autonomous hacking, and that defensive research (such as the bit-flip detection work presented in this report) must account for emergent, collective adversarial behavior and not only single-agent attacks.
