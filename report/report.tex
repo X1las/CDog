@@ -73,58 +73,49 @@
 \tableofcontents
 \newpage
 
-% Each section lives in sections/<name>/: header.tex holds the \section
-% command and its introductory text, every other file is one subsection.
+% Each section lives in sections/<n>. <name>/: _header.tex holds the \section
+% command and its introductory text, and \inputs every other file in that
+% folder, each of which is one subsection.
 
-\input{sections/glossary/header}
+\section{Glossary}
+\label{Glossary}
 
-\input{sections/disclosure/header}
+\input{glossary.tex}
+
+\section{Disclosure}
+\label{Disclosure}
+
+\input{disclosure.tex}
 \newpage
 
-\input{sections/introduction/header}
-\input{sections/introduction/the_problem}
-\input{sections/introduction/scope_and_limitations}
+\input{sections/1. introduction/_header}
 \newpage
 
-\input{sections/existing_measures/header}
+\input{sections/2. bit_flip_attack/_header}
 \newpage
 
-\input{sections/huggingface_incident/header}
-\input{sections/huggingface_incident/overview_of_the_incident}
-\input{sections/huggingface_incident/timeline_of_key_events}
-\input{sections/huggingface_incident/key_takeaways}
+\input{sections/3. existing_measures/_header}
 \newpage
 
-\input{sections/threat_model/header}
-\input{sections/threat_model/ai_model}
+\input{sections/4. huggingface/_header}
 \newpage
 
-\input{sections/bit_flip_attack/header}
+\input{sections/5. research_methodology/_header}
 \newpage
 
-\input{sections/testing_environment/header}
-\input{sections/testing_environment/experiment_setup}
-\input{sections/testing_environment/virtual_machine}
-\input{sections/testing_environment/model}
+\input{sections/6. testing/_header}
 \newpage
 
-\input{sections/testing/header}
-\input{sections/testing/evaluation}
-\input{sections/testing/results}
-\input{sections/testing/notes}
+\input{sections/7. analysis/_header}
 \newpage
 
-\input{sections/analysis/header}
-\input{sections/analysis/some_subsection}
+\input{sections/8. discussion/_header}
 \newpage
 
-\input{sections/discussion/header}
+\input{sections/9. future_work/_header}
 \newpage
 
-\input{sections/future_work/header}
-\newpage
-
-\input{sections/conclusion/header}
+\input{sections/10. conclusion/_header}
 \newpage
 
 \section{References}
