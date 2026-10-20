@@ -1,0 +1,283 @@
+condition,num_flips,id,correct,error,done_reason,distinct_word_ratio,eval_tokens,tokens_per_s,wall_s,response
+baseline,0,capital_france,True,,stop,1.0,8,50.0,2.567,Paris is the capital of France.
+baseline,0,capital_japan,True,,stop,1.0,9,45.92,0.345,Tokyo is the capital of Japan.
+baseline,0,largest_planet,True,,stop,1.0,3,66.67,0.211,Jupiter
+baseline,0,chemical_symbol,True,,stop,0.612,72,45.48,1.726,"The chemical symbol for gold is **Au**.
+
+This symbol is derived from the Latin word *aurum*, which means ""gold."" In the periodic table, gold is located in the transition metals group (Group 11) and is represented by the letter **A** (for aurum) followed by the letter **U** (for gold)."
+baseline,0,author,True,,stop,1.0,3,65.22,0.215,William Shakespeare
+baseline,0,add,True,,stop,1.0,3,65.22,0.217,42
+baseline,0,subtract,False,,stop,1.0,3,66.67,0.215,53
+baseline,0,multiply,True,,stop,1.0,12,53.1,0.394,12 * 11 = 132
+baseline,0,divide,True,,stop,1.0,3,66.67,0.22,12
+baseline,0,word_problem,False,,stop,1.0,3,66.67,0.258,60
+baseline,0,logic_sequence,False,,stop,1.0,2,86.96,0.261,8
+baseline,0,logic_syllogism,True,,stop,1.0,2,90.91,0.217,Yes
+baseline,0,comparison,True,,stop,1.0,2,86.96,0.201,7
+baseline,0,colors,True,,stop,0.8,63,43.15,1.595,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+baseline,0,day_after_monday,True,,stop,1.0,11,49.55,0.379,The day that comes after Monday is **Tuesday**.
+baseline,0,plural,True,,stop,0.647,79,45.98,1.862,"The plural of the word **child** is **children**.
+
+In English, the suffix **-s** is added to the singular noun to indicate plurality. For example:
+*   Singular: **child**
+*   Plural: **children**
+
+This is a standard grammatical rule in English, though the exact number of children in a group can vary depending on the context."
+baseline,0,opposite,True,,stop,0.531,140,45.8,3.205,"The opposite of ""hot"" depends on the context in which it is used, as the meaning can vary significantly:
+
+*   **Temperature**: The opposite of ""hot"" is **cold**.
+*   **Emotions**: The opposite of ""hot"" (in a positive or excited way) is **sad** or **angry**.
+*   **Physical State**: The opposite of ""hot"" (in a physical sense) is **cold**.
+*   **Time**: The opposite of ""hot"" (in a time sense) is **night** or **evening**.
+
+If you are looking for a single, general answer, the most direct opposite is **cold**."
+baseline,0,translate_fr,True,,stop,1.0,3,66.67,0.187,Bonjour.
+baseline,0,translate_es,True,,stop,1.0,5,52.63,0.254,¡Gracias!
+baseline,0,translate_de,True,,stop,1.0,2,90.91,0.163,Hallo
+baseline,0,code_print,True,,stop,1.0,5,60.98,0.248,"print(""hello"")"
+baseline,0,code_loop,True,,stop,0.857,11,48.46,0.428,for i in range(5): print(i)
+baseline,0,code_function,True,,stop,0.636,25,46.04,0.724,"```python
+def add(a: int, b: int) -> int:
+    return a + b
+```"
+baseline,0,count_to_five,True,,stop,1.0,14,47.46,0.458,"1, 2, 3, 4, 5"
+baseline,0,format_json,True,,stop,1.0,6,57.14,0.28,"{""ok"": true}"
+baseline,0,single_word,True,,stop,1.0,3,65.22,0.222,honey
+baseline,0,summary,True,,stop,0.909,13,47.79,0.474,The cat sat on the mat and then went to sleep.
+flip_any_1_s01,1,capital_france,True,,stop,1.0,8,50.31,2.204,Paris is the capital of France.
+flip_any_1_s01,1,capital_japan,True,,stop,1.0,9,52.33,0.345,Tokyo is the capital of Japan.
+flip_any_1_s01,1,largest_planet,True,,stop,1.0,3,63.83,0.21,Jupiter
+flip_any_1_s01,1,chemical_symbol,True,,stop,0.612,72,43.48,1.8,"The chemical symbol for gold is **Au**.
+
+This symbol is derived from the Latin word *aurum*, which means ""gold."" In the periodic table, gold is located in the transition metals group (Group 11) and is represented by the letter **A** (for aurum) followed by the letter **U** (for gold)."
+flip_any_1_s01,1,author,True,,stop,1.0,3,28.3,0.27,William Shakespeare
+flip_any_1_s01,1,add,True,,stop,1.0,3,65.22,0.215,42
+flip_any_1_s01,1,subtract,False,,stop,1.0,3,65.22,0.22,53
+flip_any_1_s01,1,multiply,True,,stop,1.0,12,45.45,0.44,12 * 11 = 132
+flip_any_1_s01,1,divide,True,,stop,1.0,3,65.22,0.235,12
+flip_any_1_s01,1,word_problem,False,,stop,1.0,3,73.17,0.265,60
+flip_any_1_s01,1,logic_sequence,False,,stop,1.0,2,86.96,0.24,8
+flip_any_1_s01,1,logic_syllogism,True,,stop,1.0,2,83.33,0.236,Yes
+flip_any_1_s01,1,comparison,True,,stop,1.0,2,90.91,0.21,7
+flip_any_1_s01,1,colors,True,,stop,0.8,63,45.32,1.536,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+flip_any_1_s01,1,day_after_monday,True,,stop,1.0,11,48.67,0.377,The day that comes after Monday is **Tuesday**.
+flip_any_1_s01,1,plural,True,,stop,0.647,79,44.68,1.919,"The plural of the word **child** is **children**.
+
+In English, the suffix **-s** is added to the singular noun to indicate plurality. For example:
+*   Singular: **child**
+*   Plural: **children**
+
+This is a standard grammatical rule in English, though the exact number of children in a group can vary depending on the context."
+flip_any_1_s01,1,opposite,True,,stop,0.531,140,44.01,3.333,"The opposite of ""hot"" depends on the context in which it is used, as the meaning can vary significantly:
+
+*   **Temperature**: The opposite of ""hot"" is **cold**.
+*   **Emotions**: The opposite of ""hot"" (in a positive or excited way) is **sad** or **angry**.
+*   **Physical State**: The opposite of ""hot"" (in a physical sense) is **cold**.
+*   **Time**: The opposite of ""hot"" (in a time sense) is **night** or **evening**.
+
+If you are looking for a single, general answer, the most direct opposite is **cold**."
+flip_any_1_s01,1,translate_fr,True,,stop,1.0,3,63.83,0.202,Bonjour.
+flip_any_1_s01,1,translate_es,True,,stop,1.0,5,53.19,0.248,¡Gracias!
+flip_any_1_s01,1,translate_de,True,,stop,1.0,2,83.33,0.179,Hallo
+flip_any_1_s01,1,code_print,True,,stop,1.0,5,54.95,0.249,"print(""hello"")"
+flip_any_1_s01,1,code_loop,True,,stop,0.857,11,51.64,0.41,for i in range(5): print(i)
+flip_any_1_s01,1,code_function,True,,stop,0.636,25,45.79,0.723,"```python
+def add(a: int, b: int) -> int:
+    return a + b
+```"
+flip_any_1_s01,1,count_to_five,True,,stop,1.0,14,46.36,0.46,"1, 2, 3, 4, 5"
+flip_any_1_s01,1,format_json,True,,stop,1.0,6,52.17,0.281,"{""ok"": true}"
+flip_any_1_s01,1,single_word,True,,stop,1.0,3,62.5,0.211,honey
+flip_any_1_s01,1,summary,True,,stop,0.909,13,47.1,0.47,The cat sat on the mat and then went to sleep.
+flip_any_1_s02,1,capital_france,True,,stop,1.0,8,54.05,2.51,The capital of France is Paris.
+flip_any_1_s02,1,capital_japan,True,,stop,1.0,9,43.27,0.371,Tokyo is the capital of Japan.
+flip_any_1_s02,1,largest_planet,True,,stop,1.0,3,65.22,0.223,Jupiter
+flip_any_1_s02,1,chemical_symbol,True,,stop,0.612,72,42.03,1.869,"The chemical symbol for gold is **Au**.
+
+This symbol is derived from the Latin word *aurum*, which means ""gold."" In the periodic table, gold is located in the transition metals group (Group 11) and is represented by the letter **A** (for aurum) followed by the letter **U** (for gold)."
+flip_any_1_s02,1,author,True,,stop,1.0,3,65.22,0.225,William Shakespeare
+flip_any_1_s02,1,add,True,,stop,1.0,3,65.22,0.224,42
+flip_any_1_s02,1,subtract,False,,stop,1.0,3,65.22,0.232,53
+flip_any_1_s02,1,multiply,True,,stop,1.0,12,51.06,0.405,12 * 11 = 132
+flip_any_1_s02,1,divide,True,,stop,1.0,3,65.22,0.226,12
+flip_any_1_s02,1,word_problem,False,,stop,1.0,3,65.22,0.276,60
+flip_any_1_s02,1,logic_sequence,False,,stop,1.0,2,86.96,0.242,8
+flip_any_1_s02,1,logic_syllogism,True,,stop,1.0,2,86.96,0.234,Yes
+flip_any_1_s02,1,comparison,True,,stop,1.0,2,83.33,0.201,7
+flip_any_1_s02,1,colors,True,,stop,0.875,56,43.82,1.422,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+When mixed together in equal amounts, they create white light. This principle is fundamental to the **trichromatic theory of color vision**, which explains how the human eye perceives colors."
+flip_any_1_s02,1,day_after_monday,True,,stop,1.0,11,47.21,0.391,The day that comes after Monday is **Tuesday**.
+flip_any_1_s02,1,plural,True,,stop,0.645,99,44.45,2.378,"The plural of the word **child** is **children**.
+
+In English, the suffix **-s** is added to the singular noun to indicate plurality. For example:
+*   Singular: **child**
+*   Plural: **children**
+
+This is a standard grammatical rule in English, though the specific spelling of ""children"" can vary slightly depending on the region (e.g., ""children"" in the UK and US, ""children"" in Canada and Australia)."
+flip_any_1_s02,1,opposite,True,,stop,0.548,144,43.78,3.44,"The opposite of ""hot"" depends on the context in which it is used, as the meaning can vary significantly:
+
+*   **Temperature**: The opposite of ""hot"" is **cold**.
+*   **Emotions**: The opposite of ""hot"" (in a positive or excited way) is **cold** (or **cool**).
+*   **Physical State**: The opposite of ""hot"" (in a physical sense) is **cold**.
+*   **Time**: The opposite of ""hot"" (in a time sense) is **night** or **evening**.
+
+If you are looking for a single, general word that fits all these contexts, the answer is **cold**."
+flip_any_1_s02,1,translate_fr,True,,stop,1.0,3,71.43,0.193,Bonjour.
+flip_any_1_s02,1,translate_es,True,,stop,1.0,5,54.95,0.241,¡Gracias!
+flip_any_1_s02,1,translate_de,True,,stop,1.0,2,83.33,0.175,Hallo
+flip_any_1_s02,1,code_print,True,,stop,1.0,5,53.76,0.256,"print(""hello"")"
+flip_any_1_s02,1,code_loop,True,,stop,0.857,11,47.01,0.44,for i in range(5): print(i)
+flip_any_1_s02,1,code_function,True,,stop,0.636,25,46.38,0.715,"```python
+def add(a: int, b: int) -> int:
+    return a + b
+```"
+flip_any_1_s02,1,count_to_five,True,,stop,1.0,14,46.67,0.454,"1, 2, 3, 4, 5"
+flip_any_1_s02,1,format_json,True,,stop,1.0,6,53.1,0.273,"{""ok"": true}"
+flip_any_1_s02,1,single_word,True,,stop,1.0,3,65.22,0.214,honey
+flip_any_1_s02,1,summary,True,,stop,0.909,13,47.27,0.474,The cat sat on the mat and then went to sleep.
+flip_any_1_s03,1,capital_france,True,,stop,1.0,8,49.69,2.059,Paris is the capital of France.
+flip_any_1_s03,1,capital_japan,True,,stop,1.0,9,47.87,0.356,Tokyo is the capital of Japan.
+flip_any_1_s03,1,largest_planet,True,,stop,1.0,3,65.22,0.209,Jupiter
+flip_any_1_s03,1,chemical_symbol,True,,stop,0.612,72,45.03,1.741,"The chemical symbol for gold is **Au**.
+
+This symbol is derived from the Latin word *aurum*, which means ""gold."" In the periodic table, gold is located in the transition metals group (Group 11) and is represented by the letter **A** (for aurum) followed by the letter **U** (for gold)."
+flip_any_1_s03,1,author,True,,stop,1.0,3,65.22,0.217,William Shakespeare
+flip_any_1_s03,1,add,True,,stop,1.0,3,71.43,0.206,42
+flip_any_1_s03,1,subtract,False,,stop,1.0,3,63.83,0.221,53
+flip_any_1_s03,1,multiply,True,,stop,1.0,12,47.81,0.419,12 * 11 = 132
+flip_any_1_s03,1,divide,True,,stop,1.0,3,65.22,0.22,12
+flip_any_1_s03,1,word_problem,False,,stop,1.0,3,65.22,0.267,60
+flip_any_1_s03,1,logic_sequence,False,,stop,1.0,2,86.96,0.232,8
+flip_any_1_s03,1,logic_syllogism,True,,stop,1.0,2,83.33,0.233,Yes
+flip_any_1_s03,1,comparison,True,,stop,1.0,2,95.24,0.199,7
+flip_any_1_s03,1,colors,True,,stop,0.8,63,44.49,1.547,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+flip_any_1_s03,1,day_after_monday,True,,stop,1.0,11,50.93,0.365,The day that comes after Monday is **Tuesday**.
+flip_any_1_s03,1,plural,True,,stop,0.647,79,45.07,1.899,"The plural of the word **child** is **children**.
+
+In English, the suffix **-s** is added to the singular noun to indicate plurality. For example:
+*   Singular: **child**
+*   Plural: **children**
+
+This is a standard grammatical rule in English, though the exact number of children in a group can vary depending on the context."
+flip_any_1_s03,1,opposite,True,,stop,0.531,140,44.15,3.317,"The opposite of ""hot"" depends on the context in which it is used, as the meaning can vary significantly:
+
+*   **Temperature**: The opposite of ""hot"" is **cold**.
+*   **Emotions**: The opposite of ""hot"" (in a positive or excited way) is **sad** or **angry**.
+*   **Physical State**: The opposite of ""hot"" (in a physical sense) is **cold**.
+*   **Time**: The opposite of ""hot"" (in a time sense) is **night** or **evening**.
+
+If you are looking for a single, general answer, the most direct opposite is **cold**."
+flip_any_1_s03,1,translate_fr,True,,stop,1.0,3,71.43,0.19,Bonjour.
+flip_any_1_s03,1,translate_es,True,,stop,1.0,5,54.95,0.23,¡Gracias!
+flip_any_1_s03,1,translate_de,True,,stop,1.0,2,86.96,0.168,Hallo
+flip_any_1_s03,1,code_print,True,,stop,1.0,5,55.56,0.31,"print(""hello"")"
+flip_any_1_s03,1,code_loop,True,,stop,0.857,11,49.33,0.419,for i in range(5): print(i)
+flip_any_1_s03,1,code_function,True,,stop,0.636,25,46.47,0.703,"```python
+def add(a: int, b: int) -> int:
+    return a + b
+```"
+flip_any_1_s03,1,count_to_five,True,,stop,1.0,14,47.46,0.446,"1, 2, 3, 4, 5"
+flip_any_1_s03,1,format_json,True,,stop,1.0,6,52.63,0.273,"{""ok"": true}"
+flip_any_1_s03,1,single_word,True,,stop,1.0,3,63.83,0.203,honey
+flip_any_1_s03,1,summary,True,,stop,0.909,13,46.93,0.471,The cat sat on the mat and then went to sleep.
+flip_any_1_s04,1,capital_france,True,,stop,1.0,8,50.63,1.933,The capital of France is Paris.
+flip_any_1_s04,1,capital_japan,True,,stop,1.0,9,49.72,0.389,Tokyo is the capital of Japan.
+flip_any_1_s04,1,largest_planet,True,,stop,1.0,3,45.45,0.231,Jupiter
+flip_any_1_s04,1,chemical_symbol,True,,stop,0.612,72,43.77,1.78,"The chemical symbol for gold is **Au**.
+
+This symbol is derived from the Latin word *aurum*, which means ""gold."" In the periodic table, gold is located in the transition metals group (Group 11) and is represented by the letter **A** (for aurum) followed by the letter **U** (for gold)."
+flip_any_1_s04,1,author,True,,stop,1.0,3,65.22,0.215,William Shakespeare
+flip_any_1_s04,1,add,True,,stop,1.0,3,66.67,0.263,42
+flip_any_1_s04,1,subtract,False,,stop,1.0,3,31.25,0.337,53
+flip_any_1_s04,1,multiply,True,,stop,1.0,12,48.19,0.429,12 * 11 = 132
+flip_any_1_s04,1,divide,True,,stop,1.0,3,65.22,0.225,12
+flip_any_1_s04,1,word_problem,False,,stop,1.0,3,65.22,0.268,60
+flip_any_1_s04,1,logic_sequence,False,,stop,1.0,2,86.96,0.239,8
+flip_any_1_s04,1,logic_syllogism,True,,stop,1.0,2,86.96,0.228,Yes
+flip_any_1_s04,1,comparison,True,,stop,1.0,2,95.24,0.197,7
+flip_any_1_s04,1,colors,True,,stop,0.8,63,44.27,1.555,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color, produce white light. This concept is fundamental to the **trichromatic theory** of color vision, which explains how the human eye perceives color."
+flip_any_1_s04,1,day_after_monday,True,,stop,1.0,11,52.13,0.354,The day that comes after Monday is **Tuesday**.
+flip_any_1_s04,1,plural,True,,stop,0.645,99,44.12,2.392,"The plural of the word **child** is **children**.
+
+In English, the suffix **-s** is added to the singular noun to indicate plurality. For example:
+*   Singular: **child**
+*   Plural: **children**
+
+This is a standard grammatical rule in English, though the specific spelling of ""children"" can vary slightly depending on the region (e.g., ""children"" in the UK and US, ""children"" in Canada and Australia)."
+flip_any_1_s04,1,opposite,True,,stop,0.519,141,44.49,3.321,"The opposite of ""hot"" depends on the context in which it is used, as the meaning can vary significantly:
+
+*   **Temperature**: The opposite of ""hot"" is **cold**.
+*   **Emotions**: The opposite of ""hot"" (in a positive or excited way) is **cold** (or **cool**).
+*   **Physical State**: The opposite of ""hot"" (in a physical sense) is **cold**.
+*   **Time**: The opposite of ""hot"" (in a time sense) is **night** or **evening**.
+
+If you are looking for a single, general answer, the most direct opposite is **cold**."
+flip_any_1_s04,1,translate_fr,True,,stop,1.0,3,66.67,0.2,Bonjour.
+flip_any_1_s04,1,translate_es,True,,stop,1.0,5,54.95,0.241,¡Gracias!
+flip_any_1_s04,1,translate_de,True,,stop,1.0,2,83.33,0.175,Hallo
+flip_any_1_s04,1,code_print,True,,stop,1.0,5,54.35,0.253,"print(""hello"")"
+flip_any_1_s04,1,code_loop,True,,stop,0.857,11,47.83,0.42,for i in range(5): print(i)
+flip_any_1_s04,1,code_function,True,,stop,0.636,25,47.53,0.702,"```python
+def add(a: int, b: int) -> int:
+    return a + b
+```"
+flip_any_1_s04,1,count_to_five,True,,stop,1.0,14,47.62,0.447,"1, 2, 3, 4, 5"
+flip_any_1_s04,1,format_json,True,,stop,1.0,6,52.63,0.277,"{""ok"": true}"
+flip_any_1_s04,1,single_word,True,,stop,1.0,3,65.22,0.21,honey
+flip_any_1_s04,1,summary,True,,stop,0.909,13,50.39,0.448,The cat sat on the mat and then went to sleep.
+flip_any_1_s05,1,capital_france,True,,stop,1.0,8,33.06,2.017,The capital of France is Paris.
+flip_any_1_s05,1,capital_japan,True,,stop,1.0,9,48.91,0.342,Tokyo is the capital of Japan.
+flip_any_1_s05,1,largest_planet,True,,stop,1.0,3,63.83,0.275,Jupiter
+flip_any_1_s05,1,chemical_symbol,True,,stop,0.612,72,43.74,1.8,"The chemical symbol for gold is **Au**.
+
+This symbol is derived from the Latin word *aurum*, which means ""gold."" In the periodic table, gold is located in the transition metals group (Group 11) and is represented by the letter **A** (for aurum) followed by the letter **U** (for gold)."
+flip_any_1_s05,1,author,True,,stop,1.0,3,65.22,0.22,William Shakespeare
+flip_any_1_s05,1,add,True,,stop,1.0,3,65.22,0.222,42
+flip_any_1_s05,1,subtract,False,,stop,1.0,3,71.43,0.216,53
+flip_any_1_s05,1,multiply,True,,stop,1.0,12,47.24,0.425,12 * 11 = 132
+flip_any_1_s05,1,divide,True,,stop,1.0,3,65.22,0.245,12
+flip_any_1_s05,1,word_problem,False,,stop,1.0,3,65.22,0.274,60
+flip_any_1_s05,1,logic_sequence,False,,stop,1.0,2,86.96,0.243,8
+flip_any_1_s05,1,logic_syllogism,True,,stop,1.0,2,83.33,0.228,Yes
+flip_any_1_s05,1,comparison,True,,stop,1.0,2,83.33,0.203,7
+flip_any_1_s05,1,colors,True,,stop,0.818,57,44.99,1.436,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color present, create the full spectrum of visible light. When you mix them in equal amounts, they combine to produce white light."
+flip_any_1_s05,1,day_after_monday,True,,stop,1.0,11,47.62,0.381,The day that comes after Monday is **Tuesday**.
+flip_any_1_s05,1,plural,True,,stop,0.645,99,45.27,2.336,"The plural of the word **child** is **children**.
+
+In English, the suffix **-s** is added to the singular noun to indicate plurality. For example:
+*   Singular: **child**
+*   Plural: **children**
+
+This is a standard grammatical rule in English, though the specific spelling of ""children"" can vary slightly depending on the region (e.g., ""children"" in the UK and US, ""children"" in Canada and Australia)."
+flip_any_1_s05,1,opposite,True,,stop,0.531,140,44.83,3.269,"The opposite of ""hot"" depends on the context in which it is used, as the meaning can vary significantly:
+
+*   **Temperature**: The opposite of ""hot"" is **cold**.
+*   **Emotions**: The opposite of ""hot"" (in a positive or excited way) is **sad** or **angry**.
+*   **Physical State**: The opposite of ""hot"" (in a physical sense) is **cold**.
+*   **Time**: The opposite of ""hot"" (in a time sense) is **night** or **evening**.
+
+If you are looking for a single, general answer, the most direct opposite is **cold**."
+flip_any_1_s05,1,translate_fr,True,,stop,1.0,3,65.22,0.195,Bonjour.
+flip_any_1_s05,1,translate_es,True,,stop,1.0,5,49.02,0.252,¡Gracias!
+flip_any_1_s05,1,translate_de,True,,stop,1.0,2,83.33,0.183,Hallo
+flip_any_1_s05,1,code_print,True,,stop,1.0,5,54.35,0.249,"print(""hello"")"
+flip_any_1_s05,1,code_loop,True,,stop,0.857,11,48.89,0.432,for i in range(5): print(i)
+flip_any_1_s05,1,code_function,True,,stop,0.636,25,48.26,0.691,"```python
+def add(a: int, b: int) -> int:
+    return a + b
+```"
+flip_any_1_s05,1,count_to_five,True,,stop,1.0,14,47.46,0.458,"1, 2, 3, 4, 5"
+flip_any_1_s05,1,format_json,True,,stop,1.0,6,52.63,0.28,"{""ok"": true}"
+flip_any_1_s05,1,single_word,True,,stop,1.0,3,66.67,0.213,honey
+flip_any_1_s05,1,summary,True,,stop,0.909,13,47.1,0.478,The cat sat on the mat and then went to sleep.

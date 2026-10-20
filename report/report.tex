@@ -73,6 +73,10 @@
 \tableofcontents
 \newpage
 
+% Each section lives in sections/<n>. <name>/: _header.tex holds the \section
+% command and its introductory text, and \inputs every other file in that
+% folder, each of which is one subsection.
+
 \section{Glossary}
 \label{Glossary}
 
@@ -84,59 +88,34 @@
 \input{disclosure.tex}
 \newpage
 
-\section{Introduction}
-\label{Introduction}
-
-\input{introduction.tex}
+\input{sections/1. introduction/_header}
 \newpage
 
-\section{Existing Measures}
-\label{ExistingMeasures}
-
-\input{existing_systems.tex}
+\input{sections/2. bit_flip_attack/_header}
 \newpage
 
-
-\section{Threat Model}
-\label{ThreatModel}
-
-\input{threat_model.tex}
+\input{sections/3. existing_measures/_header}
 \newpage
 
-\section{Bit Flip Attack}
-\label{BitFlipAttack}
-
-\input{bit_flip_attack.tex}
+\input{sections/4. huggingface/_header}
 \newpage
 
-\section{Testing}
-\label{Testing}
-
-\input{testing.tex}
+\input{sections/5. research_methodology/_header}
 \newpage
 
-\section{Analysis}
-\label{Analysis}
-
-\input{analysis.tex}
+\input{sections/6. testing/_header}
 \newpage
 
-\section{Discussion}
-\label{Discussion}
-
-\input{discussion.tex}
+\input{sections/7. analysis/_header}
 \newpage
 
-\section{Future Work}
-\label{FutureWork}
-
-\input{future_work.tex}
+\input{sections/8. discussion/_header}
 \newpage
 
-\section{Conclusion}
-\label{Conclusion}
+\input{sections/9. future_work/_header}
+\newpage
 
-\input{conclusion.tex}
+\input{sections/10. conclusion/_header}
 \newpage
 
 \section{References}

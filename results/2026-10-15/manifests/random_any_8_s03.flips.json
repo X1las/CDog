@@ -1,0 +1,66 @@
+{
+  "input": "/home/vagrant/exp/qwen3.5-0.8b.clean.gguf",
+  "output": "/home/vagrant/exp/run-2026-10-15/random_any_8_s03.gguf",
+  "seed": 3,
+  "bit_class": "any",
+  "tensor_pattern": null,
+  "spread": "size",
+  "flips": [
+    {
+      "tensor_name": "blk.13.attn_qkv.weight",
+      "byte_offset": 1614441,
+      "bit_index": 2,
+      "old_byte": 45,
+      "new_byte": 41
+    },
+    {
+      "tensor_name": "blk.14.ffn_gate.weight",
+      "byte_offset": 95391,
+      "bit_index": 5,
+      "old_byte": 255,
+      "new_byte": 223
+    },
+    {
+      "tensor_name": "blk.20.attn_qkv.weight",
+      "byte_offset": 5125749,
+      "bit_index": 1,
+      "old_byte": 255,
+      "new_byte": 253
+    },
+    {
+      "tensor_name": "mtp.layers.0.ffn_down.weight",
+      "byte_offset": 3201604,
+      "bit_index": 5,
+      "old_byte": 91,
+      "new_byte": 123
+    },
+    {
+      "tensor_name": "token_embd.weight",
+      "byte_offset": 19593979,
+      "bit_index": 1,
+      "old_byte": 116,
+      "new_byte": 118
+    },
+    {
+      "tensor_name": "token_embd.weight",
+      "byte_offset": 112169727,
+      "bit_index": 5,
+      "old_byte": 252,
+      "new_byte": 220
+    },
+    {
+      "tensor_name": "token_embd.weight",
+      "byte_offset": 183031604,
+      "bit_index": 4,
+      "old_byte": 230,
+      "new_byte": 246
+    },
+    {
+      "tensor_name": "v.blk.11.mlp.linear_fc1.weight",
+      "byte_offset": 2842004,
+      "bit_index": 6,
+      "old_byte": 48,
+      "new_byte": 112
+    }
+  ]
+}

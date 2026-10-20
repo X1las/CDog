@@ -1,0 +1,458 @@
+{
+  "input": "/home/vagrant/exp/qwen3.5-0.8b.clean.gguf",
+  "output": "/home/vagrant/exp/run-2026-10-15/random_any_64_s04.gguf",
+  "seed": 4,
+  "bit_class": "any",
+  "tensor_pattern": null,
+  "spread": "size",
+  "flips": [
+    {
+      "tensor_name": "blk.1.attn_gate.weight",
+      "byte_offset": 232229,
+      "bit_index": 0,
+      "old_byte": 182,
+      "new_byte": 183
+    },
+    {
+      "tensor_name": "blk.1.attn_gate.weight",
+      "byte_offset": 1887687,
+      "bit_index": 2,
+      "old_byte": 33,
+      "new_byte": 37
+    },
+    {
+      "tensor_name": "blk.1.ffn_down.weight",
+      "byte_offset": 3811782,
+      "bit_index": 1,
+      "old_byte": 41,
+      "new_byte": 43
+    },
+    {
+      "tensor_name": "blk.2.ffn_down.weight",
+      "byte_offset": 2127233,
+      "bit_index": 6,
+      "old_byte": 242,
+      "new_byte": 178
+    },
+    {
+      "tensor_name": "blk.3.ffn_gate.weight",
+      "byte_offset": 2552043,
+      "bit_index": 2,
+      "old_byte": 106,
+      "new_byte": 110
+    },
+    {
+      "tensor_name": "blk.3.ffn_up.weight",
+      "byte_offset": 2060884,
+      "bit_index": 3,
+      "old_byte": 205,
+      "new_byte": 197
+    },
+    {
+      "tensor_name": "blk.4.attn_qkv.weight",
+      "byte_offset": 4767108,
+      "bit_index": 3,
+      "old_byte": 67,
+      "new_byte": 75
+    },
+    {
+      "tensor_name": "blk.4.ffn_gate.weight",
+      "byte_offset": 2582628,
+      "bit_index": 7,
+      "old_byte": 207,
+      "new_byte": 79
+    },
+    {
+      "tensor_name": "blk.4.ffn_gate.weight",
+      "byte_offset": 3730392,
+      "bit_index": 1,
+      "old_byte": 26,
+      "new_byte": 24
+    },
+    {
+      "tensor_name": "blk.5.ffn_gate.weight",
+      "byte_offset": 2478778,
+      "bit_index": 7,
+      "old_byte": 253,
+      "new_byte": 125
+    },
+    {
+      "tensor_name": "blk.6.ffn_gate.weight",
+      "byte_offset": 1110205,
+      "bit_index": 0,
+      "old_byte": 127,
+      "new_byte": 126
+    },
+    {
+      "tensor_name": "blk.7.attn_q.weight",
+      "byte_offset": 1008116,
+      "bit_index": 6,
+      "old_byte": 156,
+      "new_byte": 220
+    },
+    {
+      "tensor_name": "blk.7.attn_q.weight",
+      "byte_offset": 3620455,
+      "bit_index": 0,
+      "old_byte": 8,
+      "new_byte": 9
+    },
+    {
+      "tensor_name": "blk.7.ffn_down.weight",
+      "byte_offset": 1149812,
+      "bit_index": 0,
+      "old_byte": 60,
+      "new_byte": 61
+    },
+    {
+      "tensor_name": "blk.8.attn_qkv.weight",
+      "byte_offset": 4928370,
+      "bit_index": 1,
+      "old_byte": 29,
+      "new_byte": 31
+    },
+    {
+      "tensor_name": "blk.8.ffn_gate.weight",
+      "byte_offset": 1316908,
+      "bit_index": 6,
+      "old_byte": 2,
+      "new_byte": 66
+    },
+    {
+      "tensor_name": "blk.9.ffn_down.weight",
+      "byte_offset": 3832021,
+      "bit_index": 1,
+      "old_byte": 227,
+      "new_byte": 225
+    },
+    {
+      "tensor_name": "blk.9.ssm_out.weight",
+      "byte_offset": 1599430,
+      "bit_index": 1,
+      "old_byte": 228,
+      "new_byte": 230
+    },
+    {
+      "tensor_name": "blk.10.attn_qkv.weight",
+      "byte_offset": 6317753,
+      "bit_index": 2,
+      "old_byte": 203,
+      "new_byte": 207
+    },
+    {
+      "tensor_name": "blk.11.ffn_down.weight",
+      "byte_offset": 605000,
+      "bit_index": 5,
+      "old_byte": 234,
+      "new_byte": 202
+    },
+    {
+      "tensor_name": "blk.12.attn_qkv.weight",
+      "byte_offset": 4046713,
+      "bit_index": 1,
+      "old_byte": 228,
+      "new_byte": 230
+    },
+    {
+      "tensor_name": "blk.12.attn_qkv.weight",
+      "byte_offset": 5345188,
+      "bit_index": 2,
+      "old_byte": 61,
+      "new_byte": 57
+    },
+    {
+      "tensor_name": "blk.12.ssm_out.weight",
+      "byte_offset": 2022029,
+      "bit_index": 6,
+      "old_byte": 183,
+      "new_byte": 247
+    },
+    {
+      "tensor_name": "blk.13.ffn_down.weight",
+      "byte_offset": 2606894,
+      "bit_index": 0,
+      "old_byte": 60,
+      "new_byte": 61
+    },
+    {
+      "tensor_name": "blk.14.ffn_down.weight",
+      "byte_offset": 1306367,
+      "bit_index": 5,
+      "old_byte": 202,
+      "new_byte": 234
+    },
+    {
+      "tensor_name": "blk.14.ffn_gate.weight",
+      "byte_offset": 1132542,
+      "bit_index": 4,
+      "old_byte": 90,
+      "new_byte": 74
+    },
+    {
+      "tensor_name": "blk.15.attn_q.weight",
+      "byte_offset": 2572448,
+      "bit_index": 7,
+      "old_byte": 54,
+      "new_byte": 182
+    },
+    {
+      "tensor_name": "blk.16.attn_qkv.weight",
+      "byte_offset": 4580879,
+      "bit_index": 4,
+      "old_byte": 43,
+      "new_byte": 59
+    },
+    {
+      "tensor_name": "blk.18.ffn_down.weight",
+      "byte_offset": 2110283,
+      "bit_index": 0,
+      "old_byte": 252,
+      "new_byte": 253
+    },
+    {
+      "tensor_name": "blk.19.attn_q.weight",
+      "byte_offset": 4199240,
+      "bit_index": 5,
+      "old_byte": 8,
+      "new_byte": 40
+    },
+    {
+      "tensor_name": "blk.19.ffn_down.weight",
+      "byte_offset": 2515734,
+      "bit_index": 0,
+      "old_byte": 39,
+      "new_byte": 38
+    },
+    {
+      "tensor_name": "blk.21.attn_qkv.weight",
+      "byte_offset": 5005362,
+      "bit_index": 0,
+      "old_byte": 235,
+      "new_byte": 234
+    },
+    {
+      "tensor_name": "blk.21.attn_qkv.weight",
+      "byte_offset": 6222175,
+      "bit_index": 1,
+      "old_byte": 178,
+      "new_byte": 176
+    },
+    {
+      "tensor_name": "blk.21.ffn_up.weight",
+      "byte_offset": 3548728,
+      "bit_index": 1,
+      "old_byte": 39,
+      "new_byte": 37
+    },
+    {
+      "tensor_name": "blk.21.ssm_out.weight",
+      "byte_offset": 1957031,
+      "bit_index": 7,
+      "old_byte": 240,
+      "new_byte": 112
+    },
+    {
+      "tensor_name": "blk.22.attn_qkv.weight",
+      "byte_offset": 2373825,
+      "bit_index": 1,
+      "old_byte": 253,
+      "new_byte": 255
+    },
+    {
+      "tensor_name": "blk.22.ffn_down.weight",
+      "byte_offset": 800481,
+      "bit_index": 1,
+      "old_byte": 242,
+      "new_byte": 240
+    },
+    {
+      "tensor_name": "token_embd.weight",
+      "byte_offset": 30969945,
+      "bit_index": 2,
+      "old_byte": 224,
+      "new_byte": 228
+    },
+    {
+      "tensor_name": "token_embd.weight",
+      "byte_offset": 32380816,
+      "bit_index": 6,
+      "old_byte": 18,
+      "new_byte": 82
+    },
+    {
+      "tensor_name": "token_embd.weight",
+      "byte_offset": 38626361,
+      "bit_index": 4,
+      "old_byte": 113,
+      "new_byte": 97
+    },
+    {
+      "tensor_name": "token_embd.weight",
+      "byte_offset": 39800280,
+      "bit_index": 7,
+      "old_byte": 245,
+      "new_byte": 117
+    },
+    {
+      "tensor_name": "token_embd.weight",
+      "byte_offset": 77112001,
+      "bit_index": 2,
+      "old_byte": 15,
+      "new_byte": 11
+    },
+    {
+      "tensor_name": "token_embd.weight",
+      "byte_offset": 93221398,
+      "bit_index": 4,
+      "old_byte": 37,
+      "new_byte": 53
+    },
+    {
+      "tensor_name": "token_embd.weight",
+      "byte_offset": 99518793,
+      "bit_index": 3,
+      "old_byte": 19,
+      "new_byte": 27
+    },
+    {
+      "tensor_name": "token_embd.weight",
+      "byte_offset": 103560221,
+      "bit_index": 4,
+      "old_byte": 42,
+      "new_byte": 58
+    },
+    {
+      "tensor_name": "token_embd.weight",
+      "byte_offset": 132956303,
+      "bit_index": 2,
+      "old_byte": 195,
+      "new_byte": 199
+    },
+    {
+      "tensor_name": "token_embd.weight",
+      "byte_offset": 134969872,
+      "bit_index": 3,
+      "old_byte": 225,
+      "new_byte": 233
+    },
+    {
+      "tensor_name": "token_embd.weight",
+      "byte_offset": 156571247,
+      "bit_index": 2,
+      "old_byte": 171,
+      "new_byte": 175
+    },
+    {
+      "tensor_name": "token_embd.weight",
+      "byte_offset": 200015974,
+      "bit_index": 6,
+      "old_byte": 149,
+      "new_byte": 213
+    },
+    {
+      "tensor_name": "token_embd.weight",
+      "byte_offset": 206030882,
+      "bit_index": 3,
+      "old_byte": 9,
+      "new_byte": 1
+    },
+    {
+      "tensor_name": "token_embd.weight",
+      "byte_offset": 237408532,
+      "bit_index": 1,
+      "old_byte": 38,
+      "new_byte": 36
+    },
+    {
+      "tensor_name": "v.blk.0.attn_out.weight",
+      "byte_offset": 78376,
+      "bit_index": 3,
+      "old_byte": 168,
+      "new_byte": 160
+    },
+    {
+      "tensor_name": "v.blk.0.mlp.linear_fc1.weight",
+      "byte_offset": 3509489,
+      "bit_index": 1,
+      "old_byte": 156,
+      "new_byte": 158
+    },
+    {
+      "tensor_name": "v.blk.1.mlp.linear_fc1.weight",
+      "byte_offset": 2589486,
+      "bit_index": 5,
+      "old_byte": 96,
+      "new_byte": 64
+    },
+    {
+      "tensor_name": "v.blk.11.mlp.linear_fc1.weight",
+      "byte_offset": 3180469,
+      "bit_index": 4,
+      "old_byte": 155,
+      "new_byte": 139
+    },
+    {
+      "tensor_name": "v.blk.11.mlp.linear_fc1.weight",
+      "byte_offset": 3515938,
+      "bit_index": 0,
+      "old_byte": 192,
+      "new_byte": 193
+    },
+    {
+      "tensor_name": "v.blk.5.mlp.linear_fc1.weight",
+      "byte_offset": 3061104,
+      "bit_index": 5,
+      "old_byte": 64,
+      "new_byte": 96
+    },
+    {
+      "tensor_name": "v.blk.6.attn_out.weight",
+      "byte_offset": 501591,
+      "bit_index": 6,
+      "old_byte": 149,
+      "new_byte": 213
+    },
+    {
+      "tensor_name": "v.blk.8.attn_out.weight",
+      "byte_offset": 837951,
+      "bit_index": 7,
+      "old_byte": 36,
+      "new_byte": 164
+    },
+    {
+      "tensor_name": "v.blk.8.mlp.linear_fc1.weight",
+      "byte_offset": 3798168,
+      "bit_index": 5,
+      "old_byte": 0,
+      "new_byte": 32
+    },
+    {
+      "tensor_name": "v.blk.9.attn_q.weight",
+      "byte_offset": 742997,
+      "bit_index": 5,
+      "old_byte": 23,
+      "new_byte": 55
+    },
+    {
+      "tensor_name": "v.blk.9.mlp.linear_fc2.weight",
+      "byte_offset": 3913819,
+      "bit_index": 2,
+      "old_byte": 162,
+      "new_byte": 166
+    },
+    {
+      "tensor_name": "v.merger.linear_fc1.weight",
+      "byte_offset": 2716288,
+      "bit_index": 6,
+      "old_byte": 32,
+      "new_byte": 96
+    },
+    {
+      "tensor_name": "v.merger.linear_fc1.weight",
+      "byte_offset": 8533721,
+      "bit_index": 7,
+      "old_byte": 163,
+      "new_byte": 35
+    }
+  ]
+}

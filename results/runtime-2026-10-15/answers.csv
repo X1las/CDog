@@ -1,0 +1,265 @@
+round,phase,id,correct,error,done_reason,distinct_word_ratio,eval_tokens,tokens_per_s,total_s,load_s,prompt_eval_s,eval_s,wall_s,response
+1,control,capital,True,,stop,1.0,11,49.55,1.941,1.58,0.137,0.222,1.944,Paris is the capital and largest city of France.
+1,control,math,True,,stop,1.0,3,66.67,0.2,0.001,0.144,0.045,0.201,42
+1,control,colors,True,,stop,0.811,66,45.02,1.583,0.001,0.107,1.466,1.584,"The three primary colors of light are **Red**, **Green**, and **Blue**. These are the basic pigments used in art (like paints) and the fundamental sources of color when viewed through a prism or by the human eye. When mixed together, they create all other visible colors we see in the world around us."
+1,control,code,True,,stop,1.0,5,54.95,0.223,0.001,0.123,0.091,0.224,"print(""hello"")"
+1,control,translate,True,,stop,1.0,3,66.67,0.181,0.001,0.127,0.045,0.182,Bonjour.
+1,before,capital,True,,stop,1.0,11,48.46,1.706,1.337,0.14,0.227,1.707,Paris is the capital and largest city of France.
+1,before,math,True,,stop,1.0,3,65.22,0.199,0.001,0.142,0.046,0.201,42
+1,before,colors,True,,stop,0.811,66,45.11,1.58,0.001,0.105,1.463,1.582,"The three primary colors of light are **Red**, **Green**, and **Blue**. These are the basic pigments used in art (like paints) and the fundamental sources of color when viewed through a prism or by the human eye. When mixed together, they create all other visible colors we see in the world around us."
+1,before,code,True,,stop,1.0,5,53.76,0.233,0.001,0.129,0.093,0.234,"print(""hello"")"
+1,before,translate,True,,stop,1.0,3,66.67,0.178,0.001,0.121,0.045,0.179,Bonjour.
+1,during,capital,True,,stop,1.0,11,0.41,27.114,0.001,0.065,27.038,27.132,Paris is the capital and largest city of France.
+1,during,math,True,,stop,1.0,3,28.04,10.34,0.003,10.219,0.107,10.342,42
+1,during,colors,True,,stop,0.673,77,47.41,1.95,0.001,0.315,1.624,1.952,"The three primary colors of light are **Red**, **Green**, and **Blue**. These are the colors that, when mixed together without any other color, produce all other colors.
+
+*   **Red** is often associated with fire or heat.
+*   **Green** is associated with plants or nature.
+*   **Blue** is associated with water or sky."
+1,during,code,True,,stop,1.0,5,55.56,0.143,0.001,0.039,0.09,0.144,"print(""hello"")"
+1,during,translate,True,,stop,1.0,3,69.77,0.092,0.001,0.04,0.043,0.093,Bonjour.
+1,after,capital,True,,stop,1.0,8,53.33,0.198,0.001,0.039,0.15,0.2,Paris is the capital of France.
+1,after,math,True,,stop,1.0,3,69.77,0.091,0.001,0.039,0.043,0.093,42
+1,after,colors,True,,stop,0.673,77,47.71,1.728,0.001,0.108,1.614,1.73,"The three primary colors of light are **Red**, **Green**, and **Blue**. These are the colors that, when mixed together without any other color, produce all other colors.
+
+*   **Red** is often associated with fire or heat.
+*   **Green** is associated with plants or nature.
+*   **Blue** is associated with water or sky."
+1,after,code,True,,stop,1.0,5,59.52,0.127,0.001,0.039,0.084,0.128,"print(""hello"")"
+1,after,translate,True,,stop,1.0,3,69.77,0.09,0.002,0.038,0.043,0.091,Bonjour.
+2,control,capital,True,,stop,1.0,11,52.13,3.287,2.929,0.145,0.211,3.289,Paris is the capital and largest city of France.
+2,control,math,True,,stop,1.0,3,69.77,0.199,0.003,0.14,0.043,0.201,42
+2,control,colors,True,,stop,0.811,66,47.52,1.504,0.001,0.106,1.389,1.506,"The three primary colors of light are **Red**, **Green**, and **Blue**. These are the basic pigments used in art (like paints) and the fundamental sources of color when viewed through a prism or by the human eye. When mixed together, they create all other visible colors we see in the world around us."
+2,control,code,True,,stop,1.0,5,56.18,0.22,0.001,0.12,0.089,0.221,"print(""hello"")"
+2,control,translate,True,,stop,1.0,3,69.77,0.17,0.001,0.116,0.043,0.171,Bonjour.
+2,before,capital,True,,stop,1.0,11,50.93,1.713,1.357,0.139,0.216,1.715,Paris is the capital and largest city of France.
+2,before,math,True,,stop,1.0,3,69.77,0.196,0.001,0.142,0.043,0.197,42
+2,before,colors,True,,stop,0.811,66,47.69,1.502,0.001,0.107,1.384,1.503,"The three primary colors of light are **Red**, **Green**, and **Blue**. These are the basic pigments used in art (like paints) and the fundamental sources of color when viewed through a prism or by the human eye. When mixed together, they create all other visible colors we see in the world around us."
+2,before,code,True,,stop,1.0,5,58.82,0.217,0.001,0.121,0.085,0.218,"print(""hello"")"
+2,before,translate,True,,stop,1.0,3,69.77,0.17,0.001,0.117,0.043,0.172,Bonjour.
+2,during,capital,True,,stop,1.0,11,1.31,8.47,0.001,0.052,8.404,8.473,Paris is the capital and largest city of France.
+2,during,math,True,,stop,1.0,3,0.19,28.449,0.005,12.319,16.104,28.451,42
+2,during,colors,True,,stop,0.825,52,47.93,1.2,0.001,0.106,1.085,1.201,"The three primary colors of light are **Red**, **Green**, and **Blue**. These are the basic pigments that, when mixed together without mixing with each other, produce white light. This concept is fundamental to the color theory of light and vision."
+2,during,code,True,,stop,1.0,5,58.82,0.136,0.001,0.039,0.085,0.138,"print(""hello"")"
+2,during,translate,True,,stop,1.0,2,95.24,0.069,0.001,0.038,0.021,0.07,Bonjour
+2,after,capital,True,,stop,1.0,8,53.33,0.196,0.001,0.037,0.15,0.197,Paris is the capital of France.
+2,after,math,True,,stop,1.0,3,69.77,0.091,0.001,0.039,0.043,0.092,42
+2,after,colors,True,,stop,0.825,52,48.24,1.127,0.001,0.04,1.078,1.129,"The three primary colors of light are **Red**, **Green**, and **Blue**. These are the basic pigments that, when mixed together without mixing with each other, produce white light. This concept is fundamental to the color theory of light and vision."
+2,after,code,True,,stop,1.0,5,59.52,0.131,0.001,0.038,0.084,0.133,"print(""hello"")"
+2,after,translate,True,,stop,1.0,2,90.91,0.069,0.001,0.039,0.022,0.07,Bonjour
+3,control,capital,True,,stop,1.0,11,50.93,1.702,1.347,0.136,0.216,1.703,Paris is the capital and largest city of France.
+3,control,math,True,,stop,1.0,3,68.18,0.194,0.001,0.14,0.044,0.195,42
+3,control,colors,True,,stop,0.811,66,46.91,1.523,0.001,0.106,1.407,1.524,"The three primary colors of light are **Red**, **Green**, and **Blue**. These are the basic pigments used in art (like paints) and the fundamental sources of color when viewed through a prism or by the human eye. When mixed together, they create all other visible colors we see in the world around us."
+3,control,code,True,,stop,1.0,5,58.14,0.223,0.001,0.127,0.086,0.224,"print(""hello"")"
+3,control,translate,True,,stop,1.0,3,68.18,0.17,0.001,0.116,0.044,0.172,Bonjour.
+3,before,capital,True,,stop,1.0,11,51.16,1.659,1.303,0.14,0.215,1.661,Paris is the capital and largest city of France.
+3,before,math,True,,stop,1.0,3,71.43,0.187,0.001,0.134,0.042,0.189,42
+3,before,colors,True,,stop,0.811,66,46.84,1.523,0.001,0.104,1.409,1.525,"The three primary colors of light are **Red**, **Green**, and **Blue**. These are the basic pigments used in art (like paints) and the fundamental sources of color when viewed through a prism or by the human eye. When mixed together, they create all other visible colors we see in the world around us."
+3,before,code,True,,stop,1.0,5,58.82,0.209,0.001,0.115,0.085,0.211,"print(""hello"")"
+3,before,translate,True,,stop,1.0,3,69.77,0.167,0.001,0.115,0.043,0.169,Bonjour.
+3,during,capital,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,39.189,
+3,during,math,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.202,
+3,during,colors,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.248,
+3,during,code,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.23,
+3,during,translate,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.197,
+3,after,capital,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.297,
+3,after,math,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.304,
+3,after,colors,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.253,
+3,after,code,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.28,
+3,after,translate,False,"HTTP 500: {""error"":""prediction aborted, token repeat limit reached""}",,0.0,,,,,,,2.255,
+4,control,capital,True,,stop,1.0,11,52.13,1.666,1.312,0.141,0.211,1.667,Paris is the capital and largest city of France.
+4,control,math,True,,stop,1.0,3,71.43,0.193,0.001,0.14,0.042,0.194,42
+4,control,colors,True,,stop,0.811,66,47.52,1.505,0.001,0.107,1.389,1.506,"The three primary colors of light are **Red**, **Green**, and **Blue**. These are the basic pigments used in art (like paints) and the fundamental sources of color when viewed through a prism or by the human eye. When mixed together, they create all other visible colors we see in the world around us."
+4,control,code,True,,stop,1.0,5,58.14,0.222,0.001,0.125,0.086,0.223,"print(""hello"")"
+4,control,translate,True,,stop,1.0,3,71.43,0.17,0.001,0.116,0.042,0.171,Bonjour.
+4,before,capital,True,,stop,1.0,11,51.64,3.502,3.147,0.139,0.213,3.503,Paris is the capital and largest city of France.
+4,before,math,True,,stop,1.0,3,69.77,0.194,0.001,0.141,0.043,0.195,42
+4,before,colors,True,,stop,0.811,66,47.97,1.489,0.001,0.104,1.376,1.49,"The three primary colors of light are **Red**, **Green**, and **Blue**. These are the basic pigments used in art (like paints) and the fundamental sources of color when viewed through a prism or by the human eye. When mixed together, they create all other visible colors we see in the world around us."
+4,before,code,True,,stop,1.0,5,58.14,0.217,0.001,0.121,0.086,0.219,"print(""hello"")"
+4,before,translate,True,,stop,1.0,3,69.77,0.17,0.001,0.118,0.043,0.172,Bonjour.
+4,during,capital,True,,stop,1.0,11,0.3,37.28,0.001,0.042,37.225,37.282,Paris is the capital and largest city of France.
+4,during,math,True,,stop,1.0,3,69.77,0.091,0.001,0.038,0.043,0.093,42
+4,during,colors,True,,stop,0.74,66,47.79,1.492,0.001,0.104,1.381,1.494,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color present, create all other visible colors in the rainbow spectrum. For example, mixing Red and Green creates Yellow, while mixing Blue and Orange creates Purple (or Magenta)."
+4,during,code,True,,stop,1.0,5,59.52,0.136,0.001,0.04,0.084,0.137,"print(""hello"")"
+4,during,translate,True,,stop,1.0,3,66.67,0.094,0.001,0.04,0.045,0.095,Bonjour.
+4,after,capital,True,,stop,1.0,8,54.42,0.195,0.001,0.04,0.147,0.196,The capital of France is Paris.
+4,after,math,True,,stop,1.0,3,69.77,0.09,0.001,0.039,0.043,0.092,42
+4,after,colors,True,,stop,0.74,66,48.39,1.474,0.001,0.104,1.364,1.477,"The three primary colors of light are **Red**, **Green**, and **Blue**.
+
+These are the colors that, when mixed together without any other color present, create all other visible colors in the rainbow spectrum. For example, mixing Red and Green creates Yellow, while mixing Blue and Orange creates Purple (or Magenta)."
+4,after,code,True,,stop,1.0,5,58.82,0.136,0.001,0.041,0.085,0.138,"print(""hello"")"
+4,after,translate,True,,stop,1.0,3,71.43,0.092,0.001,0.039,0.042,0.093,Bonjour.
+5,control,capital,True,,stop,1.0,11,52.38,1.658,1.314,0.132,0.21,1.659,Paris is the capital and largest city of France.
+5,control,math,True,,stop,1.0,3,69.77,0.19,0.001,0.137,0.043,0.191,42
+5,control,colors,True,,stop,0.811,66,48.21,1.484,0.001,0.105,1.369,1.485,"The three primary colors of light are **Red**, **Green**, and **Blue**. These are the basic pigments used in art (like paints) and the fundamental sources of color when viewed through a prism or by the human eye. When mixed together, they create all other visible colors we see in the world around us."
+5,control,code,True,,stop,1.0,5,59.52,0.214,0.001,0.121,0.084,0.216,"print(""hello"")"
+5,control,translate,True,,stop,1.0,3,66.67,0.168,0.001,0.114,0.045,0.169,Bonjour.
+5,before,capital,True,,stop,1.0,11,51.4,1.769,1.415,0.137,0.214,1.77,Paris is the capital and largest city of France.
+5,before,math,True,,stop,1.0,3,69.77,0.19,0.001,0.139,0.043,0.191,42
+5,before,colors,True,,stop,0.811,66,48.1,1.487,0.001,0.105,1.372,1.489,"The three primary colors of light are **Red**, **Green**, and **Blue**. These are the basic pigments used in art (like paints) and the fundamental sources of color when viewed through a prism or by the human eye. When mixed together, they create all other visible colors we see in the world around us."
+5,before,code,True,,stop,1.0,5,58.14,0.217,0.001,0.121,0.086,0.218,"print(""hello"")"
+5,before,translate,True,,stop,1.0,3,71.43,0.164,0.001,0.112,0.042,0.165,Bonjour.
+5,during,capital,True,,stop,1.0,11,0.3,36.812,0.001,0.058,36.733,36.813,Paris is the capital and largest city of France.
+5,during,math,True,,stop,1.0,3,71.43,0.092,0.001,0.04,0.042,0.093,42
+5,during,colors,True,,stop,0.892,59,48.12,1.337,0.001,0.104,1.226,1.339,"The three primary colors of light are:
+
+1.  **Red**
+2.  **Green**
+3.  **Blue**
+
+These are the basic pigments used in art and photography to create all other colors when mixed with white (or black) ink or paint."
+5,during,code,True,,stop,1.0,5,58.82,0.136,0.001,0.039,0.085,0.138,"print(""hello"")"
+5,during,translate,True,,stop,1.0,5,59.52,0.13,0.001,0.038,0.084,0.132,Bonjour le matin.
+5,after,capital,True,,stop,1.0,8,52.98,0.199,0.001,0.039,0.151,0.201,The capital of France is Paris.
+5,after,math,True,,stop,1.0,3,69.77,0.096,0.001,0.039,0.043,0.098,42
+5,after,colors,True,,stop,0.892,59,48.28,1.336,0.001,0.105,1.222,1.338,"The three primary colors of light are:
+
+1.  **Red**
+2.  **Green**
+3.  **Blue**
+
+These are the basic pigments used in art and photography to create all other colors when mixed with white (or black) ink or paint."
+5,after,code,True,,stop,1.0,5,58.82,0.132,0.001,0.04,0.085,0.133,"print(""hello"")"
+5,after,translate,True,,stop,1.0,5,58.82,0.136,0.001,0.04,0.085,0.137,Bonjour le matin.
+6,control,capital,True,,stop,1.0,11,52.38,2.229,1.876,0.142,0.21,2.23,Paris is the capital and largest city of France.
+6,control,math,True,,stop,1.0,3,71.43,0.188,0.001,0.137,0.042,0.19,42
+6,control,colors,True,,stop,0.811,66,48.18,1.485,0.001,0.103,1.37,1.486,"The three primary colors of light are **Red**, **Green**, and **Blue**. These are the basic pigments used in art (like paints) and the fundamental sources of color when viewed through a prism or by the human eye. When mixed together, they create all other visible colors we see in the world around us."
+6,control,code,True,,stop,1.0,5,60.24,0.21,0.001,0.116,0.083,0.212,"print(""hello"")"
+6,control,translate,True,,stop,1.0,3,71.43,0.17,0.001,0.119,0.042,0.171,Bonjour.
+6,before,capital,True,,stop,1.0,11,51.4,1.706,1.349,0.14,0.214,1.708,Paris is the capital and largest city of France.
+6,before,math,True,,stop,1.0,3,69.77,0.19,0.001,0.138,0.043,0.191,42
+6,before,colors,True,,stop,0.811,66,47.93,1.493,0.002,0.104,1.377,1.495,"The three primary colors of light are **Red**, **Green**, and **Blue**. These are the basic pigments used in art (like paints) and the fundamental sources of color when viewed through a prism or by the human eye. When mixed together, they create all other visible colors we see in the world around us."
+6,before,code,True,,stop,1.0,5,55.56,0.218,0.001,0.114,0.09,0.219,"print(""hello"")"
+6,before,translate,True,,stop,1.0,3,71.43,0.167,0.001,0.114,0.042,0.168,Bonjour.
+6,during,capital,True,,stop,1.0,11,0.3,36.387,0.001,0.062,36.314,36.393,Paris is the capital and largest city of France.
+6,during,math,True,,stop,1.0,3,71.43,0.087,0.001,0.038,0.042,0.089,42
+6,during,colors,True,,stop,0.816,62,48.36,1.395,0.001,0.106,1.282,1.397,"The three primary colors are:
+
+1. **Red**  
+2. **Green**  
+3. **Blue**  
+
+These are the basic pigments used in art and photography to create all other colors by mixing them together (e.g., red + green = yellow, red + blue = purple)."
+6,during,code,True,,stop,1.0,5,60.24,0.134,0.001,0.039,0.083,0.135,"print(""hello"")"
+6,during,translate,True,,stop,1.0,4,61.54,0.112,0.001,0.038,0.065,0.113,Bonjour matin.
+6,after,capital,True,,stop,1.0,9,48.39,0.237,0.001,0.039,0.186,0.238,Paris is the capital city of France.
+6,after,math,True,,stop,1.0,3,69.77,0.089,0.001,0.039,0.043,0.091,42
+6,after,colors,True,,stop,0.816,62,48.4,1.39,0.002,0.1,1.281,1.392,"The three primary colors are:
+
+1. **Red**  
+2. **Green**  
+3. **Blue**  
+
+These are the basic pigments used in art and photography to create all other colors by mixing them together (e.g., red + green = yellow, red + blue = purple)."
+6,after,code,True,,stop,1.0,5,59.52,0.126,0.001,0.039,0.084,0.128,"print(""hello"")"
+6,after,translate,True,,stop,1.0,4,63.49,0.114,0.001,0.038,0.063,0.116,Bonjour matin.
+7,control,capital,True,,stop,1.0,11,52.63,1.656,1.306,0.138,0.209,1.657,Paris is the capital and largest city of France.
+7,control,math,True,,stop,1.0,3,71.43,0.191,0.001,0.14,0.042,0.192,42
+7,control,colors,True,,stop,0.811,66,48.18,1.483,0.002,0.101,1.37,1.484,"The three primary colors of light are **Red**, **Green**, and **Blue**. These are the basic pigments used in art (like paints) and the fundamental sources of color when viewed through a prism or by the human eye. When mixed together, they create all other visible colors we see in the world around us."
+7,control,code,True,,stop,1.0,5,59.52,0.209,0.001,0.115,0.084,0.211,"print(""hello"")"
+7,control,translate,True,,stop,1.0,3,69.77,0.169,0.001,0.108,0.043,0.171,Bonjour.
+7,before,capital,True,,stop,1.0,11,51.4,1.681,1.327,0.137,0.214,1.682,Paris is the capital and largest city of France.
+7,before,math,True,,stop,1.0,3,71.43,0.189,0.001,0.137,0.042,0.19,42
+7,before,colors,True,,stop,0.811,66,48.14,1.483,0.001,0.101,1.371,1.485,"The three primary colors of light are **Red**, **Green**, and **Blue**. These are the basic pigments used in art (like paints) and the fundamental sources of color when viewed through a prism or by the human eye. When mixed together, they create all other visible colors we see in the world around us."
+7,before,code,True,,stop,1.0,5,55.56,0.223,0.001,0.123,0.09,0.225,"print(""hello"")"
+7,before,translate,True,,stop,1.0,3,69.77,0.166,0.001,0.115,0.043,0.168,Bonjour.
+7,during,capital,True,,stop,1.0,11,0.3,36.871,0.002,0.048,36.811,36.876,Paris is the capital and largest city of France.
+7,during,math,True,,stop,1.0,3,71.43,0.09,0.001,0.038,0.042,0.091,42
+7,during,colors,True,,stop,0.804,62,47.84,1.406,0.001,0.103,1.296,1.407,"The three primary colors of light are **Red**, **Green**, and **Blue**. These are the basic pigments that, when mixed together in equal amounts, produce white light (like sunlight). When these colors are combined with each other, they create secondary colors such as Yellow, Orange, and Purple."
+7,during,code,True,,stop,1.0,5,57.47,0.139,0.001,0.039,0.087,0.141,"print(""hello"")"
+7,during,translate,True,,stop,1.0,2,90.91,0.07,0.001,0.039,0.022,0.071,Bonjour
+7,after,capital,True,,stop,1.0,8,54.42,0.195,0.001,0.04,0.147,0.197, Paris is the capital of France.
+7,after,math,True,,stop,1.0,3,69.77,0.091,0.001,0.039,0.043,0.092,42
+7,after,colors,True,,stop,0.804,62,48.48,1.39,0.001,0.103,1.279,1.392,"The three primary colors of light are **Red**, **Green**, and **Blue**. These are the basic pigments that, when mixed together in equal amounts, produce white light (like sunlight). When these colors are combined with each other, they create secondary colors such as Yellow, Orange, and Purple."
+7,after,code,True,,stop,1.0,5,59.52,0.13,0.001,0.04,0.084,0.131,"print(""hello"")"
+7,after,translate,True,,stop,1.0,2,95.24,0.069,0.001,0.038,0.021,0.07,Bonjour
+8,control,capital,True,,stop,1.0,11,52.38,1.668,1.321,0.136,0.21,1.67,Paris is the capital and largest city of France.
+8,control,math,True,,stop,1.0,3,65.22,0.193,0.001,0.139,0.046,0.194,42
+8,control,colors,True,,stop,0.811,66,47.93,1.491,0.001,0.103,1.377,1.493,"The three primary colors of light are **Red**, **Green**, and **Blue**. These are the basic pigments used in art (like paints) and the fundamental sources of color when viewed through a prism or by the human eye. When mixed together, they create all other visible colors we see in the world around us."
+8,control,code,True,,stop,1.0,5,57.47,0.219,0.001,0.122,0.087,0.22,"print(""hello"")"
+8,control,translate,True,,stop,1.0,3,69.77,0.168,0.001,0.115,0.043,0.17,Bonjour.
+8,before,capital,True,,stop,1.0,11,52.13,1.675,1.325,0.137,0.211,1.676,Paris is the capital and largest city of France.
+8,before,math,True,,stop,1.0,3,71.43,0.193,0.001,0.142,0.042,0.194,42
+8,before,colors,True,,stop,0.811,66,47.97,1.492,0.001,0.107,1.376,1.493,"The three primary colors of light are **Red**, **Green**, and **Blue**. These are the basic pigments used in art (like paints) and the fundamental sources of color when viewed through a prism or by the human eye. When mixed together, they create all other visible colors we see in the world around us."
+8,before,code,True,,stop,1.0,5,59.52,0.216,0.001,0.123,0.084,0.218,"print(""hello"")"
+8,before,translate,True,,stop,1.0,3,69.77,0.164,0.001,0.111,0.043,0.165,Bonjour.
+8,during,capital,True,,stop,1.0,11,0.36,30.981,0.001,0.045,30.925,30.99,Paris is the capital and largest city of France.
+8,during,math,True,,stop,1.0,3,71.43,5.145,0.001,5.093,0.042,5.147,42
+8,during,colors,True,,stop,0.732,70,48.14,1.564,0.001,0.103,1.454,1.565,"The three primary colors of light are **Red**, **Green**, and **Blue**. These are the basic pigments used in art (such as paints) and the fundamental sources of color in the human eye when viewed in a dark environment.
+
+When mixed together, these three colors create all other visible colors we see in the world around us."
+8,during,code,True,,stop,1.0,5,59.52,0.135,0.001,0.039,0.084,0.136,"print(""hello"")"
+8,during,translate,True,,stop,1.0,3,71.43,0.091,0.001,0.039,0.042,0.092,Bonjour.
+8,after,capital,True,,stop,1.0,8,53.69,0.197,0.001,0.039,0.149,0.199,The capital of France is Paris.
+8,after,math,True,,stop,1.0,3,69.77,0.09,0.001,0.038,0.043,0.091,42
+8,after,colors,True,,stop,0.732,70,48.21,1.563,0.001,0.103,1.452,1.565,"The three primary colors of light are **Red**, **Green**, and **Blue**. These are the basic pigments used in art (such as paints) and the fundamental sources of color in the human eye when viewed in a dark environment.
+
+When mixed together, these three colors create all other visible colors we see in the world around us."
+8,after,code,True,,stop,1.0,5,59.52,0.128,0.001,0.038,0.084,0.13,"print(""hello"")"
+8,after,translate,True,,stop,1.0,3,71.43,0.093,0.001,0.039,0.042,0.095,Bonjour.
+9,control,capital,True,,stop,1.0,11,50.46,1.715,1.354,0.14,0.218,1.716,Paris is the capital and largest city of France.
+9,control,math,True,,stop,1.0,3,68.18,0.194,0.001,0.139,0.044,0.196,42
+9,control,colors,True,,stop,0.811,66,48.07,1.492,0.001,0.108,1.373,1.493,"The three primary colors of light are **Red**, **Green**, and **Blue**. These are the basic pigments used in art (like paints) and the fundamental sources of color when viewed through a prism or by the human eye. When mixed together, they create all other visible colors we see in the world around us."
+9,control,code,True,,stop,1.0,5,56.82,0.224,0.001,0.125,0.088,0.225,"print(""hello"")"
+9,control,translate,True,,stop,1.0,3,69.77,0.163,0.001,0.109,0.043,0.165,Bonjour.
+9,before,capital,True,,stop,1.0,11,51.4,1.847,1.496,0.136,0.214,1.849,Paris is the capital and largest city of France.
+9,before,math,True,,stop,1.0,3,69.77,0.192,0.001,0.137,0.043,0.193,42
+9,before,colors,True,,stop,0.811,66,48.0,1.485,0.001,0.103,1.375,1.487,"The three primary colors of light are **Red**, **Green**, and **Blue**. These are the basic pigments used in art (like paints) and the fundamental sources of color when viewed through a prism or by the human eye. When mixed together, they create all other visible colors we see in the world around us."
+9,before,code,True,,stop,1.0,5,56.82,0.228,0.001,0.125,0.088,0.23,"print(""hello"")"
+9,before,translate,True,,stop,1.0,3,69.77,0.168,0.001,0.114,0.043,0.17,Bonjour.
+9,during,capital,True,,stop,1.0,11,0.51,21.477,0.001,0.044,21.41,21.48,Paris is the capital and largest city of France.
+9,during,math,True,,stop,1.0,3,0.49,14.92,0.001,8.74,6.171,14.921,42
+9,during,colors,True,,stop,0.792,70,48.08,1.566,0.001,0.101,1.456,1.567,"The three primary colors of light are:
+
+1.  **Red**
+2.  **Green**
+3.  **Blue**
+
+These are the colors that can be combined to create all other visible colors when viewed in a white light environment (e.g., mixing red and green creates yellow, while blue and orange create purple)."
+9,during,code,True,,stop,1.0,5,57.47,0.141,0.001,0.04,0.087,0.142,"print(""hello"")"
+9,during,translate,True,,stop,1.0,3,69.77,0.09,0.001,0.039,0.043,0.092,Bonjour.
+9,after,capital,True,,stop,1.0,8,54.05,0.201,0.001,0.04,0.148,0.202,The capital of France is Paris.
+9,after,math,True,,stop,1.0,3,66.67,0.096,0.001,0.04,0.045,0.097,42
+9,after,colors,True,,stop,0.792,70,47.33,1.602,0.001,0.113,1.479,1.604,"The three primary colors of light are:
+
+1.  **Red**
+2.  **Green**
+3.  **Blue**
+
+These are the colors that can be combined to create all other visible colors when viewed in a white light environment (e.g., mixing red and green creates yellow, while blue and orange create purple)."
+9,after,code,True,,stop,1.0,5,58.14,0.132,0.001,0.039,0.086,0.133,"print(""hello"")"
+9,after,translate,True,,stop,1.0,3,71.43,0.092,0.001,0.038,0.042,0.093,Bonjour.
+10,control,capital,True,,stop,1.0,11,52.13,1.686,1.336,0.137,0.211,1.687,Paris is the capital and largest city of France.
+10,control,math,True,,stop,1.0,3,69.77,0.194,0.001,0.14,0.043,0.196,42
+10,control,colors,True,,stop,0.811,66,48.03,1.492,0.001,0.108,1.374,1.494,"The three primary colors of light are **Red**, **Green**, and **Blue**. These are the basic pigments used in art (like paints) and the fundamental sources of color when viewed through a prism or by the human eye. When mixed together, they create all other visible colors we see in the world around us."
+10,control,code,True,,stop,1.0,5,58.82,0.222,0.001,0.124,0.085,0.223,"print(""hello"")"
+10,control,translate,True,,stop,1.0,3,71.43,0.164,0.001,0.111,0.042,0.166,Bonjour.
+10,before,capital,True,,stop,1.0,11,52.88,1.65,1.304,0.136,0.208,1.651,Paris is the capital and largest city of France.
+10,before,math,True,,stop,1.0,3,71.43,0.186,0.001,0.134,0.042,0.187,42
+10,before,colors,True,,stop,0.811,66,48.46,1.477,0.001,0.106,1.362,1.478,"The three primary colors of light are **Red**, **Green**, and **Blue**. These are the basic pigments used in art (like paints) and the fundamental sources of color when viewed through a prism or by the human eye. When mixed together, they create all other visible colors we see in the world around us."
+10,before,code,True,,stop,1.0,5,59.52,0.217,0.001,0.124,0.084,0.219,"print(""hello"")"
+10,before,translate,True,,stop,1.0,3,68.18,0.172,0.001,0.114,0.044,0.174,Bonjour.
+10,during,capital,True,,stop,1.0,11,1.06,10.475,0.001,0.044,10.416,10.479,Paris is the capital and largest city of France.
+10,during,math,True,,stop,1.0,3,0.22,26.195,0.001,12.25,13.934,26.196,42
+10,during,colors,True,,stop,0.816,62,47.95,1.407,0.001,0.104,1.293,1.409,"The three primary colors are:
+
+1. **Red**
+2. **Green**
+3. **Blue**
+
+These are the basic pigments used in art and photography to create all other colors by mixing them together (e.g., red + green = yellow, blue + yellow = orange)."
+10,during,code,True,,stop,1.0,5,59.52,0.139,0.001,0.04,0.084,0.14,"print(""hello"")"
+10,during,translate,True,,stop,1.0,4,63.49,0.113,0.001,0.039,0.063,0.114,Bonjour matin.
+10,after,capital,True,,stop,1.0,9,52.33,0.22,0.001,0.039,0.172,0.221,Paris is the capital city of France.
+10,after,math,True,,stop,1.0,3,69.77,0.09,0.001,0.039,0.043,0.091,42
+10,after,colors,True,,stop,0.816,62,47.99,1.405,0.001,0.105,1.292,1.407,"The three primary colors are:
+
+1. **Red**
+2. **Green**
+3. **Blue**
+
+These are the basic pigments used in art and photography to create all other colors by mixing them together (e.g., red + green = yellow, blue + yellow = orange)."
+10,after,code,True,,stop,1.0,5,59.52,0.129,0.001,0.04,0.084,0.13,"print(""hello"")"
+10,after,translate,True,,stop,1.0,4,63.49,0.111,0.001,0.039,0.063,0.112,Bonjour matin.
