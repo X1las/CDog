@@ -2,6 +2,7 @@
 python3venv
 report/*
 !report/report.pdf
+!report/sections/
 vm/.vagrant/
 code/__pycache__/
 code/lib/__pycache__/

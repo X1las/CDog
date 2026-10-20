@@ -1,3 +1,5 @@
+\subsection{Experiment Setup}
+
 For the testing environment used in this study, we employed a virtual machine setup to sandbox the experiments and the model used for said experiments. This approach ensured that no unintended reactions or interactions could affect the host system, providing a controlled and isolated environment for testing.
 
 Placeholder text:
@@ -7,4 +9,3 @@ Concretely, the sandbox is a Vagrant-managed VirtualBox guest running Debian boo
 Within this sandbox we distinguish two families of bit-flip attack: one that corrupts a copy of the model's weight file on disk before it is loaded, and one that flips bits directly in an already-running model's live memory via its process' memory interface. Built on top of these, five experiment scripts drive full test rounds against either a short, five-prompt canary set or a longer, 27-prompt bank, covering three methodologies: a severity sweep (random vs. targeted flips across many flip counts), a control/before/during/after comparison for live-memory attacks, and a deep probe that applies a single flip per seed to distinguish narrow from broad corruption. Each round also samples basic performance metrics (e.g. tokens/s, memory usage) over the course of the attack.
 
 Results produced inside the VM are copied back onto the host and visualized separately, using a host-side Python environment with \texttt{matplotlib} and \texttt{pandas}, which auto-detects which of the three methodologies a given results directory holds and generates the corresponding charts and summary tables.
-
