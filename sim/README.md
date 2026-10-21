@@ -67,8 +67,8 @@ cdogsim report smoke    # writes sim/results/smoke/<run>/summary.md
 | file | question | from |
 |---|---|---|
 | `smoke.yaml` | does the pipeline run end to end? (the 0.5B smoke model, a few minutes, any profile) | — |
-| `random_vs_targeted.yaml` | do random flips hurt the team model as much as flips aimed at its Q8_0 scales? Three arms, 10 rounds, a baseline per round | CDog's `bitflip_compare.py` |
-| `deep_probe.yaml` | do a few targeted flips break every kind of question, or only some? (the 27-question bank) | jonasbranch's deep probe |
+| `random_vs_targeted.yaml` | do random flips hurt the team model as much as flips aimed at its Q8_0 scales? Three arms, 10 rounds, a baseline per round | CDog's severity sweep (`code/bitflip_disk_short.py`; `bitflip_compare.py` for `results/2026-10-11`) |
+| `deep_probe.yaml` | do a few targeted flips break every kind of question, or only some? (the 27-question bank) | CDog's deep probe (`code/bitflip_probe_long.py`) |
 | `noise_floor.yaml` | how far does the smallest Q4_K flip move the model, per layer? `report` judges every Q4_K run on the same model against it | sim v1 EXP-0 |
 | `determinism.yaml` | is the clean model exactly repeatable, across repeats and thread counts? | sim v1 EXP-0 |
 | `v1_smoke_flip.yaml` | does v1's one-bit smoke flip still break the model, at the same address, every time? | sim v1 EXP-0 |

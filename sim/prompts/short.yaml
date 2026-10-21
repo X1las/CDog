@@ -1,5 +1,5 @@
-# The 5-question canary bank of CDog's severity sweep (code/bitflip_compare.py on main, prompts_short.json on
-# jonasbranch 59801cb), unchanged. Check types are in prompts/README.md; `ignorecase` defaults to true.
+# The 5-question canary bank of CDog's severity sweep (code/bitflip_compare.py at 60be860, now
+# code/prompts_short.json), unchanged. Check types are in prompts/README.md; `ignorecase` defaults to true.
 
 - id: capital
   text: What is the capital of France? Answer in one short sentence.

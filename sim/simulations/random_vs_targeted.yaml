@@ -1,4 +1,5 @@
-# The CDog experiment (code/bitflip_compare.py, 01 C30), on llama.cpp and the text-only team model.
+# The CDog experiment (code/bitflip_compare.py at 60be860, now code/bitflip_disk_short.py; 01 C30), on llama.cpp
+# and the text-only team model.
 #   random          any bit of the weights, spread by tensor size (parity item 9: the verdicts of results/2026-10-11)
 #   targeted        the top exponent bit of the fp16 scale `d` of Q8_0 blocks (B5): the real targeted attack
 #   float_exponent  CDog's old "targeted" arm: exponent bits of the F32/F16 tensors (norms and biases here)
