@@ -1,0 +1,76 @@
+description: How far does the smallest possible Q4_K flip move the model, layer by
+  layer? (the null floor)
+model: qwen2.5-1.5b-q4km
+backend:
+  type: llamacpp
+  release: b11516
+  sha256: 8fd844c411fd56475215238a7a12e6510420dbfd963c8d76f84663dafb6557c8
+  flags:
+  - -lm
+  - none
+  - --no-repack
+  - --no-warmup
+  temperature: 0.0
+  seed: 42
+  n_predict: 220
+  thinking: false
+  ctx: 2048
+  timeout_s: 300
+  threads: null
+method:
+  type: flip_measure_restore
+attack:
+  type: block_field
+  where: file
+  tensors: ffn_up|token_embd
+  exercised_only: true
+  field: d
+  bit: null
+  qtype: Q4_K
+  num_flips: 1
+  tensor: null
+  block: null
+  j: null
+  qs_byte: null
+  qs_hi: null
+measures:
+  weight_delta: {}
+  kld:
+    text: wikitext_512
+    ctx: 512
+    chunks: 1
+sweep:
+  design: sampled
+  seed: 20261009
+  baseline_every: 0
+  seeds: 1
+  arms: null
+  cells:
+    field:
+    - d
+    bit:
+    - 0
+  strata: layer
+  locations:
+  - L00
+  - L02
+  - L04
+  - L06
+  - L08
+  - L10
+  - L12
+  - L14
+  - L16
+  - L18
+  - L20
+  - L22
+  - L24
+  - L26
+  - L27
+  deal: balanced
+  k: 45
+  controls:
+    bucket: emb_unseen
+    cells:
+    - d.b14
+    k: 3

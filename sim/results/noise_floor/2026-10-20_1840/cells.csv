@@ -1,0 +1,2 @@
+field,bit,n,median_kld,median_log10kld,ci_lo_log10,ci_hi_log10,ci_width_log10,mean_log10kld,p_above_floor,p_above_lo,p_above_hi,p_catastrophic,p_cata_lo,p_cata_hi,p_quiet,p_quiet_lo,p_quiet_hi,p_gibberish,median_dw_rel,median_dppl,median_top1_pct,n_fatal
+d,0,45,0.004088,-2.388489112873344,-2.474695990041761,-2.3411304077980377,0.1335655822437234,-3.0058711468470207,0.0,0.0,0.07865159873288836,0.0,0.0,0.07865159873288836,0.0,0.0,0.07865159873288836,0.0,0.0016305879177324,0.0065379999999999,97.255,0
