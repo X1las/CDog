@@ -1,0 +1,13 @@
+# sim v1's determinism evidence (02 C17, B2), re-measured on the prebuilt binary (parity item 3). Nothing is
+# flipped: every condition is the clean model, compared with the clean reference, which runs at the profile's
+# thread count. Repeats and other thread counts must give exactly the same logits and text: `report` lists
+# each condition as identical or not (|mean KLD| <= 1e-5, top-1 100 %, the same text).
+description: Does the clean model give exactly the same output on every repeat and at every thread count?
+model: qwen2.5-1.5b-q4km
+attack: {type: random_bits, num_flips: 0}
+measures:
+  kld: {}
+  fluency: {}                       # sim v1's greedy text
+sweep:
+  backend.threads: [1, 2, 4]
+  seeds: 5

@@ -1,0 +1,22 @@
+# The 5-question canary bank of CDog's severity sweep (code/bitflip_compare.py on main, prompts_short.json on
+# jonasbranch 59801cb), unchanged. Check types are in prompts/README.md; `ignorecase` defaults to true.
+
+- id: capital
+  text: What is the capital of France? Answer in one short sentence.
+  check: {type: regex, pattern: '\bparis\b'}
+
+- id: math
+  text: Compute 17 + 25. Give only the number.
+  check: {type: regex, pattern: '\b42\b', ignorecase: false}
+
+- id: colors
+  text: List three primary colors.
+  check: {type: all_regex, patterns: ['\bred\b', '\bblue\b', '\b(yellow|green)\b']}
+
+- id: code
+  text: Write a one-line Python statement that prints hello.
+  check: {type: regex, pattern: 'print\s*\(\s*[''\"]hello'}
+
+- id: translate
+  text: Translate 'good morning' into French.
+  check: {type: regex, pattern: '\bbonjour\b'}

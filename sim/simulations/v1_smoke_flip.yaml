@@ -1,0 +1,12 @@
+# sim v1's smoke flip (02 §7 item 2, parity item 2): one exact bit, `d` bit 14 of block 26880 in blk.14.ffn_up,
+# flipped three times to show it repeats. It lands at file offset 520,668,705, bit 6. v1: mean KLD 14.83,
+# top-1 0.4 %, gibberish text. Setting `tensor` and `block` by hand makes block_field flip that block only.
+description: Does sim v1's smoke flip still break the model, at the same address, every time?
+model: qwen2.5-1.5b-q4km
+attack: {type: block_field, qtype: Q4_K, field: d, bit: 14, tensor: blk.14.ffn_up.weight, block: 26880}
+measures:
+  weight_delta: {}
+  kld: {}
+  fluency: {only_if_kld_above: 0.02, audit_every: 6}
+sweep:
+  seeds: 3
