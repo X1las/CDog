@@ -1,0 +1,19 @@
+# Runs on every push and pull request. Ubuntu only: simulations are Linux-only (E7).
+name: ci
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Filenames that a Windows checkout can store
+        run: python3 .github/check_filenames.py
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"   # the Python of Debian 13, the VM base
+      - name: Install cdogsim
+        run: pip install -e "sim[dev]"
+      - name: Unit tests
+        working-directory: sim
+        run: pytest

@@ -3,6 +3,9 @@ python3venv
 report/*
 !report/report.pdf
 vm/.vagrant/
+__pycache__/
+*.egg-info/
+.pytest_cache/
 
 # But not these files:
 !.gitignore
