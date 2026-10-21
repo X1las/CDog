@@ -2,6 +2,7 @@
 python3venv
 report/*
 !report/report.pdf
+!report/sections/
 vm/.vagrant/
 __pycache__/
 *.egg-info/

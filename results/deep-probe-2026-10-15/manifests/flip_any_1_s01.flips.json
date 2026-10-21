@@ -1,0 +1,17 @@
+{
+  "input": "/home/vagrant/exp/qwen3.5-0.8b.clean.gguf",
+  "output": "/home/vagrant/exp/deep-probe-2026-10-15/flip_any_1_s01.gguf",
+  "seed": 1,
+  "bit_class": "any",
+  "tensor_pattern": null,
+  "spread": "size",
+  "flips": [
+    {
+      "tensor_name": "token_embd.weight",
+      "byte_offset": 56549694,
+      "bit_index": 5,
+      "old_byte": 224,
+      "new_byte": 192
+    }
+  ]
+}

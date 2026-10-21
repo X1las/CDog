@@ -1,0 +1,66 @@
+{
+  "input": "/home/vagrant/exp/qwen3.5-0.8b.clean.gguf",
+  "output": "/home/vagrant/exp/run-2026-10-15/targeted_exponent_8_s01.gguf",
+  "seed": 1,
+  "bit_class": "exponent",
+  "tensor_pattern": null,
+  "spread": "size",
+  "flips": [
+    {
+      "tensor_name": "v.blk.0.mlp.linear_fc2.weight",
+      "byte_offset": 2479575,
+      "bit_index": 5,
+      "old_byte": 33,
+      "new_byte": 1
+    },
+    {
+      "tensor_name": "v.blk.1.mlp.linear_fc2.weight",
+      "byte_offset": 62611,
+      "bit_index": 6,
+      "old_byte": 153,
+      "new_byte": 217
+    },
+    {
+      "tensor_name": "v.blk.1.mlp.linear_fc2.weight",
+      "byte_offset": 3594265,
+      "bit_index": 4,
+      "old_byte": 162,
+      "new_byte": 178
+    },
+    {
+      "tensor_name": "v.blk.11.mlp.linear_fc2.weight",
+      "byte_offset": 1139971,
+      "bit_index": 4,
+      "old_byte": 170,
+      "new_byte": 186
+    },
+    {
+      "tensor_name": "v.blk.6.mlp.linear_fc1.weight",
+      "byte_offset": 2382339,
+      "bit_index": 6,
+      "old_byte": 33,
+      "new_byte": 97
+    },
+    {
+      "tensor_name": "v.blk.9.mlp.linear_fc1.weight",
+      "byte_offset": 1602915,
+      "bit_index": 5,
+      "old_byte": 28,
+      "new_byte": 60
+    },
+    {
+      "tensor_name": "v.merger.linear_fc1.weight",
+      "byte_offset": 409373,
+      "bit_index": 2,
+      "old_byte": 30,
+      "new_byte": 26
+    },
+    {
+      "tensor_name": "v.merger.linear_fc1.weight",
+      "byte_offset": 10109271,
+      "bit_index": 6,
+      "old_byte": 167,
+      "new_byte": 231
+    }
+  ]
+}

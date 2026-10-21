@@ -1,0 +1,12 @@
+Baseline: accuracy=100% tokens/s=64.1 (10 round(s))
+
+              group  num_flips  accuracy_pct  mean_tokens_per_s  runner_rss_mb_max  n_rounds
+   random_any_32768      32768           0.0                NaN            1403.67        10
+    random_any_4096       4096           0.0                NaN            1403.98        10
+     random_any_512        512          38.0             63.485            1390.71        10
+      random_any_64         64          92.0             62.168            1373.43        10
+       random_any_8          8         100.0             62.039            1365.35        10
+targeted_exponent_1          1         100.0             62.519            1363.73        10
+targeted_exponent_3          3         100.0             62.423            1357.71        10
+targeted_exponent_8          8         100.0             62.471            1371.53        10
+    targeted_sign_8          8         100.0             61.402            1368.29        10

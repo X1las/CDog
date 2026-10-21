@@ -1,0 +1,17 @@
+{
+  "input": "/home/vagrant/exp/qwen3.5-0.8b.clean.gguf",
+  "output": "/home/vagrant/exp/run-2026-10-15/targeted_exponent_1_s07.gguf",
+  "seed": 7,
+  "bit_class": "exponent",
+  "tensor_pattern": null,
+  "spread": "size",
+  "flips": [
+    {
+      "tensor_name": "v.blk.2.mlp.linear_fc2.weight",
+      "byte_offset": 1719145,
+      "bit_index": 5,
+      "old_byte": 17,
+      "new_byte": 49
+    }
+  ]
+}

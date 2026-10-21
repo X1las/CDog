@@ -1,0 +1,31 @@
+{
+  "input": "/home/vagrant/exp/qwen3.5-0.8b.clean.gguf",
+  "output": "/home/vagrant/exp/run-2026-10-15/targeted_exponent_3_s05.gguf",
+  "seed": 5,
+  "bit_class": "exponent",
+  "tensor_pattern": null,
+  "spread": "size",
+  "flips": [
+    {
+      "tensor_name": "v.blk.11.mlp.linear_fc2.weight",
+      "byte_offset": 1220713,
+      "bit_index": 5,
+      "old_byte": 165,
+      "new_byte": 133
+    },
+    {
+      "tensor_name": "v.blk.7.attn_v.weight",
+      "byte_offset": 915613,
+      "bit_index": 4,
+      "old_byte": 143,
+      "new_byte": 159
+    },
+    {
+      "tensor_name": "v.blk.9.attn_out.weight",
+      "byte_offset": 434799,
+      "bit_index": 2,
+      "old_byte": 157,
+      "new_byte": 153
+    }
+  ]
+}

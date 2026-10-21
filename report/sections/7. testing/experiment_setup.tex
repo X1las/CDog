@@ -1,0 +1,23 @@
+\subsection{Experiment Setup}
+
+All experiments in this study run inside a virtual machine that sandboxes both the experiments and the model under test. This ensures that no unintended reactions or interactions can affect the host system, and gives us a controlled, isolated environment for testing.
+
+\subsubsection{The Test Model}
+
+The target model is \texttt{qwen3.5:0.8b}, served locally through Ollama. It is small enough to run efficiently on CPU alone, so the VM needs no GPU passthrough. Its GGUF weights are extracted and manipulated with a dedicated Python virtual environment (\texttt{numpy}, \texttt{gguf}, \texttt{huggingface\_hub}). The weights are downloaded and converted entirely inside the VM, so multi-gigabyte files never need to round-trip through the host repository.
+
+\subsubsection{Testing Environment}
+
+The sandbox is a Vagrant-managed VirtualBox guest running Debian bookworm64, provisioned by default with 4096 MB of RAM and 4 CPU threads (both configurable via environment variables). Only our experiment scripts are synced into the guest. Provisioning installs Ollama as a systemd service and pulls the target model. Once provisioning completes, we snapshot this clean baseline state, which lets us revert between experiments so that every run starts from an identical, uncorrupted environment.
+
+Within this sandbox we distinguish two families of bit-flip attack: one that corrupts a copy of the model's weight file on disk before it is loaded, and one that flips bits directly in the live memory of an already-running model via the process's memory interface. Five experiment scripts build on these to drive full test rounds against either a short, five-prompt canary set or a longer, 27-prompt bank. They cover three methodologies:
+
+\begin{itemize}
+    \item a severity sweep, comparing random and targeted flips across many flip counts;
+    \item a control/before/during/after comparison for live-memory attacks;
+    \item a deep probe that applies a single flip per seed, to distinguish narrow from broad corruption.
+\end{itemize}
+
+Each round also samples basic performance metrics (e.g.\ tokens/s and memory usage) over the course of the attack.
+
+Results produced inside the VM are copied back onto the host and visualized separately, using a host-side Python environment with \texttt{matplotlib} and \texttt{pandas}. It auto-detects which of the three methodologies a results directory holds and generates the corresponding charts and summary tables.
