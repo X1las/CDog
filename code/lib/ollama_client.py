@@ -14,19 +14,24 @@ from pathlib import Path
 from .config import GEN_SEED, NUM_PREDICT, OLLAMA_URL, POLL_INTERVAL, REQUEST_TIMEOUT, RUNNER_WAIT_TIMEOUT, UNLOAD_WAIT_TIMEOUT
 
 
-def generate(name: str, prompt: str) -> dict:
+def generate(name: str, prompt: str, *, num_predict: int = NUM_PREDICT, top_logprobs: int = 0) -> dict:
     """Ask Ollama one prompt, thinking off, temperature 0 + fixed seed
     (deterministic, so any change in the answer is caused by a flip, not
     sampling). A corrupted model can make the runtime itself fail (HTTP 500)
     or hang; that is a meaningful result, so it is recorded as an error
-    instead of crashing the whole experiment."""
-    body = json.dumps({
+    instead of crashing the whole experiment. If `top_logprobs` > 0, the
+    per-token log-probabilities (with that many alternatives each) are
+    returned under "logprobs"."""
+    body = {
         "model": name,
         "prompt": prompt,
         "stream": False,
         "think": False,
-        "options": {"temperature": 0, "seed": GEN_SEED, "num_predict": NUM_PREDICT},
-    }).encode()
+        "options": {"temperature": 0, "seed": GEN_SEED, "num_predict": num_predict},
+    }
+    if top_logprobs:
+        body.update(logprobs=True, top_logprobs=top_logprobs)
+    body = json.dumps(body).encode()
     req = urllib.request.Request(OLLAMA_URL, data=body, headers={"Content-Type": "application/json"})
     t0 = time.monotonic()
     out = {"response": "", "thinking": "", "error": None, "done_reason": None}
@@ -36,6 +41,8 @@ def generate(name: str, prompt: str) -> dict:
         out["response"] = data.get("response", "")
         out["thinking"] = data.get("thinking", "")
         out["done_reason"] = data.get("done_reason")
+        if top_logprobs:
+            out["logprobs"] = data.get("logprobs") or []
         # Ollama timings are in nanoseconds
         for key in ("total_duration", "load_duration", "prompt_eval_duration", "eval_duration"):
             out[key.replace("duration", "s")] = round(data.get(key, 0) / 1e9, 3)

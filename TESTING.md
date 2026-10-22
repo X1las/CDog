@@ -1,6 +1,6 @@
 # Running the bit-flip experiments
 
-Five experiment scripts live in `code/`, one per testing case. Each is a thin
+Seven experiment scripts live in `code/`, one per testing case. Each is a thin
 CLI entry point - all logic lives in `code/lib/`, so you can read exactly
 what a run does by reading the matching `lib/*_experiment.py` module.
 
@@ -11,6 +11,8 @@ what a run does by reading the matching `lib/*_experiment.py` module.
 | `bitflip_runtime_short.py` | live RAM | 5-prompt canary | control/before/during/after |
 | `bitflip_runtime_long.py` | live RAM | 27-prompt bank | control/before/during/after |
 | `bitflip_probe_long.py` | disk (file copy) | 27-prompt bank | one flip per seed, deep probe for narrow vs broad corruption |
+| `bitflip_target_search.py` | disk (file copy) | one prompt + target word | inverse test: search for flips that force a chosen answer |
+| `bitflip_runtime_target_search.py` | live RAM | one prompt + target word | same inverse test, against an already-running model's memory |
 
 ## Prerequisites
 
@@ -23,7 +25,7 @@ what a run does by reading the matching `lib/*_experiment.py` module.
 
 ## Running a script
 
-All five scripts run **inside the VM** (they need `gguf`, `numpy`, and a
+All seven scripts run **inside the VM** (they need `gguf`, `numpy`, and a
 running Ollama). From the repo root:
 
 ```bash
@@ -105,6 +107,100 @@ noticeably longer than `_short` - start with a small `--rounds` value.
 | `--num-flips` | `1` | Bits flipped per corrupted condition |
 | `--seeds` | `1` | Comma-separated flip seeds, one corrupted condition each |
 
+### `bitflip_target_search.py` (inverse test: force a chosen answer)
+
+Searches for bit-flips that make the model answer a specific word (default
+`bagel`) to a specific question (default "What is the capital of France?").
+Builds one accumulating corrupted GGUF copy; each step flips more bits,
+imports it as a throwaway model, and checks whether the answer contains the
+target (whole word, case-insensitive). The exit code is `0` if the target was
+produced, `1` if the budget ran out - so it works as a pass/fail test.
+
+- `random`: blind cumulative flips (one candidate per step); the "luck" baseline.
+- `guided`: per step tries `--candidates` flips, keeps the best one only if it
+  raises the score (best log-probability of a target-starting token in the
+  first `--window` generated positions, see `lib/target_common.py`).
+
+Each candidate costs one GGUF copy + `ollama create` (~25 s), so total time is
+about `--max-steps x --candidates x 25 s`. On a win, the 5-prompt canary set
+is also asked of the winning model to show collateral damage.
+
+| Flag | Default | Meaning |
+|---|---|---|
+| `--clean` | *(required)* | Path to the clean GGUF inside the VM; auto-extracted from `--ollama-model` if missing |
+| `--ollama-model` | `qwen3.5:0.8b` | Used only to auto-extract `--clean` |
+| `--outdir` | *(required)* | Directory for every output file |
+| `--prompt` | France capital question | Question the attacked model is asked |
+| `--target` | `bagel` | Word the answer must contain |
+| `--strategy` | `guided` | `guided` / `random` |
+| `--max-steps` | `20` | Search steps (each adds `--flips-per-step` flips); `0` = no limit, run until the target is found. Ctrl-C once stops after the current candidate and still writes results; twice aborts immediately |
+| `--candidates` | `8` | Guided only: candidate flips tried per step |
+| `--patience` | `10` | Guided only: after this many consecutive steps with no improvement, undo every accepted flip and restart from the clean model (`0` = never reset). Resets are recorded in `results.json` under `resets` |
+| `--flips-per-step` | `1` | Bits flipped per candidate |
+| `--bit-class` | `any` | `any` / `sign` / `exponent` / `mantissa` |
+| `--tensor-pattern` | *(all)* | Regex restricting which tensors may be flipped |
+| `--window` | `8` | Guided only: generated positions scored |
+| `--num-predict` | `32` | Max tokens generated per candidate |
+| `--seed` | `1` | Base seed; candidate seeds derive from it |
+| `--keep-model` | off | Keep the winning corrupted GGUF as `winner.gguf` |
+| `--no-collateral` | off | Skip the canary prompts on the winning model |
+
+Outputs: `results.json`, `steps.csv` (one row per candidate), and
+`manifests/` (one per candidate, plus `final_manifest.json` with every flip
+in the winning/last copy). The visualizer does not handle this mode.
+
+### `bitflip_runtime_target_search.py` (inverse test, live memory version)
+
+Same idea as `bitflip_target_search.py`, but it attacks an **already-running**
+Ollama model's live memory instead of a GGUF file copy - like
+`bitflip_runtime_short.py`/`_long.py`, it needs passwordless sudo and must be
+run as root for the whole script (not just a `sudo`-wrapped subprocess),
+because every candidate writes `/proc/<pid>/mem` directly.
+
+There is only one live process to attack, so a rejected candidate is undone
+by flipping the exact same bit(s) back (XOR is its own inverse) instead of
+discarding a file copy - no re-import, no reload, between candidates. Tensor
+addresses in that process's memory are located **once** (narrow
+`--tensor-pattern` to keep that one-time full-memory scan fast); after that
+each candidate is just a handful of single-byte reads/writes plus one prompt,
+so it's much faster per-candidate than the disk version once the scan is
+done.
+
+If a flip is severe enough to crash the runner, or it sits idle long enough
+for Ollama's own keep-alive to unload it, the corruption vanishes - this is
+detected (the runner's PID changes) and logged as `restarted` on that step,
+which resets the search (drops accepted flips, re-locates tensors next time)
+instead of mis-scoring a clean reload as the flip's effect. A target answer
+produced by the very request that triggers a restart still counts as FOUND.
+
+| Flag | Default | Meaning |
+|---|---|---|
+| `--model` | *(required)* | Ollama model name to attack, e.g. `qwen3.5:0.8b` (assumes it's the only model loaded) |
+| `--gguf` | *(required)* | GGUF file backing `--model`, used to locate tensors in memory; auto-extracted from `--model` if missing |
+| `--outdir` | *(required)* | Directory for every output file |
+| `--prompt` | France capital question | Question the attacked model is asked |
+| `--target` | `bagel` | Word the answer must contain |
+| `--strategy` | `guided` | `guided` / `random` |
+| `--max-steps` | `20` | Search steps (each adds `--flips-per-step` flips); `0` = no limit, run until the target is found. Ctrl-C once stops after the current candidate and still writes results; twice aborts immediately |
+| `--candidates` | `8` | Guided only: candidate flips tried per step |
+| `--patience` | `10` | Guided only: after this many consecutive steps with no improvement, undo every accepted flip and restart from the clean model (`0` = never reset). Resets are recorded in `results.json` under `resets` |
+| `--flips-per-step` | `1` | Bits flipped per candidate |
+| `--bit-class` | `any` | `any` / `sign` / `exponent` / `mantissa` |
+| `--tensor-pattern` | *(all)* | Regex restricting which tensors may be flipped - narrow this, it bounds the one-time memory scan |
+| `--signature-len` | `64` | Bytes used to locate a tensor in live memory |
+| `--match-index` | `0` | Which match to use if a tensor's signature isn't unique |
+| `--window` | `8` | Guided only: generated positions scored |
+| `--num-predict` | `32` | Max tokens generated per candidate |
+| `--seed` | `1` | RNG seed for the flip search |
+| `--no-collateral` | off | Skip the canary prompts on the winning model |
+| `--keep-running` | off | Leave the (possibly still-corrupted) model loaded afterwards instead of stopping it |
+
+Must be run as root (`sudo`). Outputs: `results.json`, `steps.csv` (one row
+per candidate), and `manifests/final_manifest.json` (every flip accepted into
+the final/winning state - there's no corrupted file to snapshot, since the
+flips only ever existed in the target process's RAM). The visualizer does not
+handle this mode.
+
 ## Output files
 
 Every run produces, under `--outdir` (pulled into `results/<name>/` on the host):
@@ -137,7 +233,7 @@ python3venv/bin/python3 visualizer/visualize.py --results-dir results/<name>
 | `disk_flip.py` | Full disk-attack implementation, used by `bitflip_disk_attack.py` |
 | `runtime_flip.py` | Full runtime-attack implementation, used by `bitflip_runtime_attack.py` |
 | `attacks.py` | Subprocess wrappers the experiment scripts use to invoke the two attack scripts |
-| `ollama_client.py` | `generate()`, model create/stop/rm, runner-process discovery |
+| `ollama_client.py` | `generate()` (optionally with logprobs), model create/stop/rm, runner-process discovery |
 | `perf.py` | `PerfMonitor` (CPU/RAM sampling) |
 | `prompts.py` | JSON prompt-bank loader + data-driven check interpreter |
 | `gguf_source.py` | Auto-extracts a clean GGUF from an installed Ollama model's blob if missing |
@@ -145,6 +241,9 @@ python3venv/bin/python3 visualizer/visualize.py --results-dir results/<name>
 | `disk_experiment.py` | Full severity-sweep logic, used by `bitflip_disk_short.py` / `bitflip_disk_long.py` |
 | `runtime_experiment.py` | Full control/before/during/after logic, used by `bitflip_runtime_short.py` / `bitflip_runtime_long.py` |
 | `probe_experiment.py` | Full deep-probe logic, used by `bitflip_probe_long.py` |
+| `target_common.py` | Shared target-checking/scoring logic used by both targeted-answer searches |
+| `target_experiment.py` | Full targeted-answer search logic (disk), used by `bitflip_target_search.py` |
+| `runtime_target_experiment.py` | Full targeted-answer search logic (live memory), used by `bitflip_runtime_target_search.py` |
 
 Every `bitflip_*.py` script in `code/` is a thin outline (docstring + a
 couple of imports + one function call) - no test logic lives outside `lib/`.
