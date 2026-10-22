@@ -1,0 +1,28 @@
+# The inverse test (CDog's code/lib/target_experiment.py): not "how much does a flip break the model?"
+# but "can flips make it say something specific?" - e.g. "bagel" to "What is the capital of France?".
+# `where: file`: each candidate needs a full backend reload (-lm none only reads the file once, at
+# process start), so this is the slower of the two inverse-test simulations - see target_search_live.yaml
+# for the same search against the backend's own memory, which doesn't pay that cost per candidate.
+#
+#   guided  hill-climbs (measures/target_logprob.py's score), keeping only an improving candidate each
+#           step, resetting a stalled trajectory after 5 steps (small, since a reload-per-candidate
+#           budget is expensive here)
+#   random  blind cumulative flips - the "how likely is this by luck" baseline; expect NOT FOUND
+#
+# A handful of single-bit candidates almost never reaches an exact word on a real model - this is a
+# demonstration of the method and an honest measure of the difficulty, not a guaranteed win. Raise
+# max_steps/candidates, narrow attack.tensors, or try attack: block_field for a real attempt.
+# `prompt_bank` after `target_logprob` is the collateral-damage check: what else broke, on the winning
+# condition only (see methods/README.md).
+description: Can bit-flips force the model to answer "bagel" to "What is the capital of France?"
+model: qwen3.5-0.8b
+method: target_search
+attack: {type: random_bits, where: file}
+measures:
+  target_logprob: {}            # default prompt/target: France's capital / "bagel"
+  prompt_bank: {bank: short, max_tokens: 64}   # modest max_tokens: check's cost model (over)counts this per candidate
+sweep:
+  arms:
+    guided: {method.strategy: [guided], method.max_steps: [10], method.candidates: [3], method.patience: [5]}
+    random: {method.strategy: [random], method.max_steps: [30]}
+  seeds: 2

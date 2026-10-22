@@ -158,5 +158,6 @@ def check(name_or_path: str | Path, sets: list[str] | None, profile_name: str) -
 
     per = [m.cls().estimate_s(m.params, r.model, p.threads) for m in r.measures]
     if per and None not in per:
-        rep.estimate_s = sum(per) * (len(rep.rows) / p.workers + 1)   # + the clean reference, measured first
+        factor = r.method.cls().estimate_factor(r.method.params)
+        rep.estimate_s = sum(per) * factor * (len(rep.rows) / p.workers + 1)   # + the clean reference, measured first
     return rep

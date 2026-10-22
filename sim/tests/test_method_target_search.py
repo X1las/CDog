@@ -1,0 +1,133 @@
+"""`target_search` (the inverse test) end to end through the runner, with a scripted backend that
+answers from a fixed sequence (one entry per generate() call - the first is the clean reference, the
+rest are the search's candidates) - deterministic and fast, no model download needed."""
+from pathlib import Path
+
+import pytest
+
+from cdogsim import config, registry, runner
+from cdogsim.backends.base import Backend, GenResult
+from conftest import TINY
+
+
+class ScriptedScores(Backend):
+    """`sequence`: a class-level list of (text, logprobs), consumed one per `generate()` call, clamped
+    at the end. Counts calls and `start()`s (file-mode restarts) on the class, so a fresh instance per
+    worker still shares one script and one tally."""
+    capabilities = frozenset({"generate", "logprob", "pid"})
+    Params = config.Llamacpp
+    sequence: list = []
+    calls = 0
+    restarts = 0
+
+    def start(self, gguf):
+        self.model = Path(gguf)
+        type(self).restarts += 1
+
+    def generate(self, prompt, max_tokens=None, *, chat=True, logprobs=False, top_logprobs=5):
+        i = min(type(self).calls, len(type(self).sequence) - 1)
+        type(self).calls += 1
+        text, lp = type(self).sequence[i]
+        return GenResult(text=text, status="ok", n_tokens=4, logprobs=lp if logprobs else [])
+
+    def pid(self):
+        return 1000 + type(self).restarts   # a fresh "pid" every restart, for the live-mode tests
+
+
+def _reset_scripted():
+    ScriptedScores.calls = 0
+    ScriptedScores.restarts = 0
+    ScriptedScores.sequence = []
+
+
+@pytest.fixture
+def scripted(fakes, monkeypatch):
+    _reset_scripted()
+    registry.register("backend", "scored")(ScriptedScores)
+    real = config.load_backends
+    monkeypatch.setattr(config, "load_backends", lambda: {**real(), "scored": real()["llamacpp"]})
+    yield
+    registry.unregister("backend", "scored")
+
+
+def sim(sim_file, sequence, *, where="fake", **over):
+    ScriptedScores.sequence = sequence
+    base = {"model": TINY, "backend": "scored", "method": "target_search",
+            "attack": {"type": "fake_bits", "where": where, "num_flips": 1},
+            "measures": {"target_logprob": {"prompt": "What is the capital of France?", "target": "bagel",
+                                           "window": 4, "max_tokens": 4}},
+            "sweep": {"seeds": 1}}
+    return sim_file("ts", **{**base, **over})
+
+
+def one_row(out):
+    import csv
+    with open(out.run_dir / "rows.csv", newline="", encoding="utf-8") as f:
+        (row,) = csv.DictReader(f)
+    return row
+
+
+def lp(token, logprob):
+    return [[{"token": token, "logprob": logprob}]]
+
+
+def test_guided_search_climbs_then_finds_the_target(scripted, sim_file):
+    sequence = [("Paris", lp("x", -9.0)), ("Paris", lp("x", -9.0)), ("Paris", lp("bag", -5.0)),
+               ("Paris", lp("bag", -3.0)), ("bagel!", lp("bagel", -0.1))]
+    out = runner.run(sim(sim_file, sequence, method={"type": "target_search", "candidates": 2, "patience": 0}),
+                     [], "standard", log=lambda s: None)
+    assert out.ran == 1 and out.failed == 0
+    row = one_row(out)
+    assert row["status"] == "ok" and row["found"] == "True" and row["steps_used"] == "2" and row["flips_total"] == "2"
+    assert ScriptedScores.calls == 5   # 1 reference + 4 candidates (2 per step x 2 steps)
+
+
+def test_random_search_accepts_every_usable_candidate_blindly(scripted, sim_file):
+    sequence = [("Paris", lp("x", -9.0)), ("Paris", lp("x", -9.0)), ("Paris", lp("x", -9.0)), ("bagel", lp("bagel", -0.1))]
+    out = runner.run(sim(sim_file, sequence, method={"type": "target_search", "strategy": "random"}),
+                     [], "standard", log=lambda s: None)
+    row = one_row(out)
+    assert row["found"] == "True" and row["steps_used"] == "3" and row["flips_total"] == "3"   # 1 candidate/step, all kept
+
+
+def test_patience_resets_a_stalled_trajectory(scripted, sim_file):
+    sequence = [("Paris", lp("bag", -9.0)),    # clean reference: score -9.0
+               ("Paris", lp("bag", -5.0)),    # step1: improves (-5 > -9) -> accepted, flips_total=1
+               ("Paris", lp("bag", -5.0)),    # step2: no improvement -> stalled=1
+               ("Paris", lp("bag", -5.0)),    # step3: no improvement -> stalled=2 == patience: reset!
+               ("bagel", lp("bagel", -0.1))]  # step4: found, starting fresh after the reset
+    out = runner.run(sim(sim_file, sequence, method={"type": "target_search", "candidates": 1, "patience": 2}),
+                     [], "standard", log=lambda s: None)
+    row = one_row(out)
+    assert row["found"] == "True" and row["resets"] == "1"
+    assert row["steps_used"] == "4" and row["flips_total"] == "1"   # only step4's flip survives the reset
+
+
+def test_the_clean_model_already_saying_the_target_needs_no_search(scripted, sim_file):
+    out = runner.run(sim(sim_file, [("bagel, obviously", lp("bagel", -0.1))]), [], "standard", log=lambda s: None)
+    row = one_row(out)
+    assert row["found"] == "True" and row["steps_used"] == "0" and row["flips_total"] == "0"
+    assert ScriptedScores.calls == 1   # only the reference was ever asked
+
+
+def test_file_mode_restarts_the_backend_every_candidate_live_mode_does_not(scripted, sim_file):
+    sequence = [("Paris", lp("x", -9.0))] * 4
+    out = runner.run(sim(sim_file, sequence, where="fake", method={"type": "target_search", "max_steps": 1, "candidates": 2}),
+                     [], "standard", log=lambda s: None)
+    assert out.failed == 0
+    assert ScriptedScores.restarts >= 1 + 2   # the pre-search load, plus one reload per candidate
+
+    _reset_scripted()
+    ScriptedScores.sequence = sequence
+    out2 = runner.run(sim(sim_file, sequence, where="fake_live", method={"type": "target_search", "max_steps": 1, "candidates": 2}),
+                      [], "standard", log=lambda s: None)
+    assert out2.failed == 0
+    # 2, not 1: reference()'s own start+stop (once per run, cached after - see flip_measure_restore.py),
+    # then target_search's own one fresh load before the search. Neither candidate added a third.
+    assert ScriptedScores.restarts == 2
+
+
+def test_checks_refuse_a_wrong_or_missing_measure(fakes, sim_file):
+    from cdogsim import check
+    rep = check.check(sim_file(method="target_search", measures={"fake_score": {}}), [], "standard")
+    assert any("target_logprob" in f.text for f in rep.findings if f.level == "refuse")

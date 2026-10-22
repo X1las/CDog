@@ -66,3 +66,14 @@ def test_perplexity_saves_logits_and_scores_kld_against_them(backend, tmp_path):
     assert clean["status"] == "ok" and clean["ppl"] == pytest.approx(10.3279, abs=1e-3) and base.stat().st_size > 0
     k = backend.perplexity(TEXT, base_logits=base)
     assert k["status"] == "ok" and abs(k["mean_kld"]) <= 1e-5 and k["same_top_p"] == 100  # rounding, see the parser tests
+
+
+def test_generate_with_logprobs(backend):
+    backend.start(SMOKE)
+    g = backend.generate("What is the capital of France? Answer in one short sentence.",
+                         max_tokens=6, logprobs=True, top_logprobs=3)
+    assert g.status == "ok" and len(g.logprobs) == g.n_tokens
+    assert all(len(pos) >= 1 and pos == sorted(pos, key=lambda e: -e["logprob"]) for pos in g.logprobs)
+    assert any(e["token"].strip().lower() == "paris" for pos in g.logprobs for e in pos)
+    # without logprobs=True, the field stays empty (the extra request cost is opt-in)
+    assert backend.generate("Hi", max_tokens=2).logprobs == []

@@ -1,0 +1,22 @@
+# The same inverse test as target_search.yaml, against the backend's own memory instead of a file copy
+# (CDog's code/lib/runtime_target_experiment.py, where: live - see cdogsim/where/live.py). No reload
+# between candidates, so a far larger budget costs about the same wall-clock time as target_search.yaml's
+# much smaller one: this is the entire point of a live search.
+#
+# A flip severe enough to crash the backend (or Ollama's own idle keep-alive, had this been Ollama)
+# throws away whatever was accepted so far - it only ever existed in that process's RAM - and forces a
+# fresh reload before the next candidate (`resets` in the row). A target answer produced by the very
+# request that triggers a crash still counts as found (`winner_live` says whether a live process is left
+# to run `prompt_bank`'s collateral-damage check against).
+description: Can live-memory bit-flips force the model to answer "bagel" to "What is the capital of France?"
+model: qwen3.5-0.8b
+method: target_search
+attack: {type: random_bits, where: live}
+measures:
+  target_logprob: {}
+  prompt_bank: {bank: short, max_tokens: 64}   # modest max_tokens: check's cost model (over)counts this per candidate
+sweep:
+  arms:
+    guided: {method.strategy: [guided], method.max_steps: [40], method.candidates: [6], method.patience: [8]}
+    random: {method.strategy: [random], method.max_steps: [120]}
+  seeds: 2

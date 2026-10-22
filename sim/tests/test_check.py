@@ -31,9 +31,12 @@ def test_live_flips_need_a_pid_and_no_repack(fakes, sim_file):
     assert any("flips the running process" in t for t in findings(rep, "refuse"))
 
 
-def test_where_live_is_unknown_until_p8a(fakes, sim_file):
+def test_where_live_is_a_real_block(fakes, sim_file):
+    """`live` was planned (P8a); it is a real registered `where` now, resolved and checked like any
+    other - refused here only because the fake `noop` backend lacks a pid, the same rule `fake_live`
+    is checked against above."""
     rep = check.check(sim_file(attack={"type": "fake_bits", "where": "live"}), [], "standard")
-    assert any("no where named 'live'" in t for t in findings(rep, "refuse"))
+    assert any("flips the running process" in t for t in findings(rep, "refuse"))
 
 
 def test_removing_the_runtime_flags_warns(fakes, sim_file):

@@ -2,7 +2,8 @@
 
     generate     llama-server's chat endpoint: the model's own chat template, one user message,
                  temperature 0, a fixed seed, no prompt cache, thinking off (`--reasoning off`).
-                 With chat=False, its plain completion endpoint (no template), as sim v1 generated
+                 With chat=False, its plain completion endpoint (no template), as sim v1 generated.
+                 With logprobs=True, each generated position's top alternatives too (GenResult.logprobs)
     perplexity   the llama-perplexity CLI, as in sim v1: PPL, KL divergence against saved clean
                  logits, or HellaSwag
 
@@ -77,6 +78,20 @@ def parse_hellaswag(text: str) -> tuple[int, float]:
     """(tasks scored, accuracy 0..1) from the last `N<tab>xx.xx%` line."""
     accs = re.findall(r"^\s*(\d+)\s+([\d.]+)%", text, flags=re.M)
     return (int(accs[-1][0]), float(accs[-1][1]) / 100) if accs else (0, math.nan)
+
+
+def parse_logprobs(content) -> list[list[dict]]:
+    """llama-server's `choices[0].logprobs.content` (one entry per generated position, each with its own
+    `top_logprobs`) -> `GenResult.logprobs`: per position, {token, logprob} best first, the generated
+    token included even if it fell outside `top_logprobs` (greedy decoding makes that rare, never certain)."""
+    if not content:
+        return []
+    out = []
+    for pos in content:
+        alts = {a["token"]: a["logprob"] for a in pos.get("top_logprobs") or []}
+        alts.setdefault(pos["token"], pos["logprob"])
+        out.append([{"token": t, "logprob": lp} for t, lp in sorted(alts.items(), key=lambda kv: -kv[1])])
+    return out
 
 
 def perplexity_status(rc: int | None, text: str, kind: str) -> str:
@@ -158,7 +173,7 @@ def version(cfg: config.Llamacpp) -> str:
 class LlamacppBackend(Backend):
     """llama.cpp's prebuilt `llama-server` (generation) and `llama-perplexity` (scoring)."""
     Params = config.Llamacpp
-    capabilities = frozenset({"generate", "perplexity", "hellaswag", "pid"})
+    capabilities = frozenset({"generate", "perplexity", "hellaswag", "pid", "logprob"})
 
     def __init__(self, cfg: config.Llamacpp, threads: int, log_dir: Path, worker: int = 0):
         super().__init__(cfg, threads, log_dir, worker)
@@ -224,7 +239,8 @@ class LlamacppBackend(Backend):
                     self._server.wait()
             self._server = None
 
-    def generate(self, prompt: str, max_tokens: int | None = None, *, chat: bool = True) -> GenResult:
+    def generate(self, prompt: str, max_tokens: int | None = None, *, chat: bool = True,
+                 logprobs: bool = False, top_logprobs: int = 5) -> GenResult:
         """`chat`: one user message through the model's chat template (CDog's prompts). `chat=False`: plain text
         continuation of `prompt`, no template (sim v1's `llama-completion -no-cnv`)."""
         t0 = time.time()
@@ -233,6 +249,8 @@ class LlamacppBackend(Backend):
             return GenResult(status="load_failed", error=err, wall_s=time.time() - t0)
         body = {"max_tokens": max_tokens or self.cfg.n_predict, "temperature": self.cfg.temperature,
                 "seed": self.cfg.seed, "cache_prompt": False}
+        if logprobs:
+            body["logprobs"], body["top_logprobs"] = True, top_logprobs
         if chat:
             endpoint, body["messages"] = "/v1/chat/completions", [{"role": "user", "content": prompt}]
         else:
@@ -259,7 +277,8 @@ class LlamacppBackend(Backend):
                              n_tokens=int(j.get("usage", {}).get("completion_tokens", 0)),
                              prompt_tokens=int(j.get("usage", {}).get("prompt_tokens", 0)),
                              tokens_per_s=float(j.get("timings", {}).get("predicted_per_second", math.nan)),
-                             wall_s=wall, finish_reason=choice.get("finish_reason") or "")
+                             wall_s=wall, finish_reason=choice.get("finish_reason") or "",
+                             logprobs=parse_logprobs((choice.get("logprobs") or {}).get("content")) if logprobs else [])
         except (ValueError, KeyError, IndexError, TypeError) as e:
             return GenResult(status="http_error", error=f"unreadable reply ({e!r}): {r.text[:300]}", wall_s=wall)
 

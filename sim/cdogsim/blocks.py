@@ -155,3 +155,9 @@ class Method(Block):
         measured at all. A model that crashes or talks gibberish is a result, recorded in the measures'
         own columns, and its row is still `ok`."""
         raise NotImplementedError
+
+    def estimate_factor(self, p: BaseModel) -> float:
+        """How many times one condition of this method costs a plain `flip_measure_restore` condition
+        (which calls every measure once): 1.0 by default. A method that calls the measures many times
+        per condition, such as a search, overrides this so `cdogsim check`'s time estimate stays honest."""
+        return 1.0

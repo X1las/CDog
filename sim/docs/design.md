@@ -90,10 +90,10 @@ Considered and not used:
 - **lm-evaluation-harness** depends on PyTorch, too heavy for small VMs; `llama-perplexity` already runs HellaSwag.
 - **Fault-injection libraries** (PyTorchFI and similar) target PyTorch models, not GGUF files. The bit flipping is built on gguf-py and numpy instead.
 
-## Extension points
+## Live flips and searches
 
-The interfaces leave room for work not built yet:
+Three things the interfaces were built to leave room for are now blocks:
 
-- **`where: live`** flips the memory of the running `llama-server` process instead of a file. The backend's `pid` capability and the fixed `--no-repack` flag exist for it; `check` refuses `live` on a backend without them.
-- **A method around a live flip** can measure the model before, during and after the flip, without reloading it.
-- **A search method** can try candidate flips one at a time and keep the ones that move the model towards a chosen output. It needs a measure that returns a continuous score, such as the probability of a chosen answer.
+- **`where: live`** flips the memory of the running `llama-server` process instead of a file, by writing `/proc/<pid>/mem`. It needs the backend's `pid` capability and the fixed `--no-repack` flag (`check` refuses it on a backend without them), and each tensor's address is found once per process by scanning for its first bytes.
+- **`live_before_after`** measures one running process before a live flip, after it, and once it is undone, without reloading it.
+- **`target_search`** tries candidate flips and keeps the ones that move the model towards a chosen output, scored by the `target_logprob` measure (which needs the backend's `logprob` capability). The same search runs on `where: file` (reloading the backend per candidate) or `where: live` (no reload).

@@ -55,3 +55,15 @@ def test_perf_reads_the_server(backend, tmp_path):
     _, got = reference_then_again(backend, tmp_path, "perf", max_tokens=48)
     assert got["perf_status"] == "ok" and got["tokens_per_s"] > 0 and got["load_s"] > 0
     assert got["rss_mb"] > SMOKE.stat().st_size / 2**20 / 2 and got["cpu_pct"] > 0 and not math.isnan(got["sys_mem_used_mb"])
+
+
+def test_target_logprob_sees_the_clean_model_near_paris(backend, tmp_path):
+    """Score and status against the real, clean smoke model - not `found` (that's the inverse test's
+    job to cause, not the clean model's job to already do)."""
+    ref, again = reference_then_again(backend, tmp_path, "target_logprob",
+                                     prompt="What is the capital of France? Answer in one short sentence.",
+                                     target="bagel", window=4)
+    assert ref["status"] == "ok" and again["status"] == "ok"
+    assert ref["found"] is False and again["found"] is False
+    assert ref["score"] == again["score"]   # deterministic: same prompt, same clean model
+    assert ref["score"] > -15   # "bagel" is nowhere close, but a real top-20 list always has *some* floor

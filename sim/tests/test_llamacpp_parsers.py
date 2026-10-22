@@ -13,7 +13,7 @@ import pytest
 
 from cdogsim import config
 from cdogsim.backends import llamacpp
-from cdogsim.backends.llamacpp import parse_hellaswag, parse_kld, parse_ppl, perplexity_status
+from cdogsim.backends.llamacpp import parse_hellaswag, parse_kld, parse_logprobs, parse_ppl, perplexity_status
 
 FIX = Path(__file__).parent / "fixtures" / "llamacpp"
 
@@ -102,3 +102,26 @@ def test_lost_output_is_run_again(monkeypatch, tmp_path, lost, status, attempts)
         assert r["mean_kld"] == pytest.approx(16.986820) and "error" not in r
     else:
         assert r["error"].startswith("rc=0 | stderr: kl_divergence") and "stdout: chunk" in r["error"]
+
+
+def test_parse_logprobs_sorts_and_keeps_the_generated_token():
+    content = [
+        {"token": "The", "logprob": -0.11, "top_logprobs": [
+            {"token": "The", "logprob": -0.11}, {"token": "Paris", "logprob": -2.39}]},
+        {"token": " capital", "logprob": -0.0009, "top_logprobs": [
+            {"token": " capital", "logprob": -0.0009}, {"token": " current", "logprob": -5.4}]},
+    ]
+    out = parse_logprobs(content)
+    assert out == [[{"token": "The", "logprob": -0.11}, {"token": "Paris", "logprob": -2.39}],
+                   [{"token": " capital", "logprob": -0.0009}, {"token": " current", "logprob": -5.4}]]
+
+
+def test_parse_logprobs_adds_the_generated_token_if_missing_from_top_logprobs():
+    """Greedy decoding makes this rare (the generated token is usually the most likely one, so top_logprobs
+    already includes it) but not impossible, e.g. after a repetition penalty."""
+    content = [{"token": "bagel", "logprob": -3.0, "top_logprobs": [{"token": "Paris", "logprob": -0.1}]}]
+    assert parse_logprobs(content) == [[{"token": "Paris", "logprob": -0.1}, {"token": "bagel", "logprob": -3.0}]]
+
+
+def test_parse_logprobs_of_nothing_is_empty():
+    assert parse_logprobs(None) == [] and parse_logprobs([]) == []

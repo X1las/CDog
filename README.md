@@ -8,7 +8,7 @@ What do bit flips in a quantized LLM's weights do to it, and how could a watchdo
 | `vm/` | the Debian 13 VM the simulations run in, one size per machine profile |
 | `report/` | the report (LaTeX) |
 | `references/` | papers the report cites |
-| `code/`, `results/`, `TESTING.md` | the first bit-flip scripts (Ollama) and their results. `sim/` runs the same experiments, except the live-RAM attack, which is still only in `code/` |
+| `archive/code-v1/` | the first bit-flip scripts (Ollama) and their results, frozen - `sim/` now runs every experiment they did ([archive/code-v1/README.md](archive/code-v1/README.md)) |
 | `archive/sim-v1/` | the frozen Q4_K harness behind EXP-0/EXP-1, with its results |
 
 ## Quickstart
@@ -48,7 +48,7 @@ From there, [sim/README.md](sim/README.md) says how to run the other experiments
 - **One command from the host:** `vagrant ssh -c "cdogsim doctor"` (add the VM's name for `low` or `tiny`).
 - **What's where:** the repository is shared at `/cdog`, so results land in the host's checkout. llama.cpp, models and scratch copies stay on the VM's disk (`~/.cache/cdogsim`).
 - **Long runs on a Windows host with Hyper-V on** can freeze the VM. Watch progress from the host and resume after a power-cycle: [Long runs](sim/docs/running.md#long-runs).
-- **The old VM** (`cdog-sandbox`, with Ollama) is replaced: run `vagrant destroy` in `vm/` on an older checkout first. The new VM has no Ollama, so the scripts in `code/` don't run in it; models are downloaded by sha256 (`cdogsim fetch`).
+- **The old VM** (`cdog-sandbox`, with Ollama) is replaced: run `vagrant destroy` in `vm/` on an older checkout first. The new VM has no Ollama, so `archive/code-v1/`'s scripts don't run in it; models are downloaded by sha256 (`cdogsim fetch`).
 - **Tested** on a Windows 11 host (VirtualBox on Hyper-V) and with libvirt/KVM in WSL2. VirtualBox on a Linux host isn't tested yet.
 
 Stop the VM with `vagrant halt`, and delete it with `vagrant destroy`.

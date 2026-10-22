@@ -11,6 +11,7 @@ A measure records numbers about the model as it is in one condition. The simulat
 | `hellaswag` | How accurate is it on a standard common-sense benchmark? (chance is 25 %) |
 | `perf` | How fast does it generate, and how much CPU and memory does it use? |
 | `weight_delta` | How large is the change to the weights, computed from the file alone? |
+| `target_logprob` | How close is the model's answer to a chosen word, not just whether it already says it? Used by `methods/target_search.py` (the inverse test) |
 
 **Clean reference.** The method runs every measure once on the clean model before any condition. A measure saves what later conditions compare against: the clean logits for `kld`, the clean answers for `prompt_bank` and `fluency`. The reference's numbers go to the run's `reference.json`.
 
@@ -82,6 +83,19 @@ Ask fixed questions; an answer is correct if it matches the question's check.
 |---|---|---|
 | `bank` | `short` | Question bank: sim/prompts/<bank>.yaml (short = CDog's 5, long = 27) |
 | `max_tokens` | `220` | Tokens generated per answer at most (CDog: 220) |
+
+### `target_logprob`
+
+How close the model's answer is to a chosen target word, as a continuous score.
+
+| parameter | default | what it does |
+|---|---|---|
+| `prompt` | `What is the capital of France? Answer in one short sentence.` | The question asked |
+| `target` | `bagel` | Word the answer must contain (whole word, case-insensitive) to count as found |
+| `window` | `8` | Generated positions scored (the first ones matter most) |
+| `max_tokens` | `32` | Tokens generated |
+| `top_logprobs` | `20` | Alternatives requested per generated position |
+| `chat` | `true` | Through the model's chat template (False: plain continuation of `prompt`) |
 
 ### `weight_delta`
 
