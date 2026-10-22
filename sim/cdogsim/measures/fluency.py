@@ -1,6 +1,6 @@
 """`fluency`: does the model still write sensible text? One greedy continuation of a fixed prompt, scored with
 sim v1's gibberish heuristic, kept exactly, and compared with the clean model's text. Plus the distinct-word
-ratio of CDog's `code/`.
+ratio of CDog's `archive/code-v1/code/`.
 
 sim v1 generated only when the cheap KLD said the model moved, plus a fixed 1-in-6 audit of the rest.
 `only_if_kld_above` and `audit_every` do the same. A condition where it doesn't run gets empty

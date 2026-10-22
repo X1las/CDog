@@ -1,4 +1,4 @@
-# The control/before/during/after runtime harness of CDog's code/lib/runtime_experiment.py
+# The control/before/during/after runtime harness of CDog's archive/code-v1/code/lib/runtime_experiment.py
 # (bitflip_runtime_short.py), ported to `method: live_before_after` and `where: live` - flips an
 # already-running backend's own memory and measures it before the flip, right after, and once the flip
 # is undone (`restored`), without ever reloading it. "control" and "during" are dropped: see the method's

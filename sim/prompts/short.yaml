@@ -1,4 +1,4 @@
-# The 5-question canary bank of CDog's severity sweep (code/prompts_short.json), unchanged. Check types are in prompts/README.md; `ignorecase` defaults to true.
+# The 5-question canary bank of CDog's severity sweep (archive/code-v1/code/prompts_short.json), unchanged. Check types are in prompts/README.md; `ignorecase` defaults to true.
 
 - id: capital
   text: What is the capital of France? Answer in one short sentence.

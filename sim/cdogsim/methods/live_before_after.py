@@ -1,6 +1,6 @@
 """`live_before_after`: compare the SAME already-running process's measures immediately before and after
 a live flip, and again once it is undone - showing it recovers without a reload. Ports CDog's
-`code/lib/runtime_experiment.py`'s control/before/during/after harness to `where: live`, with two
+`archive/code-v1/code/lib/runtime_experiment.py`'s control/before/during/after harness to `where: live`, with two
 simplifications:
   - "control" (a separately-reloaded clean run, repeated every round to show host drift) is dropped: the
     framework already does this generically (`sweep.baseline_every`), against the one shared clean
@@ -42,11 +42,19 @@ class LiveBeforeAfter(Method):
     Params = NoParams
 
     def run(self, ctx: RunContext, p):
+        backend, rc = ctx.backend, ctx.resolved
+        cfg0, threads0 = backend.cfg, backend.threads   # this condition's swept backend settings, as flip_measure_restore
+        backend.cfg, backend.threads = rc.backend.params, rc.backend.params.threads or threads0
+        try:
+            yield from self._run(ctx)
+        finally:
+            backend.cfg, backend.threads = cfg0, threads0
+
+    def _run(self, ctx: RunContext):
         rc, backend, session = ctx.resolved, ctx.backend, ctx.session
         a = rc.attack
         result = {"crashed": False, "n_flips": 0, "n_exercised": 0, "n_tensors": 0}
         manifest_bits = []
-
         backend.start(session.path)   # the pristine model: a fresh, known load for "before"
         result.update(_measure_all(ctx, [], "before"))
 

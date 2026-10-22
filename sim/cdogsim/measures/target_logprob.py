@@ -1,7 +1,7 @@
 """`target_logprob`: the inverse test's continuous score - how close is the model's answer to saying a
 specific, chosen word (not whether it already does)? Used by `methods/target_search.py` to judge many
 candidate flips against a prompt and target it is given, e.g. "bagel" to "What is the capital of
-France?" - see CDog's `code/lib/target_common.py`, which this ports.
+France?" - see CDog's `archive/code-v1/code/lib/target_common.py`, which this ports.
 
 Score = the best log-probability any of the first `window` generated positions gives to a token that
 could begin `target` (its first few characters, case-insensitively) - 0 is certain, very negative is

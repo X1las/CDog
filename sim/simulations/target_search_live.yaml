@@ -1,5 +1,5 @@
 # The same inverse test as target_search.yaml, against the backend's own memory instead of a file copy
-# (CDog's code/lib/runtime_target_experiment.py, where: live - see cdogsim/where/live.py). No reload
+# (CDog's archive/code-v1/code/lib/runtime_target_experiment.py, where: live - see cdogsim/where/live.py). No reload
 # between candidates, so a far larger budget costs about the same wall-clock time as target_search.yaml's
 # much smaller one: this is the entire point of a live search.
 #

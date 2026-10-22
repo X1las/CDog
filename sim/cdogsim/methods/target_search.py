@@ -1,6 +1,6 @@
 """`target_search`: the inverse test. Instead of asking how much a flip breaks the model, search for
 flip(s) that make it give a specific, chosen answer - e.g. "bagel" to "What is the capital of France?"
-(CDog's `code/lib/target_experiment.py` and `runtime_target_experiment.py`, unified: the search itself
+(CDog's `archive/code-v1/code/lib/target_experiment.py` and `runtime_target_experiment.py`, unified: the search itself
 doesn't care whether `attack.where` is `file` or `live`, only how often it must reload the backend to see
 a candidate's effect).
 
@@ -95,6 +95,7 @@ class TargetSearch(Method):
         result = {"strategy": p.strategy, "found": bool(clean.get("found")), "score": current_score,
                  "steps_used": 0, "flips_total": 0, "resets": 0, "winner_live": False}
         accepted: list = []            # every patch entry ever accepted, for one final undo
+        inflight: list | None = None   # a candidate's patch between apply() and its restore/accept
         accepted_bits: list[tuple[int, object]] = []   # (step, BitSpec), for the manifest
 
         if result["found"] or ctx.condition.get("baseline"):
@@ -114,16 +115,19 @@ class TargetSearch(Method):
             """A live crash, or a patience reset: whatever was accepted (or was leading, mid-step) is gone
             (live) or undone (file); either way the next candidate starts from a known-clean, responsive
             backend, comparing against the clean score again."""
-            nonlocal current_score, accepted, accepted_bits, best
-            current_score, accepted, accepted_bits, best = _score(clean), [], [], None
+            nonlocal current_score, accepted, accepted_bits, best, inflight
+            current_score, accepted, accepted_bits, best, inflight = _score(clean), [], [], None, None
+            result["score"] = current_score
             result["resets"] += 1
             reload_backend()
 
-        reload_backend()   # one fresh, known load before the search begins
         step = 0
         stalled = 0
         best = None
+        cfg0, threads0 = backend.cfg, backend.threads   # this condition's swept backend settings, as flip_measure_restore
+        backend.cfg, backend.threads = rc.backend.params, rc.backend.params.threads or threads0
         try:
+            reload_backend()   # one fresh, known load before the search begins
             while p.max_steps <= 0 or step < p.max_steps:
                 step += 1
                 best = None   # (bits, patch, score): the step's best candidate so far
@@ -135,6 +139,7 @@ class TargetSearch(Method):
                     except ProcessGone:
                         forget_and_reload()
                         continue
+                    inflight = patch
                     if not live:
                         backend.start(session.path)   # file: must reload to see the new bytes
                     mc = MeasureContext(ctx.condition, clean, {"step": step, "candidate": c}, ctx.files, ctx.cache, bits, ctx.gmap)
@@ -143,6 +148,7 @@ class TargetSearch(Method):
                         if cols.get("found"):   # still caused it, even though the process is already gone
                             result.update(found=True, score=_score(cols), winner_live=False)
                             accepted_bits.append((step, bits))
+                            inflight = None
                             break
                         forget_and_reload()   # not found: recover and keep searching
                         continue
@@ -150,6 +156,7 @@ class TargetSearch(Method):
                         result.update(found=True, score=_score(cols), winner_live=live)
                         accepted.extend(patch)
                         accepted_bits.append((step, bits))
+                        inflight = None
                         best = None
                         break
                     usable = cols.get("status") == "ok"
@@ -159,6 +166,7 @@ class TargetSearch(Method):
                         best = (bits, patch, score)
                     try:
                         session.restore(patch)
+                        inflight = None
                     except ProcessGone:
                         forget_and_reload()
                         continue
@@ -201,13 +209,15 @@ class TargetSearch(Method):
         finally:
             # leave the model clean, found or not (or even on an unexpected error), for whatever runs
             # next in this worker's lane - the same guarantee flip_measure_restore gives
-            if accepted:
-                try:
-                    session.restore(accepted)
-                except ProcessGone:
-                    pass   # live: already gone; the next condition's own backend.start() reloads fresh anyway
+            for undo in (inflight, accepted):   # the in-flight candidate sits on top of what was accepted
+                if undo:
+                    try:
+                        session.restore(undo)
+                    except ProcessGone:
+                        pass   # live: already gone; the next condition's own backend.start() reloads fresh anyway
             if not live:
                 backend.stop()
+            backend.cfg, backend.threads = cfg0, threads0
 
         if accepted_bits:
             ctx.files.save_manifest(ctx.condition["sample_key"], [

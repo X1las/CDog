@@ -1,4 +1,4 @@
-# The inverse test (CDog's code/lib/target_experiment.py): not "how much does a flip break the model?"
+# The inverse test (CDog's archive/code-v1/code/lib/target_experiment.py): not "how much does a flip break the model?"
 # but "can flips make it say something specific?" - e.g. "bagel" to "What is the capital of France?".
 # `where: file`: each candidate needs a full backend reload (-lm none only reads the file once, at
 # process start), so this is the slower of the two inverse-test simulations - see target_search_live.yaml

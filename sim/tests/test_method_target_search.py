@@ -7,6 +7,7 @@ import pytest
 
 from cdogsim import config, registry, runner
 from cdogsim.backends.base import Backend, GenResult
+from cdogsim.blocks import Where
 from conftest import TINY
 
 
@@ -28,6 +29,8 @@ class ScriptedScores(Backend):
         i = min(type(self).calls, len(type(self).sequence) - 1)
         type(self).calls += 1
         text, lp = type(self).sequence[i]
+        if text is None:
+            raise RuntimeError("scripted failure")
         return GenResult(text=text, status="ok", n_tokens=4, logprobs=lp if logprobs else [])
 
     def pid(self):
@@ -131,3 +134,29 @@ def test_checks_refuse_a_wrong_or_missing_measure(fakes, sim_file):
     from cdogsim import check
     rep = check.check(sim_file(method="target_search", measures={"fake_score": {}}), [], "standard")
     assert any("target_logprob" in f.text for f in rep.findings if f.level == "refuse")
+
+
+class TrackingWhere(Where):
+    """Counts the flips currently applied, to show none is left behind."""
+    applied = 0
+
+    def apply(self, bits):
+        TrackingWhere.applied += len(bits)
+        return list(bits)
+
+    def restore(self, patch):
+        TrackingWhere.applied -= len(patch)
+
+
+def test_an_error_mid_candidate_still_restores_the_model(scripted, sim_file):
+    """A measure that raises after a candidate was applied must not leave its flips in the scratch copy
+    the next condition in the lane will use."""
+    TrackingWhere.applied = 0
+    registry.register("where", "tracking")(TrackingWhere)
+    try:
+        sequence = [("Paris", lp("x", -9.0)), (None, [])]   # the reference works, the first candidate's measure raises
+        out = runner.run(sim(sim_file, sequence, where="tracking"), [], "standard", log=lambda s: None)
+        assert out.failed == 1
+        assert TrackingWhere.applied == 0
+    finally:
+        registry.unregister("where", "tracking")

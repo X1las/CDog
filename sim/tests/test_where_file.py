@@ -54,3 +54,18 @@ def test_a_baseline_applies_nothing(tmp_path):
     w.restore([])
     assert w.verify_clean()
     w.close()
+
+
+def test_flips_kept_across_applies_stay_journalled(tmp_path):
+    """A search keeps its accepted flips while trying and undoing further candidates: undoing the last
+    apply must not drop the journal of the ones still in the file."""
+    pristine, scratch, off = setup(tmp_path)
+    w = FileWhere(pristine, scratch)
+    w.apply([BitSpec("t", off + 1, 0)])                       # kept
+    tried = w.apply([BitSpec("t", off + 5, 3)])               # a candidate, then undone
+    w.restore(tried)
+    assert w.journal.exists() and not w.verify_clean()
+    w.close()                                                 # "crash" with the kept flip still applied
+    w2 = FileWhere(pristine, scratch)
+    assert w2.verify_clean() and not w2.journal.exists()
+    w2.close()

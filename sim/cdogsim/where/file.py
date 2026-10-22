@@ -2,8 +2,9 @@
 
 One scratch copy per worker, made once from the pristine file (never opened for writing). A method calls
 `apply(bits)` to write the flips and `restore(patch)` to put the old bytes back, so the next condition
-starts clean. Every flip is journalled before the bytes are written, so a crash between `apply` and
-`restore` is rolled back the next time the worker opens the copy.
+starts clean. Every flip is journalled before the bytes are written (the journal holds every flip not yet restored,
+so a method that keeps flips across several `apply` calls is covered too), so a crash between `apply`
+and `restore` is rolled back the next time the worker opens the copy.
 """
 from __future__ import annotations
 
@@ -22,6 +23,7 @@ class FileWhere(Where):
     def __init__(self, pristine: Path, scratch: Path, backend=None):
         self.pristine, self.scratch, self.backend = Path(pristine), Path(scratch), backend
         self.journal = self.scratch.with_suffix(self.scratch.suffix + ".undo")
+        self._stack: list = []   # every (offset, old byte) applied and not yet restored, oldest first
         self.scratch.parent.mkdir(parents=True, exist_ok=True)
         if not self.scratch.exists() or self.scratch.stat().st_size != self.pristine.stat().st_size:
             shutil.copyfile(self.pristine, self.scratch)
@@ -49,7 +51,8 @@ class FileWhere(Where):
                 originals[b.byte_offset] = cur[b.byte_offset] = self._fh.read(1)[0]
             cur[b.byte_offset] ^= (1 << b.bit_in_byte)
         patch = list(originals.items())
-        self.journal.write_text(json.dumps(patch))   # journal first, so any write can be undone
+        self._stack.extend(patch)
+        self.journal.write_text(json.dumps(self._stack))   # journal first, so any write can be undone
         for off, val in cur.items():
             self._fh.seek(off)
             self._fh.write(bytes([val]))
@@ -63,7 +66,11 @@ class FileWhere(Where):
             self._fh.seek(off)
             self._fh.write(bytes([old]))
         self._fh.flush()
-        self.journal.unlink(missing_ok=True)
+        del self._stack[max(0, len(self._stack) - len(patch)):]   # undone last-in, first-out
+        if self._stack:   # a method that keeps some flips applied (a search) stays protected
+            self.journal.write_text(json.dumps(self._stack))
+        else:
+            self.journal.unlink(missing_ok=True)
 
     def verify_clean(self) -> bool:
         """Full byte comparison against the pristine file (once per run, not per condition). A direct read,

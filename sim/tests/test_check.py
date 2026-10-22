@@ -39,6 +39,13 @@ def test_where_live_is_a_real_block(fakes, sim_file):
     assert any("flips the running process" in t for t in findings(rep, "refuse"))
 
 
+def test_live_flips_refuse_measures_that_run_on_the_file(fakes, sim_file):
+    """llama-perplexity is a separate process on the unflipped file: kld/perplexity/hellaswag under
+    `where: live` would measure a clean model."""
+    rep = check.check(sim_file(attack={"type": "fake_bits", "where": "fake_live"}, measures={"kld": {}}), [], "standard")
+    assert any("separate llama-perplexity process" in t for t in findings(rep, "refuse"))
+
+
 def test_removing_the_runtime_flags_warns(fakes, sim_file):
     rep = check.check(sim_file(backend={"type": "noop", "flags": []}), [], "standard")
     warns = " ".join(findings(rep, "warn"))

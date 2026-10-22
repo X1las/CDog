@@ -4,9 +4,11 @@ so the bytes in RAM are laid out exactly as they are in the file (design.md).
 
 Each tensor's RAM address is independent (llama.cpp allocates each tensor's buffer separately, so there
 is no one base address the whole file maps onto) and is found by scanning the process's memory once for
-the tensor's first bytes - the same signature search as CDog's `code/lib/runtime_flip.py`. Addresses are
+the tensor's first bytes - the same signature search as CDog's `archive/code-v1/code/lib/runtime_flip.py`. Addresses are
 cached per PID: if the backend crashes and respawns, every address is stale (a new process, placed by
-ASLR), so the cache is dropped and the next flip re-locates its tensor.
+ASLR), so the cache is dropped and the next flip re-locates its tensor. The first match wins: a tensor
+whose first 64 bytes also occur earlier in memory (e.g. an all-zero bias) would be located wrongly, which
+real weight tensors, being quantized noise, essentially never are.
 
 A flip the process no longer has can't be undone: `apply`/`restore` raise `ProcessGone` (not caught here)
 when a read or write fails, so a crash mid-flip is a method's problem to notice and recover from (e.g.
@@ -159,11 +161,18 @@ class LiveWhere(Where):
             return []
         addr = self._located({b.tensor for b in bits})
         patch = []
-        for b in bits:
-            in_tensor = b.byte_offset - self.gmap[b.tensor].data_offset
-            old, new = flip_byte(self._pid, addr[b.tensor] + in_tensor, b.bit_in_byte)
-            patch.append({"tensor": b.tensor, "in_tensor": in_tensor, "bit_in_byte": b.bit_in_byte,
-                         "old_byte": old, "new_byte": new})
+        try:
+            for b in bits:
+                in_tensor = b.byte_offset - self.gmap[b.tensor].data_offset
+                old, new = flip_byte(self._pid, addr[b.tensor] + in_tensor, b.bit_in_byte)
+                patch.append({"tensor": b.tensor, "in_tensor": in_tensor, "bit_in_byte": b.bit_in_byte,
+                             "old_byte": old, "new_byte": new})
+        except ProcessGone:
+            try:
+                self.restore(patch)   # a partly applied call must not leave its first flips behind
+            except ProcessGone:
+                pass   # the process really is gone: nothing left to undo
+            raise
         return patch
 
     def restore(self, patch) -> None:
