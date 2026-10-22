@@ -1,0 +1,5 @@
+sample_key,condition,seed,baseline,arm,method.strategy,method.max_steps,method.candidates,method.patience,status,strategy,found,score,steps_used,flips_total,resets,winner_live,worker,session,wall_s,finished_at,n_tensors
+"arm=guided,strategy=guided,max_steps=10,candidates=3,patience=5#00","arm=guided,strategy=guided,max_steps=10,candidates=3,patience=5",0,False,guided,guided,10,3,5,ok,guided,False,-7.471755027770996,10,0,1,False,0,0,70.025,2026-10-22T17:13:28,
+"arm=random,strategy=random,max_steps=30#00","arm=random,strategy=random,max_steps=30",0,False,random,random,30,,,ok,random,False,-7.567303657531738,30,30,0,False,1,0,70.532,2026-10-22T17:13:29,18
+"arm=guided,strategy=guided,max_steps=10,candidates=3,patience=5#01","arm=guided,strategy=guided,max_steps=10,candidates=3,patience=5",1,False,guided,guided,10,3,5,ok,guided,False,-7.333329200744629,10,4,0,False,0,0,57.716,2026-10-22T17:14:26,4
+"arm=random,strategy=random,max_steps=30#01","arm=random,strategy=random,max_steps=30",1,False,random,random,30,,,ok,random,False,-7.582572937011719,30,30,0,False,1,0,57.376,2026-10-22T17:14:26,16
