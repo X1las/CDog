@@ -101,22 +101,36 @@ def find_all_tensor_addresses(pid: int, regions: list[MapRegion], signatures: li
     return [sorted(s) for s in matches]
 
 
+class ProcessGone(RuntimeError):
+    """The target process's memory could no longer be read/written - it has
+    likely exited (crashed, or unmapped that region) since being located."""
+
+
 def flip_live_bytes(pid: int, tensor_name: str, base_addr: int, offsets_bits: list[tuple[int, int]]) -> list[BitFlip]:
     flips = []
-    with open(f"/proc/{pid}/mem", "r+b") as memf:
-        for byte_offset, bit_index in offsets_bits:
-            addr = base_addr + byte_offset
-            memf.seek(addr)
-            old = memf.read(1)[0]
-            new = old ^ (1 << bit_index)
-            memf.seek(addr)
-            memf.write(bytes([new]))
-            memf.seek(addr)
-            confirmed = memf.read(1)[0]
-            if confirmed != new:
-                print(f"  WARNING: flip at {addr:#x} did not stick (read back {confirmed:#x})", file=sys.stderr)
-            flips.append(BitFlip(tensor_name, f"{addr:#x}", byte_offset, bit_index, old, new))
+    try:
+        with open(f"/proc/{pid}/mem", "r+b") as memf:
+            for byte_offset, bit_index in offsets_bits:
+                addr = base_addr + byte_offset
+                memf.seek(addr)
+                chunk = memf.read(1)
+                if not chunk:
+                    raise ProcessGone(f"PID {pid}: empty read at {addr:#x} - process likely exited")
+                old = chunk[0]
+                new = old ^ (1 << bit_index)
+                memf.seek(addr)
+                memf.write(bytes([new]))
+                memf.seek(addr)
+                confirmed = memf.read(1)
+                if not confirmed:
+                    raise ProcessGone(f"PID {pid}: empty read-back at {addr:#x} - process likely exited")
+                if confirmed[0] != new:
+                    print(f"  WARNING: flip at {addr:#x} did not stick (read back {confirmed[0]:#x})", file=sys.stderr)
+                flips.append(BitFlip(tensor_name, f"{addr:#x}", byte_offset, bit_index, old, new))
+    except OSError as e:
+        raise ProcessGone(f"PID {pid}: {e}") from e
     return flips
+
 
 
 def pick_any_bit_offsets(n_bytes: int, count: int, rng: random.Random) -> list[tuple[int, int]]:

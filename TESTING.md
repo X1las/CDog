@@ -167,11 +167,13 @@ so it's much faster per-candidate than the disk version once the scan is
 done.
 
 If a flip is severe enough to crash the runner, or it sits idle long enough
-for Ollama's own keep-alive to unload it, the corruption vanishes - this is
-detected (the runner's PID changes) and logged as `restarted` on that step,
-which resets the search (drops accepted flips, re-locates tensors next time)
-instead of mis-scoring a clean reload as the flip's effect. A target answer
-produced by the very request that triggers a restart still counts as FOUND.
+for Ollama's own keep-alive to unload it, the corruption vanishes. This is
+detected several ways - a changed runner PID, or a failed read/write to
+`/proc/<pid>/mem` while applying or undoing a flip - and always recovered the
+same way: a forced clean reload (`resets` in `results.json` records the
+reason: `runner restarted`, `runner gone (apply)`, `runner gone (revert)`,
+`stalled`, ...). A target answer produced by the very request that triggers a
+crash still counts as FOUND.
 
 | Flag | Default | Meaning |
 |---|---|---|

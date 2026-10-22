@@ -87,14 +87,27 @@ def ollama_stop_and_rm(name: str) -> None:
     ollama_rm(name)
 
 
+def _is_zombie(entry: Path) -> bool:
+    """A crashed child isn't reaped instantly - it can sit as a zombie for a
+    while, still showing its old `comm`/`cmdline` even though its memory and
+    file descriptors are already gone. Treating it as a live runner would
+    make PID-based restart detection miss the crash entirely."""
+    status = (entry / "status").read_text()
+    state = next((line for line in status.splitlines() if line.startswith("State:")), "")
+    return state.split()[1:2] == ["Z"]
+
+
 def ollama_processes() -> dict[int, str]:
-    """{pid: 'server' | 'runner'} for every running ollama process.
-    The runner is `llama-server` (Ollama 0.34.x) or `ollama runner` (older)."""
+    """{pid: 'server' | 'runner'} for every running (non-zombie) ollama
+    process. The runner is `llama-server` (Ollama 0.34.x) or `ollama runner`
+    (older)."""
     procs = {}
     for entry in Path("/proc").iterdir():
         if not entry.name.isdigit():
             continue
         try:
+            if _is_zombie(entry):
+                continue
             comm = (entry / "comm").read_text().strip()
             if comm == "llama-server":
                 procs[int(entry.name)] = "runner"

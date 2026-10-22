@@ -71,7 +71,8 @@ from .gguf_source import ensure_clean_gguf
 from .harness import ask_prompts, environment, lib_files, log, write_csv, write_json
 from .ollama_client import generate, ollama_processes, ollama_stop_and_wait, wait_for_runner_pid
 from .prompts import load_short_prompts
-from .runtime_flip import BitFlip, find_all_tensor_addresses, flip_live_bytes, pick_any_bit_offsets, pick_float_class_offsets, read_maps
+from .runtime_flip import (BitFlip, ProcessGone, find_all_tensor_addresses, flip_live_bytes,
+                            pick_any_bit_offsets, pick_float_class_offsets, read_maps)
 from .target_common import NO_SIGNAL, TOP_K, install_graceful_stop, score_answer, step_numbers, target_checker
 
 STEP_FIELDS = ["step", "candidate", "seed", "num_flips", "score", "accepted", "found", "restarted", "error", "response"]
@@ -150,15 +151,31 @@ class Runner:
             flip_live_bytes(self.pid, f.tensor_name, base_addr, [(f.byte_offset, f.bit_index)])
 
     def check_restart(self) -> bool:
-        """True (and resets cached state) if the runner process is no longer
-        the one we were flipping - it crashed and Ollama respawned a clean
-        one, or it was idle-unloaded. Either way every live flip is gone."""
+        """True if the runner process is no longer the one we were flipping
+        - it crashed (Ollama will respawn a clean one) or was idle-unloaded.
+        Deliberately does NOT try to resolve a new PID here: Ollama only
+        respawns a runner lazily, on the next request it receives, so
+        blindly waiting right now (with no such request in flight) would
+        just hang. Callers must recover via fresh_load(), which actually
+        sends that request before looking for the new PID."""
         current = next((p for p, role in ollama_processes().items() if role == "runner"), None)
-        if current == self.pid:
-            return False
-        self.pid = current if current is not None else wait_for_runner_pid()
-        self.located = []
-        return True
+        return current != self.pid
+
+
+def _recover(runner: "Runner") -> None:
+    """Force a known-clean, responsive reload after the live process is
+    confirmed gone (see Runner.check_restart())."""
+    ans = runner.fresh_load()
+    if ans["error"]:
+        raise RuntimeError(f"recovery reload failed: {ans['error']}")
+
+
+def _abandon(result: dict, step: int, reason: str, flips_abandoned: int, score_reached: float | None = None) -> None:
+    entry = {"step": step, "reason": reason, "flips_abandoned": flips_abandoned}
+    if score_reached is not None:
+        entry["score_reached"] = score_reached
+    result["resets"].append(entry)
+    result["accepted_flips"], result["flips_total"] = [], 0
 
 
 def search(runner: Runner, args: argparse.Namespace) -> dict:
@@ -199,7 +216,18 @@ def search(runner: Runner, args: argparse.Namespace) -> dict:
             if should_stop():
                 break
             picks = runner.pick_flips(rng)
-            flips = runner.apply(picks)
+            try:
+                flips = runner.apply(picks)
+            except ProcessGone as e:
+                log(f"  step {step} cand {c}: runner gone while flipping ({e}); recovering")
+                result["steps"].append({"step": step, "candidate": c, "seed": args.seed, "num_flips": 0,
+                                         "score": None, "accepted": False, "found": False, "restarted": True,
+                                         "error": str(e), "response": ""})
+                _abandon(result, step, "runner gone (apply)", len(result["accepted_flips"]))
+                _recover(runner)
+                live_flips, best, stalled, current_score = [], None, 0, base_score
+                continue
+
             ans = generate(runner.model, args.prompt, num_predict=args.num_predict, top_logprobs=TOP_K)
             restarted = runner.check_restart()
             found = ans["error"] is None and is_target(ans["response"])
@@ -221,10 +249,10 @@ def search(runner: Runner, args: argparse.Namespace) -> dict:
                 break
 
             if restarted:
-                # live state is clean again; nothing left to revert, and anything kept so far is gone
-                result["resets"].append({"step": step, "reason": "runner restarted",
-                                         "flips_abandoned": len(result["accepted_flips"])})
-                result["accepted_flips"], result["flips_total"] = [], 0
+                # the flips above (and anything accepted earlier) no longer exist; the only way back
+                # to a known-responsive state is a real reload, since Ollama respawns lazily
+                _abandon(result, step, "runner restarted", len(result["accepted_flips"]))
+                _recover(runner)
                 live_flips, best, stalled, current_score = [], None, 0, base_score
                 continue
 
@@ -232,10 +260,24 @@ def search(runner: Runner, args: argparse.Namespace) -> dict:
             better = (guided and score > current_score) or (not guided and usable)
             if usable and better and (best is None or score > best[2]):
                 if best is not None:
-                    runner.revert(best[1])
+                    try:
+                        runner.revert(best[1])
+                    except ProcessGone as e:
+                        log(f"  step {step}: runner gone while reverting previous best ({e}); recovering")
+                        _abandon(result, step, "runner gone (revert)", len(result["accepted_flips"]))
+                        _recover(runner)
+                        live_flips, best, stalled, current_score = [], None, 0, base_score
+                        continue
                 best = (row, flips, score)
             else:
-                runner.revert(flips)
+                try:
+                    runner.revert(flips)
+                except ProcessGone as e:
+                    log(f"  step {step} cand {c}: runner gone while reverting ({e}); recovering")
+                    _abandon(result, step, "runner gone (revert)", len(result["accepted_flips"]))
+                    _recover(runner)
+                    live_flips, best, stalled, current_score = [], None, 0, base_score
+                    continue
 
         result["steps_used"] = step
         if result["found"]:
@@ -256,10 +298,14 @@ def search(runner: Runner, args: argparse.Namespace) -> dict:
             if guided and args.patience > 0 and stalled >= args.patience:
                 if live_flips:
                     log(f"stalled for {stalled} step(s): undoing all {len(live_flips)} live flip(s) and starting over")
-                    runner.revert(live_flips)
-                    result["resets"].append({"step": step, "reason": "stalled", "flips_abandoned": len(live_flips),
-                                             "score_reached": current_score})
-                    result["accepted_flips"], result["flips_total"] = [], 0
+                    try:
+                        runner.revert(live_flips)
+                        _abandon(result, step, "stalled", len(live_flips), score_reached=current_score)
+                    except ProcessGone as e:
+                        log(f"  runner gone while reverting stalled flips ({e}); recovering")
+                        _abandon(result, step, "runner gone (revert stalled)", len(live_flips),
+                                 score_reached=current_score)
+                        _recover(runner)
                     live_flips, current_score = [], base_score
                 stalled = 0
 
