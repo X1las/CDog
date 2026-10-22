@@ -1,18 +1,18 @@
 # Every model a simulation can name. Pinned by sha256, never by tag.
 # Add one: write an entry, run `cdogsim fetch <name>`, then put `model: <name>` in a simulation.
 
-qwen3.5-0.8b:              # the team model, text-only file (B4); 99.8 % Q8_0
+qwen3.5-0.8b:              # Qwen3.5 0.8B, text-only file; 99.8 % Q8_0
   source: {url: "https://registry.ollama.ai/v2/library/qwen3.5/blobs/sha256:889ea3b9143cdc32146c7d530ce5f3d452ec18069086f6f4167ce9ae72a9691f"}
   sha256: 889ea3b9143cdc32146c7d530ce5f3d452ec18069086f6f4167ce9ae72a9691f
   size: 811843520
-  notes: attack target for the CDog experiment (B4, B5)
+  notes: attack target of random_vs_targeted and deep_probe
 
-qwen3.5-0.8b-vision:       # the old file both CDog result sets used
+qwen3.5-0.8b-vision:       # the file CDog's results/ used (with Ollama)
   source: {url: "https://registry.ollama.ai/v2/library/qwen3.5/blobs/sha256:afb707b6b8fac6e475acc42bc8380fc0b8d2e0e4190be5a969fbf62fcc897db5"}
   sha256: afb707b6b8fac6e475acc42bc8380fc0b8d2e0e4190be5a969fbf62fcc897db5
   size: 1036034688
-  loads: false             # llama.cpp b11516: "qwen35.rope.dimension_sections has wrong array length; expected 4, got 3" (05a §2)
-  notes: P6 parity only. Same text weights plus vision encoder and MTP head; flips there never reach text output (01 §7)
+  loads: false             # llama.cpp b11516: "qwen35.rope.dimension_sections has wrong array length; expected 4, got 3"
+  notes: kept for `cdogsim tensors` only. Same text weights plus a vision encoder and an MTP head; flips there never reach text output
 
 qwen2.5-1.5b-q4km:         # sim v1's main model
   source: {hf: Qwen/Qwen2.5-1.5B-Instruct-GGUF, file: qwen2.5-1.5b-instruct-q4_k_m.gguf, revision: 91cad51170dc346986eccefdc2dd33a9da36ead9}
@@ -24,4 +24,4 @@ qwen2.5-0.5b-q4km:         # smoke model
   source: {hf: Qwen/Qwen2.5-0.5B-Instruct-GGUF, file: qwen2.5-0.5b-instruct-q4_k_m.gguf, revision: 9217f5db79a29953eb74d5343926648285ec7e67}
   sha256: 74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db
   size: 491400032
-  notes: only 6 % Q4_K, so pipeline smoke tests only (02 §4.5-2)
+  notes: only 6 % Q4_K (hidden size 896 isn't a multiple of 256), so pipeline smoke tests only

@@ -1,4 +1,4 @@
-# Machine size "standard": runs everything (PLAN §2.2, 03 §12).
+# Machine size "standard": runs everything.
 # vm/Vagrantfile reads vm_cores and vm_ram_gb; the runner reads the rest.
 vm_cores: 4
 vm_ram_gb: 6

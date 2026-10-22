@@ -1,4 +1,4 @@
-"""The simulation file: schema, name lookup, parameter validation, --set (03 §2.5, §10 item 9)."""
+"""The simulation file: schema, name lookup, parameter validation, --set."""
 import pytest
 import yaml
 

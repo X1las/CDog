@@ -1,12 +1,13 @@
-"""`cdogsim report`: a run folder -> summary.md + figures/ (03 §7.2). Never edits rows.csv.
+"""`cdogsim report`: a run folder -> summary.md + figures/. Never edits rows.csv.
 
 Each section appears when the run has the columns it needs:
 
   every run         sessions, progress, one line per condition (means over its seeds)
-  kld               sim v1's verdicts, kept exactly (02 §3.3, analyze.py): a row is `catastrophic` if kld
+  kld               sim v1's verdicts, kept exactly (its analyze.py): a row is `catastrophic` if kld
                     failed (nonfinite, crash, timeout; load_failed is new), mean KLD > 1 nat, or the text
-                    is gibberish (not run = not gibberish); `lost_output` rows are missing, not judged. With the flip's layer known (sampled plans), the
-                    null floor is fitted and `above_floor` / `quiet` follow
+                    is gibberish (not run = not gibberish); `lost_output` rows are missing, not judged.
+                    With the flip's layer known (sampled plans), the null floor is fitted and
+                    `above_floor` / `quiet` follow
   field and bit     v1's tables per (field, bit) cell with Wilson and bootstrap intervals, by location, by
                     role, controls, the bytes of the block that hold the catastrophic flips; the field x bit
                     heatmap and the floor + dose-response figure
@@ -41,11 +42,11 @@ from .runner import resolve_run_dir  # noqa: E402
 
 BOOKKEEPING = {"seed", "worker", "session", "wall_s"}
 NA = ["", "nan", "NaN"]    # the runner writes a missing number as empty, a NaN one as `nan`
-FATAL = ["nonfinite", "crash", "timeout", "load_failed"]   # v1: the first three (05a §3 item 9)
-MISSING = ["lost_output"]  # llama.cpp lost its own output (06 §3): no measurement, so left out like a skipped measure
+FATAL = ["nonfinite", "crash", "timeout", "load_failed"]   # v1: the first three
+MISSING = ["lost_output"]  # llama.cpp lost its own output: no measurement, so left out like a skipped measure
 CATA_KLD = 1.0
 NULL_CELLS = [("d", b) for b in range(4)] + [("dmin", b) for b in range(4)]
-ZERO_KLD = 1e-5            # clean vs clean prints about -1e-6, not 0 (05a §4)
+ZERO_KLD = 1e-5            # clean vs clean prints about -1e-6, not 0: llama.cpp's float sums round
 FLOOR_SIM = "noise_floor"
 FIELD_ORDER = ["d", "dmin", "scales", "mins", "quants"]
 BOOLS = ["gibberish", "diverges", "audit", "gen_run", "catastrophic"]
@@ -176,7 +177,7 @@ def role_top2_table(main: pd.DataFrame) -> pd.DataFrame:
 
 
 def role_cell_table(main: pd.DataFrame) -> pd.DataFrame:
-    """Per (field, bit, role), for the cells with any catastrophic flip (E3: dmin bit 13 by role)."""
+    """Per (field, bit, role), for the cells with any catastrophic flip (e.g. dmin bit 13 by role)."""
     loud = main.groupby(["field", "bit"], observed=True).catastrophic.transform("any")
     rr = []
     for (f, b, rl), g in main[loud].groupby(["field", "bit", "role"], observed=True):
@@ -379,7 +380,7 @@ def section_v1(rows: pd.DataFrame, cfg: dict, run_dir: Path) -> list[str]:
     extra, source = floor_samples(cfg, run_dir)
     d, main, layers, fl, nul = judge(v1_frame(ok), extra)
     lines = ["", "## Damage by field and bit (sim v1's analysis)", "",
-             "Definitions kept from sim v1 (02 §3.3): **catastrophic** = kld non-finite, crashed or timed out, or mean KLD "
+             "Definitions kept from sim v1 (`archive/sim-v1/`): **catastrophic** = kld non-finite, crashed or timed out, or mean KLD "
              "> 1 nat, or gibberish text; **above_floor** = mean KLD > max(3 x floor(layer), 1e-4); **quiet** = above the floor "
              f"and not catastrophic. Floor: {source}."]
     if main.empty:
@@ -480,7 +481,7 @@ def section_hellaswag(rows: pd.DataFrame, run_dir: Path) -> list[str]:
 
 
 def section_clean(rows: pd.DataFrame, plan: pd.DataFrame) -> list[str]:
-    """Conditions with no flips must match the clean reference exactly (B2): drift and determinism."""
+    """Conditions with no flips must match the clean reference exactly: drift and determinism."""
     if "n_flips" not in rows:
         return []
     c = rows[(rows.status == "ok") & (rows.n_flips == 0)]
@@ -520,7 +521,7 @@ def summarise(run_dir: Path) -> str:
         lines += ["", "**Smoke-only:** at least one session ran on a smoke-only profile. Don't cite these numbers."]
     if len({(s["host"], s["llamacpp"]["release"], s["model"]["sha256_pinned"]) for s in sessions}) > 1:
         lines += ["", "**Mixed environments:** the sessions ran on different hosts or builds; "
-                      "the `session` column of rows.csv tells them apart (D6)."]
+                      "the `session` column of rows.csv tells them apart."]
 
     rows = load_rows(run_dir)
     if rows is None:

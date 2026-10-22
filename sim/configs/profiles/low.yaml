@@ -1,4 +1,4 @@
-# Machine size "low": the smallest VM that runs the ~1.1 GB models (PLAN §2.2, 03 §12).
+# Machine size "low": the smallest VM that runs the ~1.1 GB models.
 vm_cores: 2
 vm_ram_gb: 3
 workers: 1

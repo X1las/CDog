@@ -1,7 +1,7 @@
 """Bit addressing inside a quantized block: (field, bit, coords) -> (byte in block, bit in byte).
 
-Ported exactly from sim v1's lib/flip.py for Q4_K (02 C2, §3.1), with Q8_0 added (B5). The fields keep
-the names the simulation files use (PLAN §1.6): v1's `sc`/`m`/`qs` are spelled `scales`/`mins`/`quants`.
+Ported exactly from sim v1's lib/flip.py for Q4_K, with Q8_0 added. The fields keep
+the names the simulation files use: v1's `sc`/`m`/`qs` are spelled `scales`/`mins`/`quants`.
 
     Q4_K  144 bytes, 256 weights:  d fp16 @0 · dmin fp16 @2 · scales u8[12] @4 · quants u8[128] @16
     Q8_0   34 bytes,  32 weights:  d fp16 @0 · quants i8[32] @2

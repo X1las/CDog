@@ -1,4 +1,4 @@
-"""The `cdogsim` command line (03 §8.1)."""
+"""The `cdogsim` command line."""
 from __future__ import annotations
 
 from collections import Counter
@@ -156,7 +156,7 @@ def report(run_dir: str = typer.Argument(..., help="A run folder, <simulation fo
 
 @app.command()
 def docs():
-    """Regenerate the parameter reference in sim/README.md and the simulation-file schema."""
+    """Regenerate the reference sections of the READMEs and the simulation-file schema."""
     changed = docs_.write()
     say("updated " + ", ".join(str(p) for p in changed) if changed else "already up to date", "green")
 

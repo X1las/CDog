@@ -1,4 +1,4 @@
-"""`cdogsim check`: will this simulation run on this machine size? Runs nothing (03 §8.2).
+"""`cdogsim check`: will this simulation run on this machine size? Runs nothing.
 
 Refuses (exit 1) when a name or parameter is wrong, the model can't load, the backend can't do what
 a measure needs, or the model doesn't fit the profile's RAM or the work folder's disk. Warns when the
@@ -43,7 +43,7 @@ VOCAB_IF_UNKNOWN = 250_000   # a little above the largest registered vocabulary 
 
 
 def ram_need_gb(model: config.Model, n_vocab: int | None, needs: set[str], workers: int) -> tuple[float, str]:
-    """Peak RAM of a run in GiB, per worker, plus 0.3 for the OS. Measured on b11516 (05a §4, 05c §4):
+    """Peak RAM of a run in GiB, per worker, plus 0.3 for the OS. Measured on b11516:
     llama-perplexity peaks while it saves the clean logits, at the model plus twice the logits of 512 tokens
     (2 x 512 x n_vocab x 4 B) plus 0.1; llama-server (ctx 2048, a 220-token answer) at the model plus 0.3;
     llama-perplexity --hellaswag at the model plus the logits of about 2,700 tokens plus 0.1."""
@@ -123,11 +123,11 @@ def check(name_or_path: str | Path, sets: list[str] | None, profile_name: str) -
     no_repack = "--no-repack" in flags
     if r.where.live and ("pid" not in backend_caps or not no_repack):
         rep.add("refuse", f"where: {r.sim.attack.where} flips the running process: it needs a backend with a pid "
-                          "and --no-repack, or RAM offsets are wrong (03 §2.2)")
+                          "and --no-repack, or RAM offsets are wrong")
     if not any(a == "-lm" and b == "none" for a, b in zip(flags, flags[1:])):
-        rep.add("warn", "backend flags lack `-lm none`: every v1 number was measured without mmap (03 §2.2)")
+        rep.add("warn", "backend flags lack `-lm none`: every committed result was measured without mmap")
     if not no_repack:
-        rep.add("warn", "backend flags lack `--no-repack`: the in-RAM layout differs from the file (03 §2.2)")
+        rep.add("warn", "backend flags lack `--no-repack`: the in-RAM layout differs from the file")
 
     rep.ram_gb, rule = ram_need_gb(r.model, gmap.n_vocab if gmap else None, needs, p.workers)
     msg = f"needs ~{rep.ram_gb:.1f} GB of RAM ({rule}); profile {profile_name} has {p.vm_ram_gb:g} GB"

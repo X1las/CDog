@@ -1,4 +1,4 @@
-"""03 §10 item 7: the runner writes the run folder, resumes, and records failures as rows."""
+"""The runner writes the run folder, resumes, and records failures as rows."""
 import csv
 import gzip
 import json

@@ -1,4 +1,4 @@
-"""`weight_delta`: how much the flips changed the weights, without running the model (sim v1 C12, 02 §3.6).
+"""`weight_delta`: how much the flips changed the weights, without running the model.
 
 Every block a flip touches (one element for F32/F16) is dequantised before and after with gguf-py, all flips
 in it applied together. Over those blocks: `dw_l2` = ‖Δw‖₂, `dw_rel` = dw_l2 / ‖w‖₂, `dw_max` = max |Δw|, and

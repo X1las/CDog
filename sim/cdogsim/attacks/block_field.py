@@ -1,8 +1,8 @@
-"""`block_field`: flip one field+bit inside a quantized block (sim v1 C2, B5).
+"""`block_field`: flip one field+bit inside a quantized block.
 
 Two block types: Q4_K (`d`, `dmin`, `scales`, `mins`, `quants`) and Q8_0 (`d`, `quants`). The addressing
 is `gguf.offsets`. This is the attack that carries sim v1's EXP-1 (which Q4_K field/bit does damage) and
-the real targeted arm of the CDog experiment (the fp16 scale `d` of the team model's Q8_0 blocks, B5).
+the targeted arm of `random_vs_targeted` (the fp16 scale `d` of qwen3.5-0.8b's Q8_0 blocks).
 
 Two ways to use it:
   * grid    `field` and `bit` are fixed (often swept); `choose` draws `num_flips` blocks across the
@@ -94,7 +94,7 @@ class BlockField(Attack):
                 return
             if p.qtype not in present:
                 yield Finding("refuse", f"{p.qtype} on a selection with no {p.qtype} blocks "
-                                        f"(present: {', '.join(present) or 'none'}; the team model is Q8_0, the q4km models Q4_K)")
+                                        f"(present: {', '.join(present) or 'none'}; qwen3.5-0.8b is Q8_0, the q4km models Q4_K)")
                 return
             qtype = p.qtype
         else:

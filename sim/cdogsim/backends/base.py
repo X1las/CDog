@@ -1,5 +1,5 @@
-"""The program that runs the model (03 §3.5). A backend never raises on a model that misbehaves: a
-corrupted model that hangs, crashes or answers nothing is a result, recorded as `status` (01 C23)."""
+"""The program that runs the model. A backend never raises on a model that misbehaves: a corrupted
+model that hangs, crashes or answers nothing is a result, recorded as `status`."""
 from __future__ import annotations
 
 import math
@@ -25,7 +25,7 @@ class GenResult:
 
 class Backend(Block):
     """One per worker. `start` names the model file; the program loads it lazily, on first use."""
-    capabilities: ClassVar[frozenset[str]] = frozenset()   # generate, perplexity, hellaswag, pid (live flips), logprob (P8b)
+    capabilities: ClassVar[frozenset[str]] = frozenset()   # generate, perplexity, hellaswag, pid (live flips), logprob (planned)
 
     def __init__(self, cfg, threads: int, log_dir: Path, worker: int = 0):
         self.cfg, self.threads, self.log_dir, self.worker = cfg, threads, Path(log_dir), worker
@@ -46,7 +46,7 @@ class Backend(Block):
         raise NotImplementedError
 
     def logprob_of(self, prompt: str, answer: str) -> float:
-        raise NotImplementedError("logprob_of arrives with EXP-4 (P8b)")
+        raise NotImplementedError("logprob_of is not implemented yet")
 
     def pid(self) -> int | None:
         return None

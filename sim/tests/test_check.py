@@ -1,5 +1,5 @@
-"""03 §10 item 8: `check` refuses and warns on crafted files (the refusals P5a can see; the ones that
-belong to a block, such as block_field on a model without those blocks, come with the block)."""
+"""`check` refuses and warns on crafted files. The refusals that belong to a block, such as block_field on
+a model without those blocks, are tested with the block."""
 import pytest
 
 from cdogsim import check, config
@@ -68,7 +68,7 @@ def test_unknown_profile(fakes, sim_file):
 
 
 @pytest.mark.parametrize("model, n_vocab, perplexity_gib, server_gib, hellaswag_gib", [
-    # peaks measured on b11516 (05a §4, 05c §4): saving clean logits at 512 tokens; llama-server, ctx 2048,
+    # peaks measured on b11516: saving clean logits at 512 tokens; llama-server, ctx 2048,
     # 220 tokens; llama-perplexity --hellaswag with its default context
     ("qwen2.5-0.5b-q4km", 151_936, 0.985, 0.549, 1.959),
     ("qwen2.5-1.5b-q4km", 151_936, 1.605, 1.167, 2.577),

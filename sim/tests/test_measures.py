@@ -1,5 +1,5 @@
-"""The measures (03 §3.3) on a scripted backend: no model needed. Covers 03 §10 item 5 (the conditional
-generation) and item 10 (the gibberish rules), the clean reference, and the refusals they add to `check`."""
+"""The measures on a scripted backend: no model needed. Covers the conditional generation, the gibberish
+rules, the clean reference, and the refusals the measures add to `check`."""
 import csv
 import gzip
 import importlib
@@ -128,7 +128,7 @@ def test_a_condition_without_its_reference_raises(tmp_path):
         m.run(Scripted(), ctx_for(tmp_path, clean={}), p)
 
 
-# ---- fluency: the gibberish heuristic (03 §10 item 10) -----------------------------------------
+# ---- fluency: the gibberish heuristic -----------------------------------------------------------
 
 @pytest.mark.parametrize("text, why", [
     ("", "empty"),
@@ -172,7 +172,7 @@ def test_gibberish_is_sim_v1s_heuristic(monkeypatch):
             assert mine[k] == theirs[k] or (isinstance(mine[k], float) and math.isnan(mine[k]) and math.isnan(theirs[k])), (t, k)
 
 
-# ---- fluency: the conditional run (03 §10 item 5) ------------------------------------------------
+# ---- fluency: the conditional run ---------------------------------------------------------------
 
 def run_fluency(tmp_path, columns, key="d.b14#003", **params):
     m, p = measure("fluency", **params)
@@ -248,7 +248,7 @@ def test_perplexity_and_hellaswag_columns(tmp_path):
     b = Scripted(ppl_result={"status": "ok", "wall_s": 1.0, "n": 20, "acc": 0.3})
     got = m.run(b, ctx_for(tmp_path), p)
     assert got["hellaswag_acc"] == 0.3 and got["hellaswag_n"] == 20 and b.calls[-1][1]["hellaswag_tasks"] == 20
-    assert b.calls[-1][1]["timeout_s"] == 1800   # its own timeout, not the backend's 300 s (06 §5)
+    assert b.calls[-1][1]["timeout_s"] == 1800   # its own timeout, not the backend's 300 s
 
 
 def test_a_clean_hellaswag_that_times_out_is_an_error(tmp_path):
@@ -288,7 +288,7 @@ def test_weight_delta_of_one_q4k_flip_is_v1s(tmp_path):
     w0, w1 = dequant(gmap, t.name, block), dequant(gmap, t.name, flipped)
     dw = w1 - w0
     assert got["dw_l2"] == pytest.approx(np.linalg.norm(dw)) and got["dw_rel"] == pytest.approx(np.linalg.norm(dw) / np.linalg.norm(w0))
-    assert got["dw_max"] == pytest.approx(np.abs(dw).max()) and 0 < got["n_w_changed"] <= 32   # one sub-block (v1 C3)
+    assert got["dw_max"] == pytest.approx(np.abs(dw).max()) and 0 < got["n_w_changed"] <= 32   # one sub-block
 
 
 def test_weight_delta_q8_0_quant_and_f32_sign(tmp_path):
@@ -327,7 +327,7 @@ def test_weight_delta_measure_reads_the_conditions_flips(tmp_path):
 
 def test_sampler_reads_cpu_and_memory_of_a_process():
     """As `perf` uses it: another process works while this one waits. In the VirtualBox VM a busy vCPU can hold
-    back the sampler's timed wakeups for seconds (05d §3 item 18), so the child works for 0.5 s, then idles,
+    back the sampler's timed wakeups for seconds, so the child works for 0.5 s, then idles,
     and the test waits for two samples: a late first sample still covers the busy time."""
     busy = subprocess.Popen([sys.executable, "-c", "import time\nt = time.time()\nwhile time.time() - t < 0.5: pass\n"
                                                    "time.sleep(20)"])

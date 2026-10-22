@@ -1,8 +1,8 @@
-"""`cdogsim doctor`: can this machine run simulations, and do its results repeat? (03 §8.3)
+"""`cdogsim doctor`: can this machine run simulations, and do its results repeat?
 
 Each check gives PASS, WARN, FAIL or SKIP and one line of detail; any FAIL makes the exit code 1.
 The last two checks run the model: a short llama-server answer, and two clean llama-perplexity runs
-that must give identical logits (B2: clean vs clean is exactly 0).
+that must give identical logits (clean against clean is exactly 0).
 """
 from __future__ import annotations
 
@@ -74,7 +74,7 @@ def run(profile_name: str, model_name: str | None = None) -> Iterator[Check]:
 
 def check_platform() -> Check:
     if sys.platform != "linux":
-        return Check("platform", "FAIL", f"runs are Linux-only (E7), this is {sys.platform}: use the VM (vm/)")
+        return Check("platform", "FAIL", f"runs are Linux-only, this is {sys.platform}: use the VM (vm/)")
     distro = platform.freedesktop_os_release().get("PRETTY_NAME", "Linux")
     return Check("platform", "PASS", f"{distro}, Python {platform.python_version()}")
 
@@ -158,7 +158,7 @@ def check_llamacpp(cfg: config.Llamacpp) -> Check:
 
 
 def derive_eval_wiki(zip_path: Path) -> bytes:
-    """wikitext_512 (E2): the first 60,000 bytes of WikiText-2's test split, cut back to the previous line end."""
+    """wikitext_512: the first 60,000 bytes of WikiText-2's test split, cut back to the previous line end."""
     with zipfile.ZipFile(zip_path) as z:
         head = z.read("wikitext-2-raw/wiki.test.raw")[:60000]
     return head[: head.rfind(b"\n") + 1]
@@ -177,9 +177,9 @@ def check_datasets(datasets: dict[str, config.Dataset]) -> Iterator[Check]:
             if not source.exists():
                 yield Check(name, "PASS", "sha256 OK; rebuild not checked: `cdogsim fetch wikitext2`")
             elif hashlib.sha256(derive_eval_wiki(source)).hexdigest() == d.sha256:
-                yield Check(name, "PASS", "sha256 OK, and rebuilt from wikitext2 identically (E2)")
+                yield Check(name, "PASS", "sha256 OK, and rebuilt from wikitext2 identically")
             else:
-                yield Check(name, "FAIL", "rebuilding it from wikitext2 gives a different file (E2)")
+                yield Check(name, "FAIL", "rebuilding it from wikitext2 gives a different file")
         else:
             yield Check(name, "PASS", "sha256 OK")
 
@@ -233,7 +233,7 @@ def check_generation(cfg: config.Llamacpp, model: Path, threads: int) -> Check:
 
 
 def check_determinism(cfg: config.Llamacpp, model: Path, text: Path, threads: int) -> Check:
-    """Two clean llama-perplexity runs on wikitext_512 must write byte-identical logits (B2)."""
+    """Two clean llama-perplexity runs on wikitext_512 must write byte-identical logits."""
     results = []
     with tempfile.TemporaryDirectory(dir=config.home()) as tmp, _backend(cfg, model, threads) as b:
         for i in (1, 2):

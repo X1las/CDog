@@ -1,4 +1,4 @@
-"""The tensor map, on a small real GGUF file (sim v1 C1, B4)."""
+"""The tensor map, on a small real GGUF file: roles, offsets, and which tensors text measures run."""
 import numpy as np
 import pytest
 

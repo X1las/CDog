@@ -1,8 +1,8 @@
-"""03 §10 item 4: the llama-perplexity parsers on real b11516 output (tests/fixtures/llamacpp/).
+"""The llama-perplexity parsers on real b11516 output (tests/fixtures/llamacpp/).
 
 The fixtures were recorded with the smoke model qwen2.5-0.5b-q4km: a clean run, a run with fp16 `d`
 bit 14 flipped in one Q4_K block of blk.2.ffn_down, a run with `d` set to NaN in 64 blocks, HellaSwag on
-20 tasks, a truncated file, and the old team-model file, which this build can't load (05a §2).
+20 tasks, a truncated file, and the qwen3.5-0.8b-vision file, which this build can't load.
 """
 import math
 import re
@@ -35,7 +35,7 @@ def test_kld_of_a_real_flip():
 
 def test_clean_vs_clean_prints_rounding_not_zero():
     """Identical logits, yet llama-perplexity prints Mean KLD -0.000001 and a PPL gap of 1.5e-5: its float
-    sums round. B2's "exactly 0" is checked on the logits files (doctor), not on these numbers."""
+    sums round. Clean against clean being exactly 0 is checked on the logits files (doctor), not on these numbers."""
     r = parse_kld(read("kld_clean_vs_clean"))
     assert r["mean_kld"] == pytest.approx(-1e-6) and r["same_top_p"] == 100 and abs(r["dppl"]) < 1e-4
 
@@ -70,7 +70,7 @@ def test_failures():
 
 
 def test_exit_0_without_results_is_lost_output_not_crash():
-    """06 §3: in the VM, llama.cpp's async logger sometimes drops the tail of the output; the run exits 0.
+    """In the VM, llama.cpp's async logger sometimes drops the tail of the output; the run exits 0.
     Recorded in the VM: the header is the last line on stdout."""
     cut = read("kld_flip_d_b14").split("====== Perplexity statistics")[0]
     cut = cut.split("chunk             PPL")[0] + "chunk             PPL               ln(PPL(Q)/PPL(base))\n"

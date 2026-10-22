@@ -1,9 +1,8 @@
-"""`flip_measure_restore`: measure the clean model once, then for each condition flip, measure, restore
-(03 §3.4; CDog C30, sim v1 C6).
+"""`flip_measure_restore`: measure the clean model once, then for each condition flip, measure, restore.
 
 The clean reference is measured once per run, on the pristine model file, by whichever worker gets there
 first; the others wait for it. Every measure runs on it with `ctx.clean = None` and keeps what later
-conditions compare against (clean logits, clean answers; 05c §2). Its merged columns are cached next to
+conditions compare against (clean logits, clean answers). Its merged columns are cached next to
 those files and copied to the run folder's `reference.json`. Two settings of the measures (a swept measure
 parameter) get two references. The reference uses the simulation's own backend settings: a swept backend
 value such as `backend.threads` applies to the conditions only, so it is compared against the same reference.
@@ -13,8 +12,8 @@ Per condition:
   2. `where` writes them into this worker's copy of the model, and the backend loads that copy;
   3. the measures run in file order, each seeing the columns of the ones before (fluency reads kld's);
   4. the backend stops and the copy is restored, even when a measure raised.
-The row gets `n_flips`, `n_exercised` (flips in tensors text measures run, B4) and `n_tensors`, and the
-flips go to `manifests/<sample_key>.jsonl.gz` with the old and new byte of each (03 §7.3, E6).
+The row gets `n_flips`, `n_exercised` (flips in tensors text measures run) and `n_tensors`, and the
+flips go to `manifests/<sample_key>.jsonl.gz` with the old and new byte of each.
 """
 from __future__ import annotations
 

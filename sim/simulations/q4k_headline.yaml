@@ -1,4 +1,4 @@
-# sim v1 EXP-1, profile `headline` (02 §3.2): the loud exponent bits of the two block scales, 20 flips in
+# sim v1 EXP-1, profile `headline`: the loud exponent bits of the two block scales, 20 flips in
 # every (cell, location). Gives v1's plan_headline.csv flip for flip (840 flips; a test checks it).
 description: How often does a high exponent bit of a Q4_K block scale break the model, by location? (sim v1 EXP-1, headline)
 model: qwen2.5-1.5b-q4km

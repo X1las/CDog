@@ -1,5 +1,5 @@
-"""03 §10 item 3: `where: file` flips a scratch copy and restores it byte-for-byte, and rolls an
-interrupted flip back from its journal the next time the copy is opened (sim v1 C4)."""
+"""`where: file` flips a scratch copy and restores it byte-for-byte, and rolls an interrupted flip back
+from its journal the next time the copy is opened."""
 from cdogsim.blocks import BitSpec
 from cdogsim.gguf import GGUFMap
 from cdogsim.registry import get

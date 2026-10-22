@@ -88,7 +88,7 @@ def fetch_llamacpp(cfg: config.Llamacpp) -> Path:
 
 
 def quant_mix_line(path: Path) -> str:
-    """`Q8_0 99.8 % (7,456 blocks), F32 0.2 %`: what the file really holds, whatever its name says (03 §2.1)."""
+    """`Q8_0 99.8 % (7,456 blocks), F32 0.2 %`: what the file really holds, whatever its name says."""
     from .gguf import GGUFMap
     mix = GGUFMap.load(path).quant_mix()
     return ", ".join(f"{t} {m['share']:.1%}" + (f" ({m['blocks']:,} blocks)" if m["blocks"] else "") for t, m in mix.items())

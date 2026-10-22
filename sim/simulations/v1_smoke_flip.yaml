@@ -1,4 +1,4 @@
-# sim v1's smoke flip (02 §7 item 2, parity item 2): one exact bit, `d` bit 14 of block 26880 in blk.14.ffn_up,
+# sim v1's smoke flip: one exact bit, `d` bit 14 of block 26880 in blk.14.ffn_up,
 # flipped three times to show it repeats. It lands at file offset 520,668,705, bit 6. v1: mean KLD 14.83,
 # top-1 0.4 %, gibberish text. Setting `tensor` and `block` by hand makes block_field flip that block only.
 description: Does sim v1's smoke flip still break the model, at the same address, every time?

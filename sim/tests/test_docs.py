@@ -1,14 +1,9 @@
-"""The README's parameter reference and the schema file are what `cdogsim docs` would write now."""
-from cdogsim import config, docs
+"""The generated READMEs and the schema file are what `cdogsim docs` would write now."""
+from cdogsim import config, docs, registry
 
 
-def test_readme_reference_is_up_to_date():
-    readme = docs.README.read_text(encoding="utf-8")
-    assert docs.readme_with(readme, docs.render()) == readme, "run `cdogsim docs`"
-
-
-def test_schema_is_up_to_date():
-    assert docs.SCHEMA.read_text(encoding="utf-8") == docs.schema(), "run `cdogsim docs`"
+def test_generated_files_are_up_to_date():
+    assert not docs.stale(), "run `cdogsim docs`"
 
 
 def test_every_parameter_has_a_description():
@@ -18,7 +13,13 @@ def test_every_parameter_has_a_description():
         assert not missing, f"{model.__name__}: {missing}"
 
 
-def test_reference_lists_fields_and_blocks():
-    text = docs.render()
-    assert "| `attack.exercised_only` | `true` |" in text
-    assert "**backend**: `llamacpp`" in text
+def test_one_reference_per_block_folder():
+    refs = docs.references()
+    for kind in registry.KINDS:
+        assert docs.PACKAGE / registry.PACKAGES[kind] / "README.md" in refs
+
+
+def test_references_list_fields_and_blocks():
+    assert "| `attack.exercised_only` | `true` |" in docs.simulation_reference()
+    assert "### `llamacpp`" in docs.block_reference("backend")
+    assert "### `random_bits`" in docs.block_reference("attack")

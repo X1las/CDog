@@ -1,8 +1,8 @@
-"""`prompt_bank`: ask a fixed bank of questions; an answer is correct if it passes the question's check
-(01 C20–C22). The banks are `prompts/<bank>.yaml`: `short` (CDog's 5 questions) and `long` (jonasbranch's 27).
+"""`prompt_bank`: ask a fixed bank of questions; an answer is correct if it passes the question's check.
+The banks are `prompts/<bank>.yaml`: `short` (5 questions) and `long` (27), both from CDog's `code/`.
 
 Each answer is also compared with the clean model's answer to the same question, so a flip that changes an
-answer the clean model already got wrong still shows (`n_same_as_clean`, T1). Every answer goes to
+answer the clean model already got wrong still shows (`n_same_as_clean`). Every answer goes to
 `answers.csv.gz`, one row per condition and question.
 """
 from __future__ import annotations
@@ -24,7 +24,7 @@ PROMPTS = config.SIM_DIR / "prompts"
 
 
 class Check(BaseModel):
-    """How an answer is judged (jonasbranch's code/lib/prompts.py; prompts/README.md)."""
+    """How an answer is judged, as in CDog's code/lib/prompts.py (prompts/README.md)."""
     model_config = ConfigDict(extra="forbid")
     type: Literal["regex", "all_regex", "all_substring_groups"]
     pattern: str | None = None               # regex: it must match somewhere
@@ -62,7 +62,7 @@ def load_bank(name: str) -> tuple[Question, ...]:
 
 
 def distinct_word_ratio(text: str) -> float:
-    """CDog's degeneration hint (01 C24): unique words / words. Low = repetitive, looping output."""
+    """CDog's degeneration hint: unique words / words. Low = repetitive, looping output."""
     words = re.findall(r"\w+", text.lower())
     return round(len(set(words)) / len(words), 3) if words else 0.0
 

@@ -1,4 +1,4 @@
-"""`report` keeps sim v1's analysis exactly (02 §3.3, 03 §14 item 2: the analyze.py audit gate): run on v1's own
+"""`report` keeps sim v1's analysis (its analyze.py) exactly: run on v1's own
 committed samples, it must give v1's own committed tables. Also the row verdict on rows.csv."""
 import json
 
@@ -75,7 +75,7 @@ def test_controls_and_catastrophic_bytes_match_v1():
     assert list(ctl.field) == list(theirs.field) and list(ctl.n) == list(theirs.n)
     assert (ctl.max_kld <= 0).all() and (ctl.min_top1 == 100).all()
     b = report.byte_table(main, "Q4_K")
-    assert set(b[b.n_catastrophic > 0].byte) == {1, 3}   # parity item 6: catastrophic only in bytes 1 and 3
+    assert set(b[b.n_catastrophic > 0].byte) == {1, 3}   # as in v1: catastrophic only in bytes 1 and 3
 
 
 def test_the_floor_needs_three_points_and_interpolates():

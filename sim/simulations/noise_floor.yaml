@@ -1,9 +1,9 @@
-# sim v1 EXP-0's null floor (02 C18, B2): the smallest Q4_K perturbation, the mantissa LSB of one block's
+# sim v1 EXP-0's null floor: the smallest Q4_K perturbation, the mantissa LSB of one block's
 # fp16 scale `d`, in ffn_up at 15 depths x 3 blocks. Any real weight change re-rolls the int8 activation
 # rounding downstream, so mean KLD lands on a depth-dependent floor, not on 0. `report` fits the floor from
 # these rows and every later Q4_K run on this model is judged against it. Re-measure it, never copy v1's.
 # The controls flip the top exponent bit in embedding rows the eval text never reads: they must give
-# exactly 0 (parity item 4). v1's other control (one ULP of an F32 norm weight) is not repeated here.
+# exactly 0. v1's other control (one ULP of an F32 norm weight) is not repeated here.
 description: How far does the smallest possible Q4_K flip move the model, layer by layer? (the null floor)
 model: qwen2.5-1.5b-q4km
 attack: {type: block_field, qtype: Q4_K, tensors: 'ffn_up|token_embd'}

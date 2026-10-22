@@ -1,4 +1,4 @@
-# sim v1's determinism evidence (02 C17, B2), re-measured on the prebuilt binary (parity item 3). Nothing is
+# sim v1's determinism evidence, re-measured on the prebuilt binary. Nothing is
 # flipped: every condition is the clean model, compared with the clean reference, which runs at the profile's
 # thread count. Repeats and other thread counts must give exactly the same logits and text: `report` lists
 # each condition as identical or not (|mean KLD| <= 1e-5, top-1 100 %, the same text).

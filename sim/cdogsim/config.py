@@ -1,6 +1,6 @@
 """The config files in sim/configs/, as validated pydantic objects.
 
-The Field descriptions are the parameter documentation (D2). Unknown keys are rejected, so a typo
+The Field descriptions are the parameter documentation (`cdogsim docs`). Unknown keys are rejected, so a typo
 fails loudly instead of being ignored.
 """
 from __future__ import annotations
@@ -44,7 +44,8 @@ class Profile(Strict):
 class Llamacpp(Strict):
     release: str = Field(description="llama.cpp release tag; the prebuilt Linux x64 archive of this release is used")
     sha256: str = Field(description="sha256 of that archive")
-    flags: list[str] = Field(description="Flags passed to every llama.cpp tool. Keep `-lm none` and `--no-repack` (03 §2.2)")
+    flags: list[str] = Field(description="Flags passed to every llama.cpp tool. Keep `-lm none` and `--no-repack`: "
+                                                  "they make the weights in memory match the file byte for byte")
     temperature: float = Field(0.0, description="Sampling temperature for generation")
     seed: int = Field(42, description="Sampling seed for generation")
     n_predict: int = Field(220, description="Tokens generated per answer")
@@ -93,7 +94,7 @@ class Dataset(Strict):
         return self
 
 
-# The simulation file (03 §2.5). Each block is named by `type`; its other keys are that block's own
+# The simulation file. Each block is named by `type`; its other keys are that block's own
 # parameters, checked against the block's Params when the simulation is resolved (simulation.py).
 
 class BlockSpec(BaseModel):
@@ -112,9 +113,10 @@ class BlockSpec(BaseModel):
 
 class AttackSpec(BlockSpec):
     type: str = Field(description="Which bits get flipped: random_bits, float_field or block_field")
-    where: str = Field("file", description="file = flip a scratch copy on disk; live = flip the running process's RAM (P8a)")
+    where: str = Field("file", description="file = flip a scratch copy on disk; live = flip the running process's RAM (planned)")
     tensors: str | None = Field(None, description="Regex on tensor names: only matching tensors are attacked. Try it with `cdogsim tensors`")
-    exercised_only: bool = Field(True, description="Skip tensors that text measures never run (v.*, mtp.*), B4")
+    exercised_only: bool = Field(True, description="Skip tensors that text measures never run (v.*, mtp.*): "
+                                                    "flips there can't change any measured output")
 
 
 SWEEP_ROOTS = ("attack", "method", "backend", "measures")
@@ -124,13 +126,13 @@ SAMPLED_PARAM_PATHS = ["attack.field", "attack.bit", "attack.block", "attack.ten
 
 
 class Cells(Strict):
-    """The (field, bit) cells a sampled sweep varies (03 §4.3)."""
+    """The (field, bit) cells a sampled sweep varies."""
     field: list[str] = Field(description="Block fields to vary, e.g. [d, dmin, scales, mins, quants]")
     bit: str | list[int] = Field("all", description="`all` = every bit of each field, or a list of bit indices")
 
 
 class Controls(Strict):
-    """Flips that should do nothing (03 §4.3): one bucket, a few cells, their own draw count."""
+    """Flips that should do nothing: one bucket, a few cells, their own draw count."""
     bucket: str = Field("emb_unseen", description="The control location (its flips must not reach the measured path)")
     cells: list[str] = Field(description="Control cells as `field.bNN`, e.g. [d.b14, dmin.b14, quants.b03]")
     k: int = Field(10, ge=0, description="Draws per control cell")
@@ -149,7 +151,7 @@ def _check_path(path: str) -> None:
 class Sweep(BaseModel):
     """What varies between conditions. `design: grid` (default): every combination of the listed value
     lists, `seeds` times; each other key is a parameter path such as `attack.num_flips`. `arms` runs named
-    variants side by side, each with its own values. `design: sampled` (sim v1's balanced plan, B1): draw
+    variants side by side, each with its own values. `design: sampled` (the balanced plan of sim v1): draw
     `k` flips per (field, bit) cell, dealing locations evenly."""
     model_config = ConfigDict(extra="allow")
     design: Literal["grid", "sampled"] = Field("grid", description="grid = every combination; sampled = v1's balanced draw")
@@ -161,7 +163,7 @@ class Sweep(BaseModel):
     arms: dict[str, dict[str, Any]] | None = Field(None, description="grid: named variants run side by side, e.g. a random and "
                                                    "a targeted attack. Each maps parameter paths to a value (fixed in that arm) "
                                                    "or a list (swept in it); the other sweep keys apply to every arm")
-    # sampled (03 §4.3)
+    # sampled
     cells: Cells | None = Field(None, description="sampled: the (field, bit) cells to vary")
     strata: str | list[str] = Field("location", description="sampled: deal over `location` buckets (v1), tensor `role`, "
                                                             "or `layer` (one bucket per layer: L00, L01, ...)")

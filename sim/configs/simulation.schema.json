@@ -10,7 +10,7 @@
         },
         "where": {
           "default": "file",
-          "description": "file = flip a scratch copy on disk; live = flip the running process's RAM (P8a)",
+          "description": "file = flip a scratch copy on disk; live = flip the running process's RAM (planned)",
           "title": "Where",
           "type": "string"
         },
@@ -29,7 +29,7 @@
         },
         "exercised_only": {
           "default": true,
-          "description": "Skip tensors that text measures never run (v.*, mtp.*), B4",
+          "description": "Skip tensors that text measures never run (v.*, mtp.*): flips there can't change any measured output",
           "title": "Exercised Only",
           "type": "boolean"
         }
@@ -57,7 +57,7 @@
     },
     "Cells": {
       "additionalProperties": false,
-      "description": "The (field, bit) cells a sampled sweep varies (03 \u00a74.3).",
+      "description": "The (field, bit) cells a sampled sweep varies.",
       "properties": {
         "field": {
           "description": "Block fields to vary, e.g. [d, dmin, scales, mins, quants]",
@@ -92,7 +92,7 @@
     },
     "Controls": {
       "additionalProperties": false,
-      "description": "Flips that should do nothing (03 \u00a74.3): one bucket, a few cells, their own draw count.",
+      "description": "Flips that should do nothing: one bucket, a few cells, their own draw count.",
       "properties": {
         "bucket": {
           "default": "emb_unseen",
@@ -124,7 +124,7 @@
     },
     "Sweep": {
       "additionalProperties": true,
-      "description": "What varies between conditions. `design: grid` (default): every combination of the listed value\nlists, `seeds` times; each other key is a parameter path such as `attack.num_flips`. `arms` runs named\nvariants side by side, each with its own values. `design: sampled` (sim v1's balanced plan, B1): draw\n`k` flips per (field, bit) cell, dealing locations evenly.",
+      "description": "What varies between conditions. `design: grid` (default): every combination of the listed value\nlists, `seeds` times; each other key is a parameter path such as `attack.num_flips`. `arms` runs named\nvariants side by side, each with its own values. `design: sampled` (the balanced plan of sim v1): draw\n`k` flips per (field, bit) cell, dealing locations evenly.",
       "properties": {
         "design": {
           "default": "grid",

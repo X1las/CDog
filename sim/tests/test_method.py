@@ -1,4 +1,4 @@
-"""`flip_measure_restore` end to end through the runner (03 §3.4, §10 item 7): the real attacks, `where: file`
+"""`flip_measure_restore` end to end through the runner: the real attacks, `where: file`
 and the real measures, on a tiny GGUF, with a scripted backend that answers badly whenever the file it
 loaded differs from the pristine one. No model download, so it runs in CI."""
 import csv

@@ -1,15 +1,14 @@
-"""`cdogsim run`: write plan.csv, then execute it, resumably (03 §4.1, §7; sim v1 C15).
+"""`cdogsim run`: write plan.csv, then execute it, resumably.
 
 A run folder is sim/results/<simulation>/<YYYY-MM-DD_HHMM>/. Running the same simulation again (same
 resolved config.yaml) resumes the newest folder that matches: finished sample keys are skipped, and
 `--retry-failed` re-runs the ones whose status isn't `ok`, and `--redo KEY` re-runs named ones (e.g. a
-measure that lost its output, 06 §3). rows.csv is append-only. A retried key gets a second row, and the
+measure that lost its output). rows.csv is append-only. A retried key gets a second row, and the
 last row of a key counts.
 
 Each worker is one sequential lane with its own backend and its own scratch copy of the model. On
 Ctrl-C the lanes finish the condition in flight (so its flips are restored), then stop. A second
-Ctrl-C kills them; `where: file` rolls an interrupted flip back from its journal on the next start
-(P5b).
+Ctrl-C kills them; `where: file` rolls an interrupted flip back from its journal on the next start.
 """
 from __future__ import annotations
 
@@ -85,7 +84,7 @@ class RunFiles:
                 csv.DictWriter(f, self._header, lineterminator="\n").writerow({k: _cell(row.get(k)) for k in self._header})
 
     def save_manifest(self, sample_key: str, flips: list[dict]) -> Path:
-        """The full flip list of one condition, one JSON object per line, gzipped (03 §7.3, E6)."""
+        """The full flip list of one condition, one JSON object per line, gzipped."""
         path = self.dir / "manifests" / f"{sweep.safe_name(sample_key)}.jsonl.gz"
         path.parent.mkdir(exist_ok=True)
         with gzip.open(path, "wt", encoding="utf-8") as f:
@@ -116,7 +115,7 @@ def config_text(r: Resolved) -> str:
 def _resume_sig(cfg_text: str) -> str:
     """A run matches for resuming if its config is the same apart from how many draws it asks for. Raising
     `sweep.k` (sampled) or `sweep.seeds` (grid) then resumes the same folder and runs only the new keys:
-    the draws are prefix-stable, so the shared keys are unchanged (05a §3 item 5)."""
+    the draws are prefix-stable, so the shared keys are unchanged."""
     d = yaml.safe_load(cfg_text)
     for key in ("k", "seeds"):
         d.get("sweep", {}).pop(key, None)
@@ -222,7 +221,7 @@ def run(name_or_path, sets: list[str] | None, profile_name: str, *, limit: int =
         return out
 
     gmap = GGUFMap.load(pristine)
-    cache = config.home() / "runs" / r.name / run_dir.name   # clean logits etc.: big, so never in the repo (D5)
+    cache = config.home() / "runs" / r.name / run_dir.name   # clean logits etc.: big, so never in the repo
     cache.mkdir(parents=True, exist_ok=True)
     logs = config.home() / "logs" / r.name
     stop, state = threading.Event(), {"n": 0, "errors_in_a_row": 0}

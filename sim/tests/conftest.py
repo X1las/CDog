@@ -89,7 +89,7 @@ def home(tmp_path, monkeypatch):
     return h
 
 
-# Throwaway blocks. They follow the real interfaces, so the runner is exercised as P5b-d will use it.
+# Throwaway blocks. They follow the real interfaces, so the runner is exercised as the real blocks use it.
 
 class FakeAttack(blocks.Attack):
     """Chooses random bytes of the selected tensors."""

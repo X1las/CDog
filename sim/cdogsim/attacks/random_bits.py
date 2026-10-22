@@ -1,8 +1,8 @@
-"""`random_bits`: flip raw bits anywhere in the selected tensors, whatever their type (01 C1).
+"""`random_bits`: flip raw bits anywhere in the selected tensors, whatever their type.
 
 The draw is uniform over every candidate bit of every selected tensor, so a tensor's share is
-proportional to its size, like a real memory fault (01 C3, the one spread rule B3). This is the
-shared bit-picking of `jonasbranch`'s bitflip_core, kept as the default attack.
+proportional to its size, like a real memory fault. This is the bit-picking of CDog's `code/lib/`,
+kept as the default attack.
 """
 from __future__ import annotations
 

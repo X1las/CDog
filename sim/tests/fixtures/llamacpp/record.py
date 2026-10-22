@@ -1,4 +1,4 @@
-"""Re-record the llama-perplexity outputs the parser tests read (03 §10 item 4). Run it after changing
+"""Re-record the llama-perplexity outputs the parser tests read. Run it after changing
 the llama.cpp release, then run the tests: they fail if the new build prints different labels.
 
     python sim/tests/fixtures/llamacpp/record.py      # needs: cdogsim fetch llamacpp hellaswag qwen2.5-0.5b-q4km [qwen3.5-0.8b-vision]

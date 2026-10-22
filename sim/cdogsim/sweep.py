@@ -1,17 +1,17 @@
-"""The sweep -> the explicit list of conditions, plan.csv (03 §4, B1).
+"""The sweep -> the explicit list of conditions, plan.csv.
 
 `design: grid` (the default) is every combination of the listed values, `seeds` times, seed-major: all
 combinations with seed 0, then all with seed 1, so any prefix of a run is a set of complete rounds.
 `arms` are named variants inside a round (CDog's random and targeted attacks, each with its own flip
 counts): each arm fixes some parameters and sweeps others, and its rows carry an `arm` column.
 
-`design: sampled` is sim v1's balanced plan (02 §3.2): for each (field, bit) cell, draw `k` flips, dealing
+`design: sampled` is sim v1's balanced plan: for each (field, bit) cell, draw `k` flips, dealing
 locations round-robin so every location appears equally at any `k`. The draws are prefix-stable (sample i
 of a cell is the same for any larger k) and the execution order is a fixed shuffle, so a prefix is a
 balanced sub-experiment and raising `k` only adds keys. The sweep draws the exact (tensor, block, field,
 bit, coords) and writes them into plan.csv; `block_field` then just flips what the row names.
 
-`baseline_every: N` inserts a clean-baseline row after every N conditions (03 §4.4). A row's `sample_key`
+`baseline_every: N` inserts a clean-baseline row after every N conditions. A row's `sample_key`
 is its resume key and the only input (with `sweep.seed`) to the condition's own random draws.
 """
 from __future__ import annotations
@@ -34,7 +34,7 @@ FIXED = ["sample_key", "condition", "seed", "baseline"]
 SAMPLED_META = ["location", "role", "layer", "abs_offset", "bit_in_byte", "direction"]
 DEPTH = ["early", "mid", "late"]
 # Cell keys spell fields as sim v1 did (sc/m/qs). The key seeds a cell's draws and sorts the run order,
-# so with v1's spelling a sampled plan reproduces v1's plan flip for flip (P6 can compare row by row).
+# so with v1's spelling a sampled plan reproduces v1's plan flip for flip, and the two can be compared row by row.
 V1_KEY = {"scales": "sc", "mins": "m", "quants": "qs"}
 FROM_V1 = {v: k for k, v in V1_KEY.items()}
 
@@ -104,7 +104,7 @@ def _coords(field: str, qtype: str, rng) -> dict:
 def build_buckets(gmap, qtype: str, strata: str, tensors, seen_rows) -> dict[str, list]:
     """location (or role) bucket -> list of (TensorInfo, block indices). Big tensors are drawn in
     proportion to size, like a random fault; the embedding splits into emb_seen / emb_unseen (needs the
-    eval-token set). Follows v1's build_buckets, widened to any quant type and to the `role` strata (E3)."""
+    eval-token set). Follows v1's build_buckets, widened to any quant type and to the `role` strata."""
     n_layers = gmap.n_layers or 1
     weights = offsets.SPECS[qtype]["weights"]
     out: dict[str, list] = {}
@@ -251,7 +251,7 @@ def uses_eval_tokens(r: Resolved) -> bool:
     return not sw.locations or any(l.startswith("emb_") for l in named)
 
 
-EVAL_DATASET = "wikitext_512"   # the text whose tokens define emb_seen, when no `kld` measure names one (03 §2.3)
+EVAL_DATASET = "wikitext_512"   # the text whose tokens define emb_seen, when no `kld` measure names one
 EVAL_TOKENS = 512               # ctx x chunks; v1 scored the first 512 tokens
 
 

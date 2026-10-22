@@ -25,7 +25,7 @@ Means over seeds (a share for yes/no columns); failed rows count in `n`, not in 
 
 ## Damage by field and bit (sim v1's analysis)
 
-Definitions kept from sim v1 (02 §3.3): **catastrophic** = kld non-finite, crashed or timed out, or mean KLD > 1 nat, or gibberish text; **above_floor** = mean KLD > max(3 x floor(layer), 1e-4); **quiet** = above the floor and not catastrophic. Floor: this run's null cells plus 45 null samples from noise_floor/2026-10-20_1840.
+Definitions kept from sim v1 (`archive/sim-v1/`): **catastrophic** = kld non-finite, crashed or timed out, or mean KLD > 1 nat, or gibberish text; **above_floor** = mean KLD > max(3 x floor(layer), 1e-4); **quiet** = above the floor and not catastrophic. Floor: this run's null cells plus 45 null samples from noise_floor/2026-10-20_1840.
 
 480 flips in 2 cells (+0 control flips); 0 fatal. Null floor: early 4.87e-03, late 1.49e-03, last layer 0.00e+00 (45 null samples; the largest 5.65e-03, so the fluency trigger 0.02 is at least twice it).
 

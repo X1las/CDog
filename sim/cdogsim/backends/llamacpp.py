@@ -1,4 +1,4 @@
-"""The `llamacpp` backend (03 §3.5): the pinned prebuilt llama.cpp release.
+"""The `llamacpp` backend: the pinned prebuilt llama.cpp release.
 
     generate     llama-server's chat endpoint: the model's own chat template, one user message,
                  temperature 0, a fixed seed, no prompt cache, thinking off (`--reasoning off`).
@@ -27,7 +27,7 @@ from .. import config
 from ..registry import register
 from .base import Backend, GenResult
 
-# Parsers for llama-perplexity's text output: sim v1's lib/metrics.py (02 C7, C10), checked against
+# Parsers for llama-perplexity's text output: sim v1's lib/metrics.py, checked against
 # b11516 output in tests/fixtures/llamacpp/.
 _NUM = r"(-?(?:nan|inf)\S*|[-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)"
 
@@ -83,12 +83,12 @@ def perplexity_status(rc: int | None, text: str, kind: str) -> str:
     """ok | timeout | load_failed | crash | nonfinite | lost_output. `rc` None = timed out.
 
     Differs from sim v1 in one place: a run that exits normally but prints NaN statistics is
-    `nonfinite` here, where v1 called it `crash`. v1's analysis counts both as fatal (05a §3).
+    `nonfinite` here, where v1 called it `crash`. v1's analysis counts both as fatal.
 
     `lost_output`: exit code 0 but no results printed. llama.cpp's logger is a leaked singleton whose
     worker thread prints asynchronously, and `main()` returns without flushing it (b11516 common/log.cpp,
     "logs may be lost if not flushed before the program exits"). In the VirtualBox VM that thread's wakeup
-    is sometimes late and the tail of the output is lost (~1 run in 50, 06 §3). Not a model failure."""
+    is sometimes late and the tail of the output is lost (~1 run in 50). Not a model failure."""
     if rc is None:
         return "timeout"
     if rc != 0:  # the closing "unable to load model" line isn't always printed (seen in the VM), this one is
@@ -106,7 +106,7 @@ def perplexity_status(rc: int | None, text: str, kind: str) -> str:
     return "ok" if math.isfinite(parse_ppl(text)) else "nonfinite"
 
 
-PERPLEXITY_ATTEMPTS = 3   # a lost_output run is repeated: llama-perplexity is deterministic (B2), so a repeat is the same run
+PERPLEXITY_ATTEMPTS = 3   # a lost_output run is repeated: llama-perplexity is deterministic, so a repeat is the same run
 
 
 def _tail(text: str, n: int = 400) -> str:
@@ -129,7 +129,7 @@ def binary(cfg: config.Llamacpp, tool: str) -> Path:
 
 def tokenize_ids(cfg: config.Llamacpp, model: Path, text: Path, n: int) -> list[int]:
     """The first `n` token ids of `text` under the model's tokenizer (`llama-tokenize --ids`), as sim v1
-    did for the eval-token set (02 C13). Returns [] if the tool can't run or its output can't be read."""
+    did for the eval-token set. Returns [] if the tool can't run or its output can't be read."""
     try:
         p = subprocess.run([binary(cfg, "llama-tokenize"), "-m", str(model), "-f", str(text), "--ids", "--log-disable"],
                            capture_output=True, text=True, timeout=cfg.timeout_s)

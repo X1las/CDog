@@ -1,5 +1,5 @@
-"""What a run's environment.json records (03 §7.1): enough to tell results from different machines,
-builds or models apart (D6), and never mix them without a label."""
+"""What a run's environment.json records: enough to tell results from different machines, builds or
+models apart, and never mix them without a label."""
 from __future__ import annotations
 
 import os

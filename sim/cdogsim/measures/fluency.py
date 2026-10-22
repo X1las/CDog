@@ -1,9 +1,9 @@
 """`fluency`: does the model still write sensible text? One greedy continuation of a fixed prompt, scored with
-sim v1's gibberish heuristic, kept exactly (02 §3.5), and compared with the clean model's text. Plus CDog's
-distinct-word ratio (01 C24).
+sim v1's gibberish heuristic, kept exactly, and compared with the clean model's text. Plus the distinct-word
+ratio of CDog's `code/`.
 
-sim v1 generated only when the cheap KLD said the model moved, plus a fixed 1-in-6 audit of the rest (02 C11).
-`only_if_kld_above` and `audit_every` do the same (03 §5, E5). A condition where it doesn't run gets empty
+sim v1 generated only when the cheap KLD said the model moved, plus a fixed 1-in-6 audit of the rest.
+`only_if_kld_above` and `audit_every` do the same. A condition where it doesn't run gets empty
 columns and a `why` that starts with `not_run`: never a pass.
 """
 from __future__ import annotations

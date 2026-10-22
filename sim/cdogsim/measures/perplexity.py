@@ -1,4 +1,4 @@
-"""`perplexity`: the model's perplexity on a fixed text, with no clean reference needed (sim v1 C7).
+"""`perplexity`: the model's perplexity on a fixed text, with no clean reference needed.
 
 `kld` already reports the same number as `ppl_q`; use this one when only perplexity is wanted.
 """

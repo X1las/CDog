@@ -1,10 +1,10 @@
-"""`hellaswag`: common-sense accuracy on the first N HellaSwag tasks (`llama-perplexity --hellaswag`, sim v1 C10).
+"""`hellaswag`: common-sense accuracy on the first N HellaSwag tasks (`llama-perplexity --hellaswag`).
 
 The tasks are llama.cpp's fixed shuffle of the validation set, so the same N gives the same tasks every time.
 At N = 100 the standard error is about 5 points; sim v1's clean 1.5B model scored 63 %, and chance is 25 %.
 It is slow (about a second per task natively, about 4 s in the `standard` VM with 2 workers), so v1 ran it on a
-few chosen flips only, not on every condition, and it has its own `timeout_s` instead of the backend's (P6: 100
-tasks never fit in the backend's 300 s). A clean model that doesn't finish is an error, not a reference.
+few chosen flips only, not on every condition, and it has its own `timeout_s` instead of the backend's (100
+tasks don't fit in the backend's 300 s in the VM). A clean model that doesn't finish is an error, not a reference.
 """
 from __future__ import annotations
 

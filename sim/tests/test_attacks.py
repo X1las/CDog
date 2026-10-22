@@ -1,5 +1,5 @@
-"""03 §10 item 2: the attacks choose bits deterministically, spread by size, respect the selection, and
-put each flip where the offset maths says. Refusals go through `cdogsim check` (03 §8.2)."""
+"""The attacks choose bits deterministically, spread by size, respect the selection, and put each flip
+where the offset maths says. Refusals go through `cdogsim check`."""
 import random
 from collections import Counter
 
@@ -30,7 +30,7 @@ def test_random_bits_is_deterministic_and_exercised_only(tmp_path):
     first = a.choose(gmap, p, 50, random.Random(7))
     assert [(b.tensor, b.byte_offset, b.bit_in_byte) for b in first] == \
            [(b.tensor, b.byte_offset, b.bit_in_byte) for b in a.choose(gmap, p, 50, random.Random(7))]
-    assert all(not b.tensor.startswith(("v.", "mtp.")) for b in first)   # exercised_only default (B4)
+    assert all(not b.tensor.startswith(("v.", "mtp.")) for b in first)   # exercised_only default
     assert all(0 <= b.bit_in_byte < 8 for b in first)
 
 

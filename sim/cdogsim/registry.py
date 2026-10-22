@@ -1,4 +1,4 @@
-"""Names a simulation file can use, and the class behind each (PLAN §1.3: one block = one class = one name).
+"""Names a simulation file can use, and the class behind each: one block = one class = one name.
 
 A block registers itself where it is defined:
 

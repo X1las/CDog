@@ -1,4 +1,4 @@
-"""The grid sweep and plan.csv (03 §4); the sampled plan (sim v1's balanced design, 03 §4.3, §10 item 6)."""
+"""The grid sweep and plan.csv; the sampled plan (sim v1's balanced design)."""
 from collections import Counter
 
 import pytest
@@ -96,7 +96,7 @@ def test_plan_csv_round_trip(fakes, sim_file, tmp_path):
         "baseline#001,baseline,1,True,"]
 
 
-# ---- sampled (v1's balanced plan, 03 §4.3) ------------------------------------------------------
+# ---- sampled (v1's balanced plan) ---------------------------------------------------------------
 
 def sampled(sim_file, *, k=12, seed=5, strata="location", cells=None, controls=None, locations=None):
     over = {"design": "sampled", "cells": cells or {"field": ["d", "dmin"], "bit": "all"},

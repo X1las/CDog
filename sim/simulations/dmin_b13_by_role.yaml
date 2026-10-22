@@ -1,5 +1,5 @@
-# E3: sim v1 found `dmin` bit 13 catastrophic in 2 of 30 flips (standard) but 42 of 140 (headline), and
-# blamed the share of attn_output blocks in each sample (03 §14 item 4). Dealing the flips over tensor roles
+# sim v1 found `dmin` bit 13 catastrophic in 2 of 30 flips (standard) but 42 of 140 (headline), and
+# blamed the share of attn_output blocks in each sample. Dealing the flips over tensor roles
 # gives every role the same share, so the role effect is measured instead of mixed in. `d` bit 13 is the
 # comparison. Roles without Q4_K blocks in this model are skipped; `cdogsim plan` shows the deal.
 description: Does a flip of dmin bit 13 do more damage in some tensor roles than in others?

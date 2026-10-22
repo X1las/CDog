@@ -27,8 +27,8 @@ Regexes ignore case unless `ignorecase: false`. Write them in single quotes, so 
 
 ## Known brittle checks
 
-The checks are deliberately simple, and some are wrong in edge cases. They stay as they are, because a bank only needs a clean model that answers the same way every time (T1): `n_same_as_clean` catches any change, right or wrong.
+The checks are deliberately simple, and some are wrong in edge cases. They stay as they are, because a bank only needs a clean model that answers the same way every time: `n_same_as_clean` catches any change, right or wrong.
 
 - `colors` wants red, blue and yellow or green, so "cyan, magenta, yellow" fails.
-- In CDog's 2026-10-15 deep probe, the clean model failed `subtract`, `logic_sequence` and `word_problem` every time (01 §4.1 item 7). Those three carry no `n_correct` signal on that model, only `n_same_as_clean`.
+- In CDog's 2026-10-15 deep probe, the clean model failed `subtract`, `logic_sequence` and `word_problem` every time. Those three carry no `n_correct` signal on that model, only `n_same_as_clean`.
 - `chemical_symbol` accepts any answer containing the word "au".

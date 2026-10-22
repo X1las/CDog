@@ -1,4 +1,4 @@
-"""03 §10 item 9: every shipped config loads, and an unknown key is rejected."""
+"""Every shipped config loads, and an unknown key is rejected."""
 import re
 
 import pytest

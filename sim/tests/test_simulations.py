@@ -1,4 +1,4 @@
-"""The shipped simulation files (03 §6, §10 item 9): every one resolves and passes `check`; with the real 1.5B model
+"""The shipped simulation files: every one resolves and passes `check`; with the real 1.5B model
 fetched, the v1 files give v1's plans flip for flip."""
 from collections import Counter
 

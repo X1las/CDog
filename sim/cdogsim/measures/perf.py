@@ -1,4 +1,4 @@
-"""`perf`: speed and resource use of the model in this condition (01 C25–C27, rewritten on psutil).
+"""`perf`: speed and resource use of the model in this condition.
 
 One timed generation of a fixed prompt on llama-server. While it runs, psutil samples the server process:
 `cpu_pct` is its mean CPU use (100 = one core busy), `rss_mb` its peak resident memory, `sys_mem_used_mb`

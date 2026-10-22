@@ -1,11 +1,11 @@
-"""The interfaces of the building blocks (03 §3). A block is one class with a nested pydantic `Params`,
+"""The interfaces of the building blocks. A block is one class with a nested pydantic `Params`,
 registered by name (registry.py). The parameter descriptions are the documentation (`cdogsim docs`).
 
-    attack   chooses bits: a pure function of the model map and an rng      (P5b)
-    where    writes chosen bits into a file or a process, and undoes them    (P5b, live in P8a)
-    measure  records numbers about the model as it is now                    (P5c)
-    method   the steps of one condition; yields its rows                     (P5d)
-    backend  runs the model                                                  (backends/)
+    attack   chooses bits: a pure function of the model map and an rng
+    where    writes chosen bits into a file or a process, and undoes them
+    measure  records numbers about the model as it is now
+    method   the steps of one condition; yields its rows
+    backend  runs the model
 """
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ class Finding:
 
 @dataclass(slots=True)
 class BitSpec:
-    """One chosen bit (03 §3.1)."""
+    """One chosen bit."""
     tensor: str
     byte_offset: int                   # absolute, in the file
     bit_in_byte: int                   # 0..7
@@ -39,7 +39,7 @@ class BitSpec:
     block: int | None = None
     coords: dict | None = None         # j, qs_byte, qs_hi ...
     role: str | None = None            # attn_q, ffn_up, ...
-    exercised: bool = True             # does the measured path run this tensor? (B4)
+    exercised: bool = True             # does the measured path run this tensor?
 
 
 @dataclass
@@ -64,7 +64,7 @@ class MeasureContext:
 @dataclass
 class RunContext:
     """Everything a method needs for one condition. A method may call the attack and the measures
-    as often as it likes (P8b's search loop does)."""
+    as often as it likes, e.g. in a search loop."""
     resolved: Any                      # simulation.Resolved, with this condition's parameters applied
     condition: dict                    # plan.csv row: sample_key, condition, seed, swept parameters, baseline
     gmap: Any                          # gguf.GGUFMap of the pristine model
@@ -82,12 +82,12 @@ class Block:
 
     @classmethod
     def check(cls, cc: CheckContext, p: BaseModel | None) -> Iterable[Finding]:
-        """Refusals and warnings that only this block can see (03 §8.2), before anything runs."""
+        """Refusals and warnings that only this block can see, before anything runs."""
         return ()
 
 
 class Attack(Block):
-    # The tensor selection lives on the simulation's `attack:` (AttackSpec), not in Params (03 §2.5).
+    # The tensor selection lives on the simulation's `attack:` (AttackSpec), not in Params: every attack shares it.
     # The method binds it with `for_spec` before calling `choose`, which reads it through `candidates`.
     tensors: ClassVar[str | None] = None
     exercised_only: ClassVar[bool] = True
@@ -98,16 +98,16 @@ class Attack(Block):
         return self
 
     def candidates(self, gmap):
-        """The tensors this attack may flip: the `tensors` regex, optionally only exercised ones (B4)."""
+        """The tensors this attack may flip: the `tensors` regex, optionally only exercised ones."""
         return gmap.select(self.tensors, self.exercised_only)
 
     def choose(self, gmap, p: BaseModel, n: int, rng: random.Random) -> list[BitSpec]:
-        """Pure: no I/O. `n` bits, drawn uniformly over the candidate bits of the selected tensors (B3)."""
+        """Pure: no I/O. `n` bits, drawn uniformly over the candidate bits of the selected tensors."""
         raise NotImplementedError
 
 
 class Where(Block):
-    """A flip session on one worker's copy of the model (03 §3.2)."""
+    """A flip session on one worker's copy of the model."""
     live: ClassVar[bool] = False       # flips a running process: needs the backend's pid
 
     def __init__(self, pristine: Path, scratch: Path, backend):
@@ -141,7 +141,7 @@ class Measure(Block):
 
     def run(self, backend, ctx: MeasureContext, p: BaseModel) -> dict:
         """Flat columns, binary or continuous. A measure that couldn't run returns empty columns and says
-        why; it never returns a pass (E5)."""
+        why; it never returns a pass."""
         raise NotImplementedError
 
     def estimate_s(self, p: BaseModel, model, threads: int) -> float | None:

@@ -1,4 +1,4 @@
-"""`kld`: how far the model's next-token predictions moved from the clean model's, on a fixed text (sim v1 C7).
+"""`kld`: how far the model's next-token predictions moved from the clean model's, on a fixed text.
 
 The reference run saves the clean model's logits (`llama-perplexity --kl-divergence-base`); every condition is
 then one llama-perplexity run against them. Columns keep sim v1's names: `mean_kld` (nats) and its spread,
@@ -6,7 +6,7 @@ then one llama-perplexity run against them. Columns keep sim v1's names: `mean_k
 clean `ppl_base`. `kld_status` is ok, timeout, load_failed, crash or nonfinite: a broken model is a result.
 `lost_output` (llama.cpp printed nothing, three times; see `perplexity_status`) is missing data, not a result.
 
-Clean against clean prints a mean KLD of about -1e-6, not 0 (llama.cpp's float sums round, 05a §4), so treat
+Clean against clean prints a mean KLD of about -1e-6, not 0 (llama.cpp's float sums round), so treat
 |mean_kld| <= 1e-5 as zero.
 """
 from __future__ import annotations

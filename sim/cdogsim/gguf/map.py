@@ -1,8 +1,8 @@
 """Where every tensor of a GGUF file lives, what it is, and whether text measures run it.
 
-Ported from sim v1's lib/gguf_map.py (02 C1), widened to every tensor type and to the team model's
+Ported from sim v1's lib/gguf_map.py, widened to every tensor type and to qwen3.5's tensor
 names: `ssm_dt.bias` and friends get a role, and the vision encoder (`v.*`) and the multi-token
-prediction head (`mtp.*`) are marked not exercised, since text prompts never run them (01 §7, B4).
+prediction head (`mtp.*`) are marked not exercised, since text prompts never run them.
 """
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ class TensorInfo:
     data_offset: int    # absolute file offset of the first byte
     layer: int | None   # blk.N -> N
     role: str           # attn_q ... ffn_down | token_embd | output | vision | mtp | other
-    exercised: bool     # do text measures run it? (B4)
+    exercised: bool     # do text measures run it?
 
     @property
     def group(self) -> str:
@@ -91,7 +91,7 @@ class GGUFMap:
         return [t for t in self.tensors if (not exercised_only or t.exercised) and (rx is None or rx.search(t.name))]
 
     def quant_mix(self, tensors: list[TensorInfo] | None = None) -> dict[str, dict]:
-        """Per tensor type: tensors, bytes, share of the tensor bytes, blocks (03 §2.1: catches a mislabelled 'Q4_K' model)."""
+        """Per tensor type: tensors, bytes, share of the tensor bytes, blocks (catches a mislabelled 'Q4_K' model)."""
         ts = self.tensors if tensors is None else tensors
         total = sum(t.n_bytes for t in ts) or 1
         mix: dict[str, dict] = {}

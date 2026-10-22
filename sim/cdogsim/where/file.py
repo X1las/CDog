@@ -1,4 +1,4 @@
-"""`where: file`: flip a private copy of the model on disk, then restore it (01 C7, sim v1 C4).
+"""`where: file`: flip a private copy of the model on disk, then restore it.
 
 One scratch copy per worker, made once from the pristine file (never opened for writing). A method calls
 `apply(bits)` to write the flips and `restore(patch)` to put the old bytes back, so the next condition

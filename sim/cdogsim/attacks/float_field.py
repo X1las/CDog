@@ -1,9 +1,9 @@
-"""`float_field`: flip the sign / exponent / mantissa bits of F32 or F16 elements (01 C2).
+"""`float_field`: flip the sign / exponent / mantissa bits of F32 or F16 elements.
 
 Only float tensors are candidates; a quantized tensor is never picked. Like `random_bits`, the draw is
-uniform over every candidate bit of the selected float tensors (spread by size, B3). On the team model
-this reaches almost nothing (its weights are ~99.8 % Q8_0), which is the point of comparing it with a
-real targeted attack on the quantized scales (01 §4.2, B5).
+uniform over every candidate bit of the selected float tensors (spread by size). On qwen3.5-0.8b this
+reaches almost nothing (its weights are ~99.8 % Q8_0), which is the point of comparing it with a
+targeted attack on the quantized scales (`block_field`).
 """
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from ..blocks import Attack, BitSpec, CheckContext, Finding
 from ..registry import register
 
-# (lo, hi) are LSB-based, end-exclusive, per IEEE-754 (01 C2).
+# (lo, hi) are LSB-based, end-exclusive, per IEEE-754.
 LAYOUT = {
     "F32": {"bytes": 4, "sign": (31, 32), "exponent": (23, 31), "mantissa": (0, 23)},
     "F16": {"bytes": 2, "sign": (15, 16), "exponent": (10, 15), "mantissa": (0, 10)},

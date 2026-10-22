@@ -1,7 +1,7 @@
-# sim v1 EXP-1, profile `standard` (02 §3.2): 30 flips per (field, bit) cell of the Q4_K block, locations
+# sim v1 EXP-1, profile `standard`: 30 flips per (field, bit) cell of the Q4_K block, locations
 # dealt evenly, plus 25 control flips in embedding rows the eval text never reads. With v1's seed and
 # location order, `cdogsim plan` gives v1's plan_standard.csv flip for flip (1,465 flips; a test checks
-# it), so P6 can compare KLD per flip. Parity item 6: the verdicts of v1's README, not its numbers.
+# it), so KLD can be compared per flip. Expect v1's verdicts, not its exact numbers.
 description: Which field and bit of a Q4_K block does damage when flipped? (sim v1 EXP-1, standard)
 model: qwen2.5-1.5b-q4km
 attack: {type: block_field, qtype: Q4_K}

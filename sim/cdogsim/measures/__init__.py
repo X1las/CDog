@@ -1,4 +1,4 @@
-"""Measures: what gets recorded about the model in each condition (03 §3.3). One measure per file.
+"""Measures: what gets recorded about the model in each condition. One measure per file (README.md).
 
 Shared here: where a measure keeps its clean reference, how it finds a dataset, and the rough cost
 rules behind `cdogsim check`'s time estimate.
@@ -55,7 +55,7 @@ def dataset_findings(name: str) -> list[Finding]:
 
 
 # Rough costs for `check`'s time estimate, fitted to b11516 on the three registered models at 2 and 4 threads
-# (WSL2 on the i7-9750H, 05c §4; within about 30 %). Everything scales with the file size. Doubling the
+# (WSL2 on an i7-9750H; within about 30 %). Everything scales with the file size. Doubling the
 # threads speeds scoring up about 1.6x and generation about 1.4x (it waits on memory).
 
 def load_s(model: config.Model) -> float:

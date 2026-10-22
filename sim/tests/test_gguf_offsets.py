@@ -1,4 +1,4 @@
-"""03 §10 item 1 (sim v1 C5): prove the block bit-addressing. For real Q4_K and Q8_0 blocks, flip every
+"""Prove the block bit-addressing, as sim v1's offset test did. For real Q4_K and Q8_0 blocks, flip every
 addressable bit and check against gguf-py's independent dequantiser that
   (1) exactly one bit of the block changed,
   (2) the weights that changed are among those `weights_affected` claims,
