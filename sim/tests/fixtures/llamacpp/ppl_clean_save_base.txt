@@ -1,0 +1,13 @@
+0.00 minutes
+[1]10.3279,
+
+
+0.00.656.507 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.01.011.751 I cmn          init: llama threadpool init, n_threads = 4
+0.01.011.805 I 
+0.01.011.868 I system_info: n_threads = 4 (n_threads_batch = 4) / 12 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
+0.01.011.953 I perplexity: saving all logits to /home/epitech/.cache/cdogsim/scratch/fixtures/clean.kld
+0.01.011.977 I perplexity: tokenizing the input ..
+0.01.038.962 I perplexity: tokenization took 26.979 ms
+0.01.039.014 I perplexity: calculating perplexity over 1 chunks, n_ctx=512, batch_size=2048, n_seq=4
+0.04.465.489 I perplexity: 3.28 seconds per pass - ETA 0.04.554.323 I Final estimate: PPL = 10.3279 +/- 1.94041

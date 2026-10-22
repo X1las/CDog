@@ -4,8 +4,9 @@ report/*
 !report/report.pdf
 !report/sections/
 vm/.vagrant/
-code/__pycache__/
-code/lib/__pycache__/
+__pycache__/
+*.egg-info/
+.pytest_cache/
 
 # But not these files:
 !.gitignore

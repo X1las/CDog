@@ -1,0 +1,14 @@
+# LF line endings in every checkout, Windows included. The VM runs files from the shared
+# folder, and a shell script with Windows (CRLF) line endings fails there.
+* text=auto eol=lf
+
+# Data is kept byte for byte: never converted (Python's csv module writes CRLF).
+*.csv -text
+sim/data/** -text
+
+*.pdf binary
+*.png binary
+*.jpg binary
+*.gguf binary
+*.gz binary
+*.zip binary

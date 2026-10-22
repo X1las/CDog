@@ -1,0 +1,175 @@
+1465 samples, 53 cells -> exp1_sensitivity\results\plan_standard.csv
+location
+attn_early    208
+attn_late     203
+attn_mid      207
+emb_seen      205
+emb_unseen     25
+ffn_early     207
+ffn_late      204
+ffn_mid       206
+generation trigger: mean KLD > 0.02, plus audit of 1 in 6 of the rest
+clean reference: PPL 7.0414; clean text: ' The sky appears blue because of a phenomenon called Rayleigh scattering. This o'
+1465 planned, 505 already done, 960 to run  [3 workers x 4 threads]
+[10/960] 9.7 samples/min, elapsed 1.0 min, ETA 98 min
+[20/960] 10.4 samples/min, elapsed 1.9 min, ETA 90 min
+[30/960] 10.4 samples/min, elapsed 2.9 min, ETA 90 min
+[40/960] 10.9 samples/min, elapsed 3.7 min, ETA 85 min
+[50/960] 10.8 samples/min, elapsed 4.6 min, ETA 84 min
+[60/960] 11.2 samples/min, elapsed 5.4 min, ETA 80 min
+[70/960] 10.8 samples/min, elapsed 6.5 min, ETA 82 min
+[80/960] 11.1 samples/min, elapsed 7.2 min, ETA 79 min
+[90/960] 10.9 samples/min, elapsed 8.2 min, ETA 80 min
+[100/960] 10.7 samples/min, elapsed 9.3 min, ETA 80 min
+[110/960] 10.8 samples/min, elapsed 10.2 min, ETA 79 min
+[120/960] 10.8 samples/min, elapsed 11.1 min, ETA 78 min
+[130/960] 10.9 samples/min, elapsed 12.0 min, ETA 76 min
+[140/960] 10.8 samples/min, elapsed 12.9 min, ETA 76 min
+[150/960] 10.9 samples/min, elapsed 13.8 min, ETA 74 min
+[160/960] 10.9 samples/min, elapsed 14.7 min, ETA 73 min
+[170/960] 10.8 samples/min, elapsed 15.7 min, ETA 73 min
+[180/960] 10.8 samples/min, elapsed 16.6 min, ETA 72 min
+[190/960] 10.9 samples/min, elapsed 17.4 min, ETA 71 min
+[200/960] 10.9 samples/min, elapsed 18.3 min, ETA 70 min
+[210/960] 10.9 samples/min, elapsed 19.3 min, ETA 69 min
+[220/960] 10.9 samples/min, elapsed 20.2 min, ETA 68 min
+[230/960] 10.8 samples/min, elapsed 21.4 min, ETA 68 min
+[240/960] 10.7 samples/min, elapsed 22.3 min, ETA 67 min
+[250/960] 10.7 samples/min, elapsed 23.3 min, ETA 66 min
+[260/960] 10.8 samples/min, elapsed 24.2 min, ETA 65 min
+[270/960] 10.8 samples/min, elapsed 25.1 min, ETA 64 min
+[280/960] 10.8 samples/min, elapsed 26.0 min, ETA 63 min
+[290/960] 10.7 samples/min, elapsed 27.0 min, ETA 62 min
+[300/960] 10.7 samples/min, elapsed 28.1 min, ETA 62 min
+[310/960] 10.7 samples/min, elapsed 29.1 min, ETA 61 min
+[320/960] 10.7 samples/min, elapsed 30.0 min, ETA 60 min
+[330/960] 10.7 samples/min, elapsed 30.9 min, ETA 59 min
+[340/960] 10.7 samples/min, elapsed 31.9 min, ETA 58 min
+[350/960] 10.6 samples/min, elapsed 32.9 min, ETA 57 min
+[360/960] 10.7 samples/min, elapsed 33.8 min, ETA 56 min
+[370/960] 10.6 samples/min, elapsed 35.0 min, ETA 56 min
+[380/960] 10.6 samples/min, elapsed 35.8 min, ETA 55 min
+[390/960] 10.6 samples/min, elapsed 36.9 min, ETA 54 min
+[400/960] 10.6 samples/min, elapsed 37.8 min, ETA 53 min
+[410/960] 10.6 samples/min, elapsed 38.8 min, ETA 52 min
+[420/960] 10.6 samples/min, elapsed 39.6 min, ETA 51 min
+[430/960] 10.6 samples/min, elapsed 40.6 min, ETA 50 min
+[440/960] 10.6 samples/min, elapsed 41.5 min, ETA 49 min
+[450/960] 10.6 samples/min, elapsed 42.3 min, ETA 48 min
+[460/960] 10.6 samples/min, elapsed 43.3 min, ETA 47 min
+[470/960] 10.6 samples/min, elapsed 44.2 min, ETA 46 min
+[480/960] 10.6 samples/min, elapsed 45.2 min, ETA 45 min
+[490/960] 10.6 samples/min, elapsed 46.2 min, ETA 44 min
+[500/960] 10.6 samples/min, elapsed 47.2 min, ETA 43 min
+[510/960] 10.6 samples/min, elapsed 48.2 min, ETA 42 min
+[520/960] 10.6 samples/min, elapsed 49.2 min, ETA 42 min
+[530/960] 10.6 samples/min, elapsed 50.2 min, ETA 41 min
+[540/960] 10.5 samples/min, elapsed 51.2 min, ETA 40 min
+[550/960] 10.5 samples/min, elapsed 52.2 min, ETA 39 min
+[560/960] 10.5 samples/min, elapsed 53.1 min, ETA 38 min
+[570/960] 10.5 samples/min, elapsed 54.1 min, ETA 37 min
+[580/960] 10.5 samples/min, elapsed 55.1 min, ETA 36 min
+[590/960] 10.5 samples/min, elapsed 56.0 min, ETA 35 min
+[600/960] 10.5 samples/min, elapsed 56.9 min, ETA 34 min
+[610/960] 10.5 samples/min, elapsed 57.9 min, ETA 33 min
+[620/960] 10.5 samples/min, elapsed 58.9 min, ETA 32 min
+[630/960] 10.5 samples/min, elapsed 60.0 min, ETA 31 min
+[640/960] 10.5 samples/min, elapsed 60.9 min, ETA 30 min
+[650/960] 10.5 samples/min, elapsed 61.9 min, ETA 30 min
+[660/960] 10.5 samples/min, elapsed 62.9 min, ETA 29 min
+[670/960] 10.5 samples/min, elapsed 63.8 min, ETA 28 min
+[680/960] 10.5 samples/min, elapsed 64.9 min, ETA 27 min
+[690/960] 10.5 samples/min, elapsed 65.7 min, ETA 26 min
+[700/960] 10.5 samples/min, elapsed 66.5 min, ETA 25 min
+[710/960] 10.5 samples/min, elapsed 67.5 min, ETA 24 min
+[720/960] 10.5 samples/min, elapsed 68.3 min, ETA 23 min
+[730/960] 10.5 samples/min, elapsed 69.4 min, ETA 22 min
+[740/960] 10.5 samples/min, elapsed 70.3 min, ETA 21 min
+[750/960] 10.5 samples/min, elapsed 71.3 min, ETA 20 min
+[760/960] 10.5 samples/min, elapsed 72.4 min, ETA 19 min
+[770/960] 10.5 samples/min, elapsed 73.3 min, ETA 18 min
+[780/960] 10.5 samples/min, elapsed 74.4 min, ETA 17 min
+[790/960] 10.5 samples/min, elapsed 75.4 min, ETA 16 min
+[800/960] 10.5 samples/min, elapsed 76.4 min, ETA 15 min
+[810/960] 10.5 samples/min, elapsed 77.3 min, ETA 14 min
+[820/960] 10.5 samples/min, elapsed 78.3 min, ETA 13 min
+[830/960] 10.5 samples/min, elapsed 79.3 min, ETA 12 min
+[840/960] 10.5 samples/min, elapsed 80.3 min, ETA 11 min
+[850/960] 9.5 samples/min, elapsed 89.0 min, ETA 12 min
+[860/960] 9.5 samples/min, elapsed 90.5 min, ETA 11 min
+[870/960] 9.5 samples/min, elapsed 91.3 min, ETA 9 min
+[880/960] 9.5 samples/min, elapsed 92.2 min, ETA 8 min
+[890/960] 9.6 samples/min, elapsed 93.1 min, ETA 7 min
+[900/960] 9.6 samples/min, elapsed 94.1 min, ETA 6 min
+[910/960] 9.6 samples/min, elapsed 95.2 min, ETA 5 min
+[920/960] 9.6 samples/min, elapsed 96.2 min, ETA 4 min
+[930/960] 9.6 samples/min, elapsed 97.3 min, ETA 3 min
+[940/960] 9.6 samples/min, elapsed 98.4 min, ETA 2 min
+[950/960] 9.5 samples/min, elapsed 99.6 min, ETA 1 min
+[960/960] 9.5 samples/min, elapsed 100.9 min, ETA 0 min
+{
+  "n_main": 1440,
+  "n_cells": 48,
+  "min_n_per_cell": 30,
+  "floor_early": 0.005408,
+  "floor_last_layer": 0.000359,
+  "audit": {
+    "n_audited": 237,
+    "n_gibberish": 0,
+    "max_kld_audited": 0.014261,
+    "n_diverged": 185
+  },
+  "cells_catastrophic_ge_50pct": [
+    "d.b14",
+    "dmin.b14"
+  ],
+  "cells_at_floor_only": [
+    "d.b0",
+    "d.b1",
+    "d.b2",
+    "d.b3",
+    "d.b4",
+    "d.b5",
+    "d.b6",
+    "d.b7",
+    "d.b8",
+    "d.b9",
+    "d.b10",
+    "d.b11",
+    "dmin.b0",
+    "dmin.b1",
+    "dmin.b2",
+    "dmin.b3",
+    "dmin.b4",
+    "dmin.b5",
+    "dmin.b6",
+    "dmin.b7",
+    "dmin.b8",
+    "dmin.b9",
+    "dmin.b10",
+    "dmin.b15",
+    "sc.b0",
+    "sc.b1",
+    "sc.b2",
+    "sc.b3",
+    "sc.b4",
+    "sc.b5",
+    "m.b0",
+    "m.b1",
+    "m.b2",
+    "m.b3",
+    "m.b4",
+    "m.b5",
+    "qs.b0",
+    "qs.b1",
+    "qs.b2",
+    "qs.b3"
+  ]
+}
+        bytes  p_cata_per_byte  p_above_floor_per_byte  mean_log10kld  share_of_block_bytes  share_of_catastrophic_flips
+region                                                                                                                  
+hdr         4         0.053125                0.130208      -2.004135              0.027778                          1.0
+scales     12         0.000000                0.000000      -2.329952              0.083333                          0.0
+qs        128         0.000000                0.000000      -2.334316              0.888889                          0.0
+wrote C:\Users\_\Documents\RUC-advanced_project\sim\exp1_sensitivity\results\analysis_standard
+standard exit 0

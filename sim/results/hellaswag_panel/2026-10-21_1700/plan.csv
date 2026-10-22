@@ -1,0 +1,7 @@
+sample_key,condition,seed,baseline,location,role,layer,abs_offset,bit_in_byte,direction,attack.field,attack.bit,attack.block,attack.tensor,attack.j,attack.qs_byte,attack.qs_hi
+dmin.b14#000,dmin.b14,0,False,attn_mid,attn_q,17,609577491,6,0to1,dmin,14,5575,blk.17.attn_q.weight,,,
+d.b14#002,d.b14,2,False,emb_seen,token_embd,-1,224956785,6,0to1,d,14,191437,token_embd.weight,,,
+dmin.b14#001,dmin.b14,1,False,attn_early,attn_output,7,1054895891,6,0to1,dmin,14,3799,blk.7.attn_output.weight,,,
+d.b14#000,d.b14,0,False,ffn_late,ffn_gate,23,789874145,6,0to1,d,14,44828,blk.23.ffn_gate.weight,,,
+d.b14#001,d.b14,1,False,ffn_early,ffn_up,5,991809025,6,0to1,d,14,37582,blk.5.ffn_up.weight,,,
+dmin.b14#002,dmin.b14,2,False,attn_late,attn_output,23,799918547,6,0to1,dmin,14,5475,blk.23.attn_output.weight,,,

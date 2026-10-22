@@ -1,0 +1,36 @@
+{
+  "plan": "exp1_sensitivity/results/plan_headline.csv",
+  "name": "headline",
+  "args": {
+    "plan": "exp1_sensitivity/results/plan_headline.csv",
+    "name": "headline",
+    "model": "main",
+    "workers": 3,
+    "threads": 4,
+    "ctx": 512,
+    "chunks": 1,
+    "limit": 0,
+    "max_minutes": 0.0,
+    "retry_failed": false,
+    "gen_kld": null,
+    "audit_every": 6
+  },
+  "llama_cpp_commit": "d4d82d67f48bb8f51e9a3518063e49d9ee54f58b",
+  "model": {
+    "name": "qwen2.5-1.5b-instruct-q4_k_m",
+    "file": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+    "url": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/91cad51170dc346986eccefdc2dd33a9da36ead9/qwen2.5-1.5b-instruct-q4_k_m.gguf",
+    "hf_repo": "Qwen/Qwen2.5-1.5B-Instruct-GGUF",
+    "hf_revision": "91cad51170dc346986eccefdc2dd33a9da36ead9",
+    "sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+    "size": 1117320736,
+    "purpose": "primary model for EXP-0/EXP-1 (68% of bytes are Q4_K; attention, FFN and embedding all covered)."
+  },
+  "clean_ppl": 7.0414,
+  "gen_kld_threshold": 0.02,
+  "python": "3.13.1",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "last_run_minutes": 155.52123332420985,
+  "last_run_samples": 840,
+  "finished": "2026-10-09T14:06:28"
+}

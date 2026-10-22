@@ -1,0 +1,18 @@
+# sim v1 found `dmin` bit 13 catastrophic in 2 of 30 flips (standard) but 42 of 140 (headline), and
+# blamed the share of attn_output blocks in each sample. Dealing the flips over tensor roles
+# gives every role the same share, so the role effect is measured instead of mixed in. `d` bit 13 is the
+# comparison. Roles without Q4_K blocks in this model are skipped; `cdogsim plan` shows the deal.
+description: Does a flip of dmin bit 13 do more damage in some tensor roles than in others?
+model: qwen2.5-1.5b-q4km
+attack: {type: block_field, qtype: Q4_K}
+measures:
+  weight_delta: {}
+  kld: {}
+  fluency: {only_if_kld_above: 0.02, audit_every: 6}
+sweep:
+  design: sampled
+  seed: 20261009
+  cells: {field: [dmin, d], bit: [13]}
+  strata: role
+  locations: [attn_q, attn_k, attn_v, attn_output, ffn_gate, ffn_up, ffn_down, emb_seen]
+  k: 240                            # 30 per role

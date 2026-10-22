@@ -1,6 +1,8 @@
 # Running the bit-flip experiments
 
-Seven experiment scripts live in `code/`, one per testing case. Each is a thin
+> **Note (sim-framework merge):** `vm/` now builds a Debian 13 VM without Ollama, so these scripts no longer run in it; they need the old `cdog-sandbox` VM from an earlier checkout. The same experiments run in the new VM with `sim/` ([sim/README.md](sim/README.md)).
+
+Five experiment scripts live in `code/`, one per testing case. Each is a thin
 CLI entry point - all logic lives in `code/lib/`, so you can read exactly
 what a run does by reading the matching `lib/*_experiment.py` module.
 

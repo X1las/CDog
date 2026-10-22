@@ -1,0 +1,11 @@
+# The program that runs the model. One backend so far: llama.cpp.
+# Changing `release` invalidates every number measured before: re-run `cdogsim doctor` and the committed simulations.
+llamacpp:
+  release: b11516           # = commit d4d82d6, the version behind sim v1's EXP-0/1 numbers
+  sha256: 8fd844c411fd56475215238a7a12e6510420dbfd963c8d76f84663dafb6557c8
+  flags: [-lm, none, --no-repack, --no-warmup]
+  temperature: 0.0
+  seed: 42
+  n_predict: 220
+  thinking: false
+  timeout_s: 300

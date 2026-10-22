@@ -1,0 +1,308 @@
+{
+  "$defs": {
+    "AttackSpec": {
+      "additionalProperties": true,
+      "properties": {
+        "type": {
+          "description": "Which bits get flipped: random_bits, float_field or block_field",
+          "title": "Type",
+          "type": "string"
+        },
+        "where": {
+          "default": "file",
+          "description": "file = flip a scratch copy on disk; live = flip the running process's RAM (planned)",
+          "title": "Where",
+          "type": "string"
+        },
+        "tensors": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Regex on tensor names: only matching tensors are attacked. Try it with `cdogsim tensors`",
+          "title": "Tensors"
+        },
+        "exercised_only": {
+          "default": true,
+          "description": "Skip tensors that text measures never run (v.*, mtp.*): flips there can't change any measured output",
+          "title": "Exercised Only",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "AttackSpec",
+      "type": "object"
+    },
+    "BlockSpec": {
+      "additionalProperties": true,
+      "properties": {
+        "type": {
+          "description": "Registered name of the block",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "BlockSpec",
+      "type": "object"
+    },
+    "Cells": {
+      "additionalProperties": false,
+      "description": "The (field, bit) cells a sampled sweep varies.",
+      "properties": {
+        "field": {
+          "description": "Block fields to vary, e.g. [d, dmin, scales, mins, quants]",
+          "items": {
+            "type": "string"
+          },
+          "title": "Field",
+          "type": "array"
+        },
+        "bit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            }
+          ],
+          "default": "all",
+          "description": "`all` = every bit of each field, or a list of bit indices",
+          "title": "Bit"
+        }
+      },
+      "required": [
+        "field"
+      ],
+      "title": "Cells",
+      "type": "object"
+    },
+    "Controls": {
+      "additionalProperties": false,
+      "description": "Flips that should do nothing: one bucket, a few cells, their own draw count.",
+      "properties": {
+        "bucket": {
+          "default": "emb_unseen",
+          "description": "The control location (its flips must not reach the measured path)",
+          "title": "Bucket",
+          "type": "string"
+        },
+        "cells": {
+          "description": "Control cells as `field.bNN`, e.g. [d.b14, dmin.b14, quants.b03]",
+          "items": {
+            "type": "string"
+          },
+          "title": "Cells",
+          "type": "array"
+        },
+        "k": {
+          "default": 10,
+          "description": "Draws per control cell",
+          "minimum": 0,
+          "title": "K",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "cells"
+      ],
+      "title": "Controls",
+      "type": "object"
+    },
+    "Sweep": {
+      "additionalProperties": true,
+      "description": "What varies between conditions. `design: grid` (default): every combination of the listed value\nlists, `seeds` times; each other key is a parameter path such as `attack.num_flips`. `arms` runs named\nvariants side by side, each with its own values. `design: sampled` (the balanced plan of sim v1): draw\n`k` flips per (field, bit) cell, dealing locations evenly.",
+      "properties": {
+        "design": {
+          "default": "grid",
+          "description": "grid = every combination; sampled = v1's balanced draw",
+          "enum": [
+            "grid",
+            "sampled"
+          ],
+          "title": "Design",
+          "type": "string"
+        },
+        "seed": {
+          "default": 0,
+          "description": "Base seed. A condition's draw depends only on it and the condition's key",
+          "title": "Seed",
+          "type": "integer"
+        },
+        "baseline_every": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "const": "round",
+              "type": "string"
+            }
+          ],
+          "default": 0,
+          "description": "Insert a clean-baseline condition after every N conditions (0 = never; grid `round` = after each seed's conditions), so host drift shows",
+          "title": "Baseline Every"
+        },
+        "seeds": {
+          "default": 1,
+          "description": "grid: repeats of each combination, each with its own random draw",
+          "minimum": 1,
+          "title": "Seeds",
+          "type": "integer"
+        },
+        "arms": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "grid: named variants run side by side, e.g. a random and a targeted attack. Each maps parameter paths to a value (fixed in that arm) or a list (swept in it); the other sweep keys apply to every arm",
+          "title": "Arms"
+        },
+        "cells": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Cells"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "sampled: the (field, bit) cells to vary"
+        },
+        "strata": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          ],
+          "default": "location",
+          "description": "sampled: deal over `location` buckets (v1), tensor `role`, or `layer` (one bucket per layer: L00, L01, ...)",
+          "title": "Strata"
+        },
+        "locations": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "sampled: which location buckets to use (default: all seen buckets)",
+          "title": "Locations"
+        },
+        "deal": {
+          "default": "balanced",
+          "description": "sampled: balanced = locations round-robin per cell; full = every cell x location",
+          "enum": [
+            "balanced",
+            "full"
+          ],
+          "title": "Deal",
+          "type": "string"
+        },
+        "k": {
+          "default": 30,
+          "description": "sampled: draws per cell",
+          "minimum": 1,
+          "title": "K",
+          "type": "integer"
+        },
+        "controls": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Controls"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "sampled: control cells in a bucket whose flips should do nothing"
+        }
+      },
+      "title": "Sweep",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "description": {
+      "description": "The question this simulation answers, in one sentence",
+      "title": "Description",
+      "type": "string"
+    },
+    "model": {
+      "description": "A name from configs/models.yaml",
+      "title": "Model",
+      "type": "string"
+    },
+    "backend": {
+      "$ref": "#/$defs/BlockSpec",
+      "description": "A name from configs/backends.yaml; other keys override that entry for this simulation"
+    },
+    "method": {
+      "$ref": "#/$defs/BlockSpec",
+      "description": "The steps of one condition"
+    },
+    "attack": {
+      "$ref": "#/$defs/AttackSpec",
+      "description": "Which bits get flipped, and where"
+    },
+    "measures": {
+      "additionalProperties": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "description": "What gets recorded: measure name -> its parameters, run in this order",
+      "minProperties": 1,
+      "title": "Measures",
+      "type": "object"
+    },
+    "sweep": {
+      "$ref": "#/$defs/Sweep",
+      "description": "What varies between conditions"
+    }
+  },
+  "required": [
+    "description",
+    "model",
+    "attack",
+    "measures"
+  ],
+  "title": "Simulation",
+  "type": "object"
+}

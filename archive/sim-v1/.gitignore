@@ -1,0 +1,9 @@
+# regenerable (exp0_harness/setup.py rebuilds / re-downloads from pins.json)
+.venv/
+third_party/
+models/
+data/
+scratch/
+__pycache__/
+*.pyc
+# keep: lib/, exp*/, results/*.csv|json|md|png, pins.json, requirements*.txt, ENVIRONMENT.*, README.md, ai_usage.md

@@ -1,0 +1,106 @@
+"""The runner writes the run folder, resumes, and records failures as rows."""
+import csv
+import gzip
+import json
+
+import pandas as pd
+import pytest
+
+from cdogsim import report, runner
+
+
+def rows_of(run_dir):
+    with open(run_dir / "rows.csv", newline="", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+def test_run_writes_the_run_folder(fakes, sim_file):
+    out = runner.run(sim_file(), [], "standard", log=lambda s: None)
+    d = out.run_dir
+    assert out.ran == 4 and out.failed == 0 and not out.stopped
+    assert {p.name for p in d.iterdir()} >= {"config.yaml", "environment.json", "plan.csv", "rows.csv", "manifests"}
+    rows = rows_of(d)
+    assert sorted(r["sample_key"] for r in rows) == ["num_flips=1#00", "num_flips=1#01", "num_flips=4#00", "num_flips=4#01"]
+    assert all(r["status"] == "ok" for r in rows)
+    assert {r["sample_key"]: r["n_flips"] for r in rows}["num_flips=4#01"] == "4"
+    assert {r["worker"] for r in rows} == {"0", "1"}  # standard: 2 workers
+    env = json.loads((d / "environment.json").read_text())
+    assert env[0]["model"]["sha256_ok"] and env[0]["conditions_run"] == 4 and env[0]["profile"]["name"] == "standard"
+    with gzip.open(d / "manifests" / "num_flips=4#00.jsonl.gz", "rt") as f:
+        assert len(f.read().splitlines()) == 4
+
+
+def test_draws_repeat_across_runs(fakes, sim_file):
+    a = runner.run(sim_file(), [], "standard", log=lambda s: None)
+    b = runner.run(sim_file(), [], "standard", new=True, log=lambda s: None)
+    assert a.run_dir != b.run_dir
+    key = lambda d: {r["sample_key"]: r["first_offset"] for r in rows_of(d)}
+    assert key(a.run_dir) == key(b.run_dir)
+
+
+def test_resume_skips_finished_conditions(fakes, sim_file):
+    first = runner.run(sim_file(), [], "low", limit=1, log=lambda s: None)
+    assert first.ran == 1
+    second = runner.run(sim_file(), [], "low", log=lambda s: None)
+    assert second.run_dir == first.run_dir and second.already_done == 1 and second.ran == 3
+    third = runner.run(sim_file(), [], "low", log=lambda s: None)
+    assert third.ran == 0
+    assert len(rows_of(first.run_dir)) == 4
+    assert len(json.loads((first.run_dir / "environment.json").read_text())) == 3  # one record per session
+
+
+def test_a_different_config_gets_a_new_folder(fakes, sim_file):
+    a = runner.run(sim_file(), [], "low", log=lambda s: None)
+    b = runner.run(sim_file(), ["measures.fake_score.scale=2"], "low", log=lambda s: None)
+    assert a.run_dir != b.run_dir
+
+
+def test_errors_are_rows_and_retry_failed_reruns_them(fakes, sim_file):
+    out = runner.run(sim_file(method={"type": "fake_method", "fail": ["num_flips=4#00"]}), [], "low", log=lambda s: None)
+    assert out.ran == 4 and out.failed == 1 and not out.stopped
+    failed = [r for r in rows_of(out.run_dir) if r["status"] == "error"]
+    assert len(failed) == 1 and failed[0]["error"] == "RuntimeError: asked to fail"
+    again = runner.run(sim_file(method={"type": "fake_method", "fail": ["num_flips=4#00"]}), [], "low",
+                       retry_failed=True, log=lambda s: None)
+    assert again.ran == 1 and len(rows_of(out.run_dir)) == 5  # append-only: the retry adds a row
+
+
+def test_redo_reruns_named_conditions(fakes, sim_file):
+    out = runner.run(sim_file(), [], "low", log=lambda s: None)
+    again = runner.run(sim_file(), [], "low", redo=["num_flips=1#01"], log=lambda s: None)
+    assert again.run_dir == out.run_dir and again.ran == 1 and again.already_done == 3
+    keys = [r["sample_key"] for r in rows_of(out.run_dir)]
+    assert len(keys) == 5 and keys[-1] == "num_flips=1#01"   # appended; the report keeps the last row of a key
+    with pytest.raises(runner.RunError, match="not in this run's plan"):
+        runner.run(sim_file(), [], "low", redo=["num_flips=9#00"], log=lambda s: None)
+
+
+def test_three_errors_in_a_row_stop_the_run(fakes, sim_file):
+    out = runner.run(sim_file(method={"type": "fake_method", "fail": ["#"]}), [], "low", log=lambda s: None)
+    assert out.ran == 3 and "3 conditions in a row" in out.stopped
+
+
+def test_a_new_column_widens_the_header(fakes, sim_file):
+    out = runner.run(sim_file(method={"type": "fake_method", "extra_column": True}), [], "low", log=lambda s: None)
+    df = pd.read_csv(out.run_dir / "rows.csv")
+    assert len(df) == 4 and "late_column" in df.columns
+    assert df.late_column.notna().sum() == 2
+
+
+def test_baselines_run_without_flips(fakes, sim_file):
+    out = runner.run(sim_file(sweep={"attack.num_flips": [2], "seeds": 2, "baseline_every": 1}), [], "low", log=lambda s: None)
+    rows = {r["sample_key"]: r for r in rows_of(out.run_dir)}
+    assert rows["baseline#001"]["n_flips"] == "0" and rows["num_flips=2#00"]["n_flips"] == "2"
+
+
+def test_check_refusal_stops_run(fakes, sim_file):
+    with pytest.raises(runner.RunError, match="no attack named"):
+        runner.run(sim_file(attack={"type": "nope", "where": "fake"}), [], "low", log=lambda s: None)
+
+
+def test_report_and_latest(fakes, sim_file):
+    out = runner.run(sim_file(), [], "tiny", log=lambda s: None)
+    text = report.summarise(runner.resolve_run_dir(out.run_dir.parent / "latest"))
+    assert "4 of 4 conditions done: 4 ok" in text and "Smoke-only" in text
+    assert "| num_flips=4 | 2 | 2 |" in text  # condition, n, ok
+    assert report.report("fake_sim").name == "summary.md"

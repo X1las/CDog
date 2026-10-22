@@ -1,0 +1,94 @@
+{
+  "generated": "2026-10-09T15:19:53+0200",
+  "llama_cpp": {
+    "commit": "d4d82d67f48bb8f51e9a3518063e49d9ee54f58b",
+    "commit_date": "2026-10-09T08:04:09+02:00",
+    "version": "version: 0.6.0-dev (build 1, commit d4d82d6) | built with MSVC 19.44.35213.0 for Windows AMD64"
+  },
+  "build": {
+    "compiler": "Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35213 for x64",
+    "cmake_flags": {
+      "CMAKE_BUILD_TYPE": "Release",
+      "GGML_NATIVE": "OFF",
+      "GGML_AVX": "ON",
+      "GGML_AVX2": "ON",
+      "GGML_FMA": "ON",
+      "GGML_F16C": "ON",
+      "GGML_BMI2": "ON",
+      "GGML_AVX512": "OFF",
+      "GGML_CUDA": "OFF",
+      "GGML_OPENMP": "ON",
+      "GGML_CPU_REPACK": "ON",
+      "GGML_LLAMAFILE": "ON",
+      "BUILD_SHARED_LIBS": "OFF"
+    }
+  },
+  "host": {
+    "os": "Windows-11-10.0.26200-SP0",
+    "cpu": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz",
+    "logical_cpus": 12,
+    "ram_gb": 31.9,
+    "python": "3.13.1",
+    "numpy": "2.5.3"
+  },
+  "models": {
+    "main": {
+      "file": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+      "size": 1117320736,
+      "sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+      "source": "Qwen/Qwen2.5-1.5B-Instruct-GGUF@91cad51170dc346986eccefdc2dd33a9da36ead9",
+      "purpose": "primary model for EXP-0/EXP-1 (68% of bytes are Q4_K; attention, FFN and embedding all covered).",
+      "n_layers": 28,
+      "tied_embeddings": false,
+      "bytes_by_quant": {
+        "Q6_K": 354009600,
+        "Q4_K": 756781056,
+        "F32": 579584
+      },
+      "q4k_share": 0.6773,
+      "q4k_blocks": 5255424
+    },
+    "smoke": {
+      "file": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+      "size": 491400032,
+      "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+      "source": "Qwen/Qwen2.5-0.5B-Instruct-GGUF@9217f5db79a29953eb74d5343926648285ec7e67",
+      "purpose": "pipeline smoke tests only. NOT scientifically valid: only 12 ffn_down tensors are Q4_K (hidden size 896 is not a multiple of 256, so llama.cpp fell back to Q5_0/Q8_0/Q6_K).",
+      "n_layers": 24,
+      "tied_embeddings": false,
+      "bytes_by_quant": {
+        "Q8_0": 146105344,
+        "Q5_0": 266742784,
+        "F32": 286208,
+        "Q6_K": 42900480,
+        "Q4_K": 29417472
+      },
+      "q4k_share": 0.0599,
+      "q4k_blocks": 204288
+    }
+  },
+  "datasets": {
+    "wikitext2": {
+      "file": "wikitext-2-raw-v1.zip",
+      "sha256": "ef7edb566e3e2b2d31b29c1fdb0c89a4cc683597484c3dc2517919c615435a11",
+      "source": "https://huggingface.co/datasets/ggml-org/ci/resolve/main/wikitext-2-raw-v1.zip"
+    },
+    "hellaswag": {
+      "file": "hellaswag_val_full.txt",
+      "sha256": "d572539320eb2050e858ca34b495bbe2103e3b3f1391a9c3bcdf215b0bb93bd1",
+      "source": "https://raw.githubusercontent.com/klosax/hellaswag_text_data/main/hellaswag_val_full.txt"
+    }
+  },
+  "runtime": {
+    "llama_args_common": "-lm none --no-repack --no-warmup",
+    "system_info": "cmn          init: llama threadpool init, n_threads = 6 system_info: n_threads = 6 (n_threads_batch = 6) / 12 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 |",
+    "eval_ctx": 512,
+    "eval_chunks": 1,
+    "eval_text": "data/eval_wiki.txt = first 60000 bytes of wikitext-2 test, cut at a line boundary",
+    "generation": "llama-completion -n 48 --temp 0 --top-k 1 -s 1 -no-cnv; Qwen2.5 has no thinking mode",
+    "threads": "results are bit-identical for 1/4/6/12 threads (exp0 noise_floor.py)",
+    "mmap_policy": "-lm none (weights read into writable anonymous memory; no mmap)",
+    "repack": "--no-repack: Q4_K blocks stay in GGUF layout in RAM (stride 144 B)",
+    "gpu": "none (CPU backend only)"
+  }
+}

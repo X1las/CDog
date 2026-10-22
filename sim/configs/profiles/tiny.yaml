@@ -1,0 +1,6 @@
+# Machine size "tiny": models up to ~0.5 GB, smoke runs only.
+vm_cores: 1
+vm_ram_gb: 1
+workers: 1
+threads: 1
+smoke_only: true

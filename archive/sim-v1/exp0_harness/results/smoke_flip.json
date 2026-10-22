@@ -1,0 +1,20 @@
+{
+  "tensor": "blk.14.ffn_up.weight",
+  "block": 26880,
+  "field": "d",
+  "bit": 14,
+  "abs_offset": 520668705,
+  "bit_in_byte": 6,
+  "byte_old": 8,
+  "byte_new": 72,
+  "clean_ppl": 7.0414,
+  "flipped_ppl": 16925301.059706,
+  "mean_kld": 14.834214,
+  "same_top_p": 0.392,
+  "generation": "factsfacts\u7b2cfactsfacts\u7b2c\u7b2c\u7b2cfacts\u7b2c STATS\u7b2cfacts\u7b2cfacts\u7b2cfacts\u7b2cfacts\u7b2c STATS\u7b2cfacts\u7b2c\u7b2c\r\\n\r\\n\u7b2cfactsfactsfactsfactsfactsfactsfacts\u7b2cfa",
+  "gibberish": 1.0,
+  "address_exactly_one_bit": true,
+  "repeatable_bit_for_bit": true,
+  "large_effect": true,
+  "PASS": true
+}
