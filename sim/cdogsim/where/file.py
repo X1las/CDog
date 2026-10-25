@@ -30,6 +30,9 @@ class FileWhere(Where):
             self._write_back(json.loads(self.journal.read_text()))
             self.journal.unlink()
         self._fh = open(self.scratch, "r+b")
+        if not self.verify_clean():
+            self.close()
+            raise RuntimeError(f"scratch copy {self.scratch} differs from {self.pristine}; delete it and retry")
 
     def _write_back(self, patch) -> None:
         """Restore each (offset, old byte), applied in reverse so a byte flipped twice ends up original."""
