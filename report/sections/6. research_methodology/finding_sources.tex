@@ -1,1 +1,74 @@
 \subsection{Finding Sources}
+\label{FindingSources}
+
+This subsection describes how we search for, verify and select the sources used in this report. The same procedure applies to every literature search in the project, both those already carried out and those still to come, so it is described in general terms rather than through any single search.
+
+\paragraph{Defining the question first.}
+Each search starts from one of the sub-questions in Section~\ref{sub_questions}. Before searching, we write down what a relevant source must show, the period of interest, the types of AI model covered, and the meaning of any term that could change the outcome. For example, ``a real attack'' can mean a laboratory demonstration on real hardware, or only an incident with an actual attacker and an actual victim; the two readings lead to very different results. Recent work (2023 onwards) is searched first, since the field moves quickly, while older founding papers are kept when they remain the standard reference. Fixing these criteria in advance keeps the selection consistent and prevents them from shifting to fit whatever is found.
+
+\paragraph{Splitting the search into themes.}
+A broad question is divided into themes that do not overlap, and each theme is searched on its own. A typical split is: incident databases and press coverage; the hardware side (memory and fault-injection attacks); and model files, the software supply chain and the academic literature. Each theme can then be covered in depth, and where two themes meet, their results can be compared with each other.
+
+\paragraph{Types of sources.}
+We search across the following kinds of documents:
+\begin{itemize}
+    \item peer-reviewed papers from security and machine-learning venues (such as USENIX Security, IEEE S\&P, ACM CCS and ICML), and their preprints on arXiv;
+    \item surveys and systematisation-of-knowledge (SoK) papers, which cover many attacks at once and often comment on how realistic they are;
+    \item official and institutional documents, such as those of NIST, ENISA, MITRE and OWASP;
+    \item vendor security advisories and CVE records;
+    \item primary incident reports written by the organisations involved, and independent investigations of those incidents;
+    \item AI incident databases (Table~\ref{tab:databases_searched});
+    \item security press and specialist blogs, which are used to find leads and dates but never as the only basis for a claim.
+\end{itemize}
+
+\paragraph{Search techniques.}
+We run keyword searches on general search engines and academic indexes, phrasing each query in several ways and adding recent years or event names to reach new material. Relevant papers are then used as starting points: their references are followed backwards, later papers citing them are followed forwards, and press articles are traced back to the advisory and the paper they report on. The ethics and disclosure sections of attack papers are read with particular care, as they state whether an experiment affected real users or systems. Where an incident database publishes its data, we download the full dataset and search its complete text for keywords, rather than relying on the website's search function, which can miss entries or ignore some fields.
+
+\paragraph{Verification.}
+A source is only used once we have opened it at its original location (publisher, conference proceedings, DOI, arXiv or official page) and confirmed its title, authors, venue, year and whether it was peer-reviewed. Quotations are taken from the original document, with page numbers. Information seen only second-hand, for example in a search-result summary or in an article quoting another source, is marked as unverified until the primary source has been read. When sources disagree, we prefer the primary source and curated catalogues over secondary summaries, and we record the disagreement.
+
+\paragraph{Assessing each source.}
+Every source we keep is rated on its relevance to the sub-questions (high, medium or low) and on its quality (peer-reviewed paper, preprint, official document, or industry and press material). Sources that report an attack also receive one of the following evidence levels:
+\begin{itemize}
+    \item \textbf{Confirmed in the wild:} a real attack, with a real attacker and a real victim.
+    \item \textbf{Alleged or unverified:} a claim that an attack happened, without supporting evidence.
+    \item \textbf{Absence statement:} an authoritative source stating that no such attack has been observed.
+    \item \textbf{Laboratory demonstration on real hardware:} the attack works on physical hardware, but nobody outside the experiment was affected.
+    \item \textbf{Simulation:} the effect is reproduced in software, for example by flipping bits programmatically.
+    \item \textbf{Related, different mechanism:} a real incident that was not caused by the mechanism under study, or a bit-flip that happened by accident rather than through an attack.
+\end{itemize}
+
+\paragraph{Recording negative results.}
+Queries and databases that return nothing relevant are logged with the date of the search. When this report states that something has not been observed, these empty results form part of the evidence, together with explicit statements from authoritative sources that no case is known.
+
+\paragraph{Storing and updating sources.}
+Open-access documents are downloaded and stored with a short reading note for each source. Duplicate files are removed by comparing their checksums, and every cited source receives an entry in the bibliography. Since a search only reflects what was public on the day it was run, each search is dated, and when a known upcoming event could change a conclusion (such as the release of attack code), a date for checking again is recorded.
+
+\paragraph{Limitations.}
+Some documents could not be read, because they were behind a paywall or because the website refused automated access. Our searches were mostly carried out in English, with a smaller number in French and German. Finally, absence from the public record does not prove that an attack never happened: it only shows that none has been disclosed.
+
+% Add a row for each new database searched, with its version or size on the day of the search.
+\begin{table}[H]
+    \centering
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{|p{3.2cm}|p{4.6cm}|p{3.4cm}|p{3.4cm}|}
+        \hline
+        \raggedright\textbf{Database (maintainer)} & \raggedright\textbf{Content} & \raggedright\textbf{How it was searched} & \raggedright\textbf{Version or size} \tabularnewline
+        \hline
+        \raggedright MITRE ATLAS (MITRE) & \raggedright Case studies of attacks on AI systems, each labelled as a real incident or as an exercise & \raggedright Full-text search of the downloaded data release & \raggedright Release 2026.09 \tabularnewline
+        \hline
+        \raggedright AI Incident Database (Responsible AI Collaborative) & \raggedright Incidents of harm involving AI, with the press reports that describe them & \raggedright Full-text search of a downloaded snapshot & \raggedright Snapshot of 12 October 2026: 1,736 incidents, 7,920 reports \tabularnewline
+        \hline
+        \raggedright AIAAIC Repository (AIAAIC) & \raggedright Incidents and controversies involving AI, algorithms and automation & \raggedright Full-text search of the exported spreadsheet & \raggedright 2,260 incidents (October 2026) \tabularnewline
+        \hline
+        \raggedright AVID (AI Vulnerability Database) & \raggedright Vulnerability and incident reports on AI models & \raggedright Full-text search of its public repository & \raggedright 1,794 records (last updated March 2026) \tabularnewline
+        \hline
+        \raggedright AI Incidents Monitor (OECD) & \raggedright Incidents and hazards collected from the news and classified automatically & \raggedright Keyword search on the website & \raggedright About 18,400 entries (October 2026) \tabularnewline
+        \hline
+        \raggedright Known Exploited Vulnerabilities catalog (CISA) & \raggedright Vulnerabilities known to have been exploited in real attacks & \raggedright Full-text search of the downloaded catalog & \raggedright Version 2026.10.15: 1,746 entries \tabularnewline
+        \hline
+    \end{tabular}
+    \caption{Incident databases and catalogues searched, with their version or size on the day of the search.}
+    \label{tab:databases_searched}
+\end{table}
