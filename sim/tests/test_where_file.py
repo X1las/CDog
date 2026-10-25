@@ -1,5 +1,7 @@
 """`where: file` flips a scratch copy and restores it byte-for-byte, and rolls an interrupted flip back
 from its journal the next time the copy is opened."""
+import pytest
+
 from cdogsim.blocks import BitSpec
 from cdogsim.gguf import GGUFMap
 from cdogsim.registry import get
@@ -45,6 +47,21 @@ def test_a_crash_between_apply_and_restore_is_rolled_back(tmp_path):
     w2 = FileWhere(pristine, scratch)                                # next open rolls the journal back
     assert w2.verify_clean() and not w2.journal.exists()
     w2.close()
+
+
+def test_an_active_session_keeps_its_journal_from_another_session(tmp_path):
+    pristine, scratch, off = setup(tmp_path)
+    w = FileWhere(pristine, scratch)
+    w.apply([BitSpec("t", off, 1)])
+    flipped = scratch.read_bytes()
+    journal = w.journal.read_bytes()
+
+    with pytest.raises(RuntimeError, match="already in use"):
+        FileWhere(pristine, scratch)
+
+    assert scratch.read_bytes() == flipped
+    assert w.journal.read_bytes() == journal
+    w.close()
 
 
 def test_a_baseline_applies_nothing(tmp_path):
