@@ -1,0 +1,16 @@
+# sim v1's HellaSwag panel: common-sense accuracy on 100 tasks costs 4-8 minutes, so
+# it runs on a few flips only. These are the first 3 draws of q4k_field_sensitivity's two loudest cells (the
+# same seed and locations draw the same flips), where v1 used each cell's median-KLD flip. The clean model's
+# accuracy is in the clean reference (v1: 0.63). HellaSwag needs ~2.6 GB per worker on this model.
+description: Do the loudest Q4_K flips push common-sense accuracy down to chance?
+model: qwen2.5-1.5b-q4km
+attack: {type: block_field, qtype: Q4_K}
+measures:
+  kld: {}
+  hellaswag: {tasks: 100}
+sweep:
+  design: sampled
+  seed: 20261009
+  cells: {field: [d, dmin], bit: [14]}
+  locations: [attn_early, attn_mid, attn_late, ffn_early, ffn_mid, ffn_late, emb_seen]
+  k: 3

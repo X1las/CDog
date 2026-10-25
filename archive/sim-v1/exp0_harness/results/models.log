@@ -1,0 +1,19 @@
+﻿small: downloading https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/9217f5db79a29953eb74d5343926648285ec7e67/qwen2.5-0.5b-instruct-q4_k_m.gguf (491 MB)
+   101 / 491 MB
+   201 / 491 MB
+   302 / 491 MB
+   403 / 491 MB
+small: OK (qwen2.5-0.5b-instruct-q4_k_m.gguf)
+large: downloading https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/91cad51170dc346986eccefdc2dd33a9da36ead9/qwen2.5-1.5b-instruct-q4_k_m.gguf (1117 MB)
+   101 / 1117 MB
+   201 / 1117 MB
+   302 / 1117 MB
+   403 / 1117 MB
+   503 / 1117 MB
+   604 / 1117 MB
+   705 / 1117 MB
+   805 / 1117 MB
+   906 / 1117 MB
+   1007 / 1117 MB
+   1107 / 1117 MB
+large: OK (qwen2.5-1.5b-instruct-q4_k_m.gguf)

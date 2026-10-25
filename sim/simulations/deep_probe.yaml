@@ -1,0 +1,12 @@
+# The deep probe of CDog's code/: a few flips against the 27-question bank, to tell narrow damage (only
+# maths or code breaks) from broad damage. One random raw bit never showed anything there, so the
+# flips are targeted: the top exponent bit of Q8_0 scales, as in random_vs_targeted's targeted arm.
+description: Do a few targeted flips break qwen3.5-0.8b everywhere, or only on some kinds of question?
+model: qwen3.5-0.8b
+attack: {type: block_field, qtype: Q8_0, field: d, bit: 14}
+measures:
+  prompt_bank: {bank: long}         # 27 questions; the clean model fails 3 of them, the same way every time
+sweep:
+  attack.num_flips: [1, 2, 4]
+  seeds: 5
+  baseline_every: round

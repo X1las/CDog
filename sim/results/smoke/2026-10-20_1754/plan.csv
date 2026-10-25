@@ -1,0 +1,5 @@
+sample_key,condition,seed,baseline,attack.num_flips
+num_flips=0#00,num_flips=0,0,False,0
+num_flips=64#00,num_flips=64,0,False,64
+num_flips=4096#00,num_flips=4096,0,False,4096
+baseline#001,baseline,1,True,

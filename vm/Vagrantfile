@@ -1,31 +1,47 @@
 # -*- mode: ruby -*-
-# Isolated sandbox VM for running bit-flip attack simulations on local models
+# The project VM (PLAN §2): Debian 13, one VM per machine profile in sim/configs/profiles/.
+#
+#   vagrant up              the `standard` VM (4 cores, 6 GB)
+#   vagrant up tiny         another size: tiny, low, standard
+#   vagrant ssh [tiny]      log in; you land in /cdog (the repo) with `cdogsim` on the PATH
+#
+# The repo is shared at /cdog, so results land in your checkout. llama.cpp, models and scratch
+# copies stay on the VM's own disk (~/.cache/cdogsim). Provisioning ends with `cdogsim doctor`.
+require "yaml"
 
-# Memory and CPU Thread allocation
-VM_MEMORY = (ENV["CDOG_VM_MEMORY"] || 4096).to_i
-VM_CPUS   = (ENV["CDOG_VM_CPUS"] || 4).to_i
+PROFILES = Dir[File.join(__dir__, "..", "sim", "configs", "profiles", "*.yaml")].sort
 
-# Vagrant configurations for the sandbox VM
 Vagrant.configure("2") do |config|
-  config.vm.box = "debian/bookworm64"
-  config.vm.hostname = "cdog-sandbox"
+  config.vm.box         = "bento/debian-13"   # VirtualBox: Debian's own boxes stopped shipping VirtualBox builds
+  config.vm.box_version = "202510.26.0"
+  config.vm.synced_folder ".", "/vagrant", disabled: true
+  config.vm.synced_folder "..", "/cdog"
 
-  # Make the repo's code/ scripts available inside the VM at /cdog-code.
-  # Model files are kept out of this sync (downloaded/generated inside the VM
-  # only) so multi-GB weights never round-trip through the host repo.
-  config.vm.synced_folder "../code", "/cdog-code"
-
-  # VirtualBox-specific configuration for the sandbox VM.
-  config.vm.provider "virtualbox" do |vb|
-    vb.name = "cdog-sandbox"
-    vb.memory = VM_MEMORY
-    vb.cpus = VM_CPUS
-    # No GPU passthrough - Intended model should be small enough to run on CPU efficiently.
+  # libvirt/KVM, optional for Linux hosts: `vagrant up --provider=libvirt` (needs the vagrant-libvirt plugin).
+  config.vm.provider "libvirt" do |lv, override|
+    override.vm.box         = "debian/trixie64"
+    override.vm.box_version = "13.20260519.1"
+    override.vm.synced_folder "..", "/cdog", type: "virtiofs"
+    lv.memorybacking :access, mode: "shared"   # virtiofs needs shared memory
+    lv.memorybacking :source, type: "memfd"
   end
 
-  # Loads the provisioning script for setting up the sandbox environment on first `vagrant up`.
-  config.vm.provision "shell", path: "provision.sh", privileged: false
-end
+  PROFILES.each do |file|
+    name = File.basename(file, ".yaml")
+    profile = YAML.load_file(file)
+    cores, ram_mb = profile["vm_cores"], (profile["vm_ram_gb"] * 1024).round
 
-# Snapshot this clean state after first `vagrant up` so experiments can be
-# reverted with `vagrant snapshot restore clean`.
+    config.vm.define name, primary: name == "standard", autostart: name == "standard" do |m|
+      m.vm.hostname = "cdog-#{name}"
+      m.vm.provider "virtualbox" do |vb|
+        vb.name = "cdog-#{name}"
+        vb.cpus, vb.memory = cores, ram_mb
+        vb.linked_clone = true   # the VMs share the base disk image
+      end
+      m.vm.provider "libvirt" do |lv|
+        lv.cpus, lv.memory = cores, ram_mb
+      end
+      m.vm.provision "shell", path: "provision.sh", args: [name]
+    end
+  end
+end

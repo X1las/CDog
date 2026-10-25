@@ -1,0 +1,60 @@
+{
+  "name": "headline",
+  "n_samples": 840,
+  "n_main": 840,
+  "n_control": 0,
+  "n_cells": 6,
+  "min_n_per_cell": 140,
+  "fatal": 0,
+  "floor_early": 0.005145,
+  "floor_late_median": 0.002238,
+  "floor_last_layer": 7.6e-05,
+  "audit": {
+    "n_audited": 48,
+    "n_gibberish": 0,
+    "max_kld_audited": 0.018223,
+    "n_diverged": 38
+  },
+  "regions": [
+    {
+      "region": "hdr",
+      "bytes": 2.0,
+      "p_cata_per_byte": 0.3142857142857143,
+      "p_above_floor_per_byte": 0.7,
+      "mean_log10kld": -0.6007210908910494,
+      "share_of_block_bytes": 0.013888888888888888,
+      "share_of_catastrophic_flips": 1.0
+    },
+    {
+      "region": "scales",
+      "bytes": NaN,
+      "p_cata_per_byte": NaN,
+      "p_above_floor_per_byte": NaN,
+      "mean_log10kld": NaN,
+      "share_of_block_bytes": NaN,
+      "share_of_catastrophic_flips": NaN
+    },
+    {
+      "region": "qs",
+      "bytes": NaN,
+      "p_cata_per_byte": NaN,
+      "p_above_floor_per_byte": NaN,
+      "mean_log10kld": NaN,
+      "share_of_block_bytes": NaN,
+      "share_of_catastrophic_flips": NaN
+    }
+  ],
+  "control_unseen_embedding": [],
+  "cells_catastrophic_ge_50pct": [
+    "d.b14",
+    "dmin.b14"
+  ],
+  "cells_any_catastrophic": [
+    "d.b13",
+    "d.b14",
+    "dmin.b13",
+    "dmin.b14"
+  ],
+  "cells_at_floor_only": [],
+  "wide_ci_cells": []
+}

@@ -1,0 +1,15 @@
+# The pipeline end to end on the smoke model, in a few minutes, on any profile (`tiny` included): every
+# measure but hellaswag, a clean condition, flips small and large, a baseline. The 0.5B model is only 6 % Q4_K:
+# its numbers check the plumbing, they are not results.
+description: Does the whole pipeline run end to end? (smoke model; not a result)
+model: qwen2.5-0.5b-q4km
+attack: {type: random_bits}
+measures:
+  weight_delta: {}
+  kld: {}
+  fluency: {only_if_kld_above: 0.02, audit_every: 6}
+  prompt_bank: {bank: short, max_tokens: 64}
+  perf: {max_tokens: 32}
+sweep:
+  attack.num_flips: [0, 64, 4096]
+  baseline_every: round

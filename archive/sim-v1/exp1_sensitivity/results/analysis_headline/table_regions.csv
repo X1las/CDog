@@ -1,0 +1,4 @@
+region,bytes,p_cata_per_byte,p_above_floor_per_byte,mean_log10kld,share_of_block_bytes,share_of_catastrophic_flips
+hdr,2.0,0.3142857142857143,0.7,-0.6007210908910494,0.013888888888888888,1.0
+scales,,,,,,
+qs,,,,,,

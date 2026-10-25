@@ -1,0 +1,102 @@
+[
+  {
+    "session": 0,
+    "started": "2026-10-20T18:40:47+0000",
+    "host": "cdog-standard",
+    "os": "Debian GNU/Linux 13 (trixie)",
+    "kernel": "6.12.48+deb13-amd64",
+    "virtualisation": "oracle",
+    "cpu": {
+      "model": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz",
+      "cores": 4,
+      "avx2": true,
+      "fma": true,
+      "f16c": true,
+      "hypervisor": true
+    },
+    "ram_gb": 5.79,
+    "swap_gb": 3.0,
+    "profile": {
+      "name": "standard",
+      "vm_cores": 4,
+      "vm_ram_gb": 6.0,
+      "workers": 2,
+      "threads": 2,
+      "smoke_only": false
+    },
+    "python": "3.13.5",
+    "packages": {
+      "cdogsim": "0.1.0",
+      "gguf": "0.19.0",
+      "numpy": "2.5.3",
+      "pandas": "3.0.6",
+      "psutil": "7.2.2",
+      "pydantic": "2.14.1",
+      "PyYAML": "6.0.3",
+      "requests": "2.34.2",
+      "scipy": "1.18.1",
+      "typer": "0.27.3"
+    },
+    "llamacpp": {
+      "release": "b11516",
+      "archive_sha256": "8fd844c411fd56475215238a7a12e6510420dbfd963c8d76f84663dafb6557c8",
+      "version": "version: 0.6.0-dev (build 11516, commit d4d82d67f)",
+      "flags": [
+        "-lm",
+        "none",
+        "--no-repack",
+        "--no-warmup"
+      ]
+    },
+    "model": {
+      "name": "qwen2.5-1.5b-q4km",
+      "file": "qwen2.5-1.5b-q4km.gguf",
+      "sha256_pinned": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+      "sha256_ok": true,
+      "arch": "qwen2",
+      "n_layers": 28,
+      "n_vocab": 151936,
+      "n_tensors": 339,
+      "not_exercised_tensors": 0,
+      "quant_mix": {
+        "Q4_K": {
+          "tensors": 169,
+          "bytes": 756781056,
+          "share": 0.6809,
+          "blocks": 5255424
+        },
+        "Q6_K": {
+          "tensors": 29,
+          "bytes": 354009600,
+          "share": 0.3185,
+          "blocks": 1685760
+        },
+        "F32": {
+          "tensors": 141,
+          "bytes": 579584,
+          "share": 0.0005,
+          "blocks": 0
+        }
+      }
+    },
+    "datasets": {
+      "wikitext2": "ef7edb566e3e2b2d31b29c1fdb0c89a4cc683597484c3dc2517919c615435a11",
+      "wikitext_512": "bd7d741d5aa3efc46f5d57fca460c2c5b6783a45cef52e7ceddc7e4dc6ecda7f",
+      "hellaswag": "d572539320eb2050e858ca34b495bbe2103e3b3f1391a9c3bcdf215b0bb93bd1"
+    },
+    "git": {
+      "commit": "f6a223bdb3da6e52a38951c6ec6c8b58bc26b40a",
+      "branch": "sim-framework",
+      "sim_dirty": true
+    },
+    "argv": [
+      "/home/vagrant/venv/bin/cdogsim",
+      "run",
+      "simulations/noise_floor.yaml"
+    ],
+    "finished": "2026-10-20T18:48:13+0000",
+    "conditions_run": 48,
+    "conditions_failed": 0,
+    "stopped": null
+  }
+]

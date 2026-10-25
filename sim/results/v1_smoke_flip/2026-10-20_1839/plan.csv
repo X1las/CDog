@@ -1,0 +1,4 @@
+sample_key,condition,seed,baseline
+all#00,all,0,False
+all#01,all,1,False
+all#02,all,2,False

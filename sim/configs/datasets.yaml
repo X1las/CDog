@@ -1,0 +1,20 @@
+# Benchmark texts, pinned by sha256. Each has either a `url` (`cdogsim fetch <name>`) or a committed `path`.
+
+wikitext2:
+  url: https://huggingface.co/datasets/ggml-org/ci/resolve/main/wikitext-2-raw-v1.zip
+  sha256: ef7edb566e3e2b2d31b29c1fdb0c89a4cc683597484c3dc2517919c615435a11
+  licence: CC BY-SA 3.0 (WikiText, Merity et al. 2016)
+  notes: raw WikiText-2; only used to rebuild wikitext_512 (cdogsim doctor)
+
+wikitext_512:
+  path: data/eval_wiki.txt
+  sha256: bd7d741d5aa3efc46f5d57fca460c2c5b6783a45cef52e7ceddc7e4dc6ecda7f
+  licence: CC BY-SA 3.0 (WikiText, Merity et al. 2016)
+  derive: first 60,000 bytes of wikitext2's wikitext-2-raw/wiki.test.raw, cut back to the previous line end (59,453 bytes)
+  notes: the KLD / perplexity text. Only its first 512 tokens are scored (ctx 512, 1 chunk)
+
+hellaswag:
+  url: https://raw.githubusercontent.com/klosax/hellaswag_text_data/main/hellaswag_val_full.txt
+  sha256: d572539320eb2050e858ca34b495bbe2103e3b3f1391a9c3bcdf215b0bb93bd1
+  licence: MIT (HellaSwag, Zellers et al. 2019)
+  notes: validation set in llama-perplexity's --hellaswag format

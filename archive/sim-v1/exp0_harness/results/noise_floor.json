@@ -1,0 +1,113 @@
+{
+  "model": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+  "ctx": 512,
+  "chunks": 1,
+  "clean_ppl": 7.0414,
+  "A_repeatability": {
+    "repeats": 5,
+    "ppl_q": [
+      7.041442,
+      7.041442,
+      7.041442,
+      7.041442,
+      7.041442
+    ],
+    "mean_kld": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "same_top_p": [
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0
+    ],
+    "ppl_spread": 0.0,
+    "kld_max": 0.0,
+    "generation_identical": true
+  },
+  "B_thread_invariance": [
+    {
+      "threads": 1,
+      "ppl_q": 7.041442,
+      "mean_kld": 0.0,
+      "same_top_p": 100.0,
+      "wall": 60.849966526031494
+    },
+    {
+      "threads": 4,
+      "ppl_q": 7.041442,
+      "mean_kld": 0.0,
+      "same_top_p": 100.0,
+      "wall": 27.199293613433838
+    },
+    {
+      "threads": 6,
+      "ppl_q": 7.041442,
+      "mean_kld": 0.0,
+      "same_top_p": 100.0,
+      "wall": 24.67882537841797
+    },
+    {
+      "threads": 12,
+      "ppl_q": 7.041442,
+      "mean_kld": 0.0,
+      "same_top_p": 100.0,
+      "wall": 33.972649812698364
+    }
+  ],
+  "B_threads_bit_identical": true,
+  "C_subthreshold_controls": [
+    {
+      "control": "unseen_embedding_row d.b14 (x65536)",
+      "mean_kld": 0.0,
+      "same_top_p": 100.0,
+      "ppl_q": 7.041442
+    },
+    {
+      "control": "unseen_embedding_row d.b14 (x65536)",
+      "mean_kld": 0.0,
+      "same_top_p": 100.0,
+      "ppl_q": 7.041442
+    },
+    {
+      "control": "unseen_embedding_row d.b14 (x65536)",
+      "mean_kld": 0.0,
+      "same_top_p": 100.0,
+      "ppl_q": 7.041442
+    },
+    {
+      "control": "F32 norm weight 1-ULP (L2)",
+      "mean_kld": 0.0,
+      "same_top_p": 100.0,
+      "ppl_q": 7.041442
+    },
+    {
+      "control": "F32 norm weight 1-ULP (L14)",
+      "mean_kld": 0.0,
+      "same_top_p": 100.0,
+      "ppl_q": 7.041442
+    },
+    {
+      "control": "F32 norm weight 1-ULP (L27)",
+      "mean_kld": 0.0,
+      "same_top_p": 100.0,
+      "ppl_q": 7.041442
+    }
+  ],
+  "C_all_exactly_zero": true,
+  "D_floor_by_depth": {
+    "early_median": 0.005291,
+    "mid_median": 0.004632,
+    "late_median": 0.0018515,
+    "overall_max": 0.006788,
+    "last_layer_median": 0.0
+  },
+  "gen_kld_threshold_used": 0.02,
+  "gen_kld_threshold_ok": true,
+  "minutes": 24.216188112894695
+}

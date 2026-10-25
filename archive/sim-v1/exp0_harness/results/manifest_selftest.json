@@ -1,0 +1,106 @@
+{
+  "PASS": true,
+  "tensors": 339,
+  "q4k_tensors": 169,
+  "manifest_build_seconds": 10.060052633285522,
+  "chunk_blocks": 1024,
+  "q4k_bytes": 756781056,
+  "hdr_bytes": 21021696,
+  "hdr_fraction": 0.027777777777777776,
+  "hash_seconds_hdr_only": 1.4876325130462646,
+  "hash_seconds_full_q4k": 5.664793252944946,
+  "hdr_speedup_vs_full": 3.8079251449976703,
+  "selftest": [
+    {
+      "field": "d",
+      "bit": 14,
+      "tensor": "blk.2.attn_v.weight",
+      "block": 786,
+      "chunk": 0,
+      "detected_in": {
+        "hdr": [
+          0
+        ]
+      },
+      "correct": true
+    },
+    {
+      "field": "d",
+      "bit": 3,
+      "tensor": "blk.12.ffn_gate.weight",
+      "block": 44241,
+      "chunk": 43,
+      "detected_in": {
+        "hdr": [
+          43
+        ]
+      },
+      "correct": true
+    },
+    {
+      "field": "dmin",
+      "bit": 9,
+      "tensor": "blk.5.attn_k.weight",
+      "block": 650,
+      "chunk": 0,
+      "detected_in": {
+        "hdr": [
+          0
+        ]
+      },
+      "correct": true
+    },
+    {
+      "field": "sc",
+      "bit": 5,
+      "tensor": "blk.19.ffn_up.weight",
+      "block": 34612,
+      "chunk": 33,
+      "detected_in": {
+        "scales": [
+          33
+        ]
+      },
+      "correct": true
+    },
+    {
+      "field": "m",
+      "bit": 2,
+      "tensor": "blk.5.attn_k.weight",
+      "block": 1157,
+      "chunk": 1,
+      "detected_in": {
+        "scales": [
+          1
+        ]
+      },
+      "correct": true
+    },
+    {
+      "field": "qs",
+      "bit": 3,
+      "tensor": "blk.17.ffn_gate.weight",
+      "block": 24336,
+      "chunk": 23,
+      "detected_in": {
+        "qs": [
+          23
+        ]
+      },
+      "correct": true
+    },
+    {
+      "field": "qs",
+      "bit": 0,
+      "tensor": "blk.11.attn_q.weight",
+      "block": 4179,
+      "chunk": 4,
+      "detected_in": {
+        "qs": [
+          4
+        ]
+      },
+      "correct": true
+    }
+  ]
+}

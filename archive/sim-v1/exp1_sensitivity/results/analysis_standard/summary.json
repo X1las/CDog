@@ -1,0 +1,140 @@
+{
+  "name": "standard",
+  "n_samples": 1465,
+  "n_main": 1440,
+  "n_control": 25,
+  "n_cells": 48,
+  "min_n_per_cell": 30,
+  "fatal": 0,
+  "floor_early": 0.005408,
+  "floor_late_median": 0.0024175,
+  "floor_last_layer": 0.000359,
+  "audit": {
+    "n_audited": 237,
+    "n_gibberish": 0,
+    "max_kld_audited": 0.014261,
+    "n_diverged": 185
+  },
+  "regions": [
+    {
+      "region": "hdr",
+      "bytes": 4,
+      "p_cata_per_byte": 0.053125,
+      "p_above_floor_per_byte": 0.13020833333333334,
+      "mean_log10kld": -2.0041354466825783,
+      "share_of_block_bytes": 0.027777777777777776,
+      "share_of_catastrophic_flips": 1.0
+    },
+    {
+      "region": "scales",
+      "bytes": 12,
+      "p_cata_per_byte": 0.0,
+      "p_above_floor_per_byte": 0.0,
+      "mean_log10kld": -2.329951574542959,
+      "share_of_block_bytes": 0.08333333333333333,
+      "share_of_catastrophic_flips": 0.0
+    },
+    {
+      "region": "qs",
+      "bytes": 128,
+      "p_cata_per_byte": 0.0,
+      "p_above_floor_per_byte": 0.0,
+      "mean_log10kld": -2.3343159243965905,
+      "share_of_block_bytes": 0.8888888888888888,
+      "share_of_catastrophic_flips": 0.0
+    }
+  ],
+  "control_unseen_embedding": [
+    {
+      "field": "d",
+      "n": 5,
+      "max_kld": 0.0,
+      "median_kld": 0.0,
+      "min_top1": 100.0
+    },
+    {
+      "field": "dmin",
+      "n": 5,
+      "max_kld": 0.0,
+      "median_kld": 0.0,
+      "min_top1": 100.0
+    },
+    {
+      "field": "m",
+      "n": 5,
+      "max_kld": 0.0,
+      "median_kld": 0.0,
+      "min_top1": 100.0
+    },
+    {
+      "field": "qs",
+      "n": 5,
+      "max_kld": 0.0,
+      "median_kld": 0.0,
+      "min_top1": 100.0
+    },
+    {
+      "field": "sc",
+      "n": 5,
+      "max_kld": 0.0,
+      "median_kld": 0.0,
+      "min_top1": 100.0
+    }
+  ],
+  "cells_catastrophic_ge_50pct": [
+    "d.b14",
+    "dmin.b14"
+  ],
+  "cells_any_catastrophic": [
+    "d.b13",
+    "d.b14",
+    "dmin.b13",
+    "dmin.b14"
+  ],
+  "cells_at_floor_only": [
+    "d.b0",
+    "d.b1",
+    "d.b2",
+    "d.b3",
+    "d.b4",
+    "d.b5",
+    "d.b6",
+    "d.b7",
+    "d.b8",
+    "d.b9",
+    "d.b10",
+    "d.b11",
+    "dmin.b0",
+    "dmin.b1",
+    "dmin.b2",
+    "dmin.b3",
+    "dmin.b4",
+    "dmin.b5",
+    "dmin.b6",
+    "dmin.b7",
+    "dmin.b8",
+    "dmin.b9",
+    "dmin.b10",
+    "dmin.b15",
+    "sc.b0",
+    "sc.b1",
+    "sc.b2",
+    "sc.b3",
+    "sc.b4",
+    "sc.b5",
+    "m.b0",
+    "m.b1",
+    "m.b2",
+    "m.b3",
+    "m.b4",
+    "m.b5",
+    "qs.b0",
+    "qs.b1",
+    "qs.b2",
+    "qs.b3"
+  ],
+  "wide_ci_cells": [
+    "d.b14",
+    "dmin.b14"
+  ]
+}

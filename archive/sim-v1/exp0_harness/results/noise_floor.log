@@ -1,0 +1,57 @@
+﻿A {'repeats': 5, 'ppl_q': [7.041442, 7.041442, 7.041442, 7.041442, 7.041442], 'mean_kld': [0.0, 0.0, 0.0, 0.0, 0.0], 'same_top_p': [100.0, 100.0, 100.0, 100.0, 100.0], 'ppl_spread': 0.0, 'kld_max': 0.0, 'generation_identical': True}
+B [{'threads': 1, 'ppl_q': 7.041442, 'mean_kld': 0.0, 'same_top_p': 100.0, 'wall': 23.191383838653564}, {'threads': 4, 'ppl_q': 7.041442, 'mean_kld': 0.0, 'same_top_p': 100.0, 'wall': 8.998349666595459}, {'threads': 6, 'ppl_q': 7.041442, 'mean_kld': 0.0, 'same_top_p': 100.0, 'wall': 6.849115371704102}, {'threads': 12, 'ppl_q': 7.041442, 'mean_kld': 0.0, 'same_top_p': 100.0, 'wall': 5.8245933055877686}]
+C True
+  D layer  0: 6.79e-03 5.47e-03 6.19e-03
+  D layer  2: 1.95e-03 5.46e-03 6.30e-03
+  D layer  4: 5.43e-03 5.15e-03 5.11e-03
+  D layer  6: 5.47e-03 4.89e-03 5.13e-03
+  D layer  8: 5.29e-03 4.60e-03 5.11e-03
+  D layer 10: 4.79e-03 5.05e-03 4.71e-03
+  D layer 12: 4.60e-03 2.74e-03 4.84e-03
+  D layer 14: 4.48e-03 4.71e-03 4.66e-03
+  D layer 16: 4.46e-03 4.38e-03 4.43e-03
+  D layer 18: 3.79e-03 3.85e-03 4.24e-03
+  D layer 20: 3.28e-03 0.00e+00 3.45e-03
+  D layer 22: 2.75e-03 2.55e-03 2.82e-03
+  D layer 24: 1.72e-03 1.93e-03 1.78e-03
+  D layer 26: 2.32e-04 1.52e-04 1.58e-04
+  D layer 27: 0.00e+00 0.00e+00 0.00e+00
+{
+  "A_repeatability": {
+    "repeats": 5,
+    "ppl_q": [
+      7.041442,
+      7.041442,
+      7.041442,
+      7.041442,
+      7.041442
+    ],
+    "mean_kld": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "same_top_p": [
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0
+    ],
+    "ppl_spread": 0.0,
+    "kld_max": 0.0,
+    "generation_identical": true
+  },
+  "B_threads_bit_identical": true,
+  "C_all_exactly_zero": true,
+  "D_floor_by_depth": {
+    "early_median": 0.005291,
+    "mid_median": 0.004632,
+    "late_median": 0.0018515,
+    "overall_max": 0.006788,
+    "last_layer_median": 0.0
+  },
+  "gen_kld_threshold_ok": true
+}

@@ -1,0 +1,129 @@
+505 samples, 53 cells -> exp1_sensitivity\results\plan_standard.csv
+location
+attn_early    71
+attn_late     67
+attn_mid      72
+emb_seen      64
+emb_unseen    25
+ffn_early     75
+ffn_late      66
+ffn_mid       65
+generation trigger: mean KLD > 0.02, plus audit of 1 in 6 of the rest
+clean reference: PPL 7.0414; clean text: ' The sky appears blue because of a phenomenon called Rayleigh scattering. This o'
+505 planned, 0 already done, 505 to run  [3 workers x 4 threads]
+[10/505] 10.7 samples/min, elapsed 0.9 min, ETA 46 min
+[20/505] 10.1 samples/min, elapsed 2.0 min, ETA 48 min
+[30/505] 10.8 samples/min, elapsed 2.8 min, ETA 44 min
+[40/505] 11.0 samples/min, elapsed 3.6 min, ETA 42 min
+[50/505] 10.5 samples/min, elapsed 4.7 min, ETA 43 min
+[60/505] 10.9 samples/min, elapsed 5.5 min, ETA 41 min
+[70/505] 10.9 samples/min, elapsed 6.4 min, ETA 40 min
+[80/505] 11.0 samples/min, elapsed 7.3 min, ETA 39 min
+[90/505] 11.1 samples/min, elapsed 8.1 min, ETA 37 min
+[100/505] 11.1 samples/min, elapsed 9.0 min, ETA 37 min
+[110/505] 11.1 samples/min, elapsed 9.9 min, ETA 35 min
+[120/505] 11.3 samples/min, elapsed 10.6 min, ETA 34 min
+[130/505] 11.3 samples/min, elapsed 11.5 min, ETA 33 min
+[140/505] 11.3 samples/min, elapsed 12.3 min, ETA 32 min
+[150/505] 11.4 samples/min, elapsed 13.1 min, ETA 31 min
+[160/505] 11.4 samples/min, elapsed 14.0 min, ETA 30 min
+[170/505] 11.4 samples/min, elapsed 14.9 min, ETA 29 min
+[180/505] 11.4 samples/min, elapsed 15.8 min, ETA 29 min
+[190/505] 11.3 samples/min, elapsed 16.8 min, ETA 28 min
+[200/505] 11.4 samples/min, elapsed 17.6 min, ETA 27 min
+[210/505] 11.5 samples/min, elapsed 18.3 min, ETA 26 min
+[220/505] 11.4 samples/min, elapsed 19.2 min, ETA 25 min
+[230/505] 11.3 samples/min, elapsed 20.4 min, ETA 24 min
+[240/505] 11.2 samples/min, elapsed 21.5 min, ETA 24 min
+[250/505] 11.1 samples/min, elapsed 22.5 min, ETA 23 min
+[260/505] 11.1 samples/min, elapsed 23.5 min, ETA 22 min
+[270/505] 11.1 samples/min, elapsed 24.3 min, ETA 21 min
+[280/505] 11.1 samples/min, elapsed 25.3 min, ETA 20 min
+[290/505] 11.1 samples/min, elapsed 26.2 min, ETA 19 min
+[300/505] 11.0 samples/min, elapsed 27.3 min, ETA 19 min
+[310/505] 11.0 samples/min, elapsed 28.2 min, ETA 18 min
+[320/505] 11.0 samples/min, elapsed 29.1 min, ETA 17 min
+[330/505] 11.0 samples/min, elapsed 30.1 min, ETA 16 min
+[340/505] 11.0 samples/min, elapsed 31.0 min, ETA 15 min
+[350/505] 10.9 samples/min, elapsed 32.0 min, ETA 14 min
+[360/505] 10.9 samples/min, elapsed 33.0 min, ETA 13 min
+[370/505] 10.9 samples/min, elapsed 33.9 min, ETA 12 min
+[380/505] 10.9 samples/min, elapsed 34.8 min, ETA 11 min
+[390/505] 10.9 samples/min, elapsed 35.6 min, ETA 11 min
+[400/505] 10.9 samples/min, elapsed 36.7 min, ETA 10 min
+[410/505] 10.9 samples/min, elapsed 37.6 min, ETA 9 min
+[420/505] 10.9 samples/min, elapsed 38.4 min, ETA 8 min
+[430/505] 11.0 samples/min, elapsed 39.2 min, ETA 7 min
+[440/505] 11.0 samples/min, elapsed 40.1 min, ETA 6 min
+[450/505] 11.0 samples/min, elapsed 41.0 min, ETA 5 min
+[460/505] 11.0 samples/min, elapsed 41.9 min, ETA 4 min
+[470/505] 11.0 samples/min, elapsed 42.8 min, ETA 3 min
+[480/505] 11.0 samples/min, elapsed 43.6 min, ETA 2 min
+[490/505] 11.0 samples/min, elapsed 44.5 min, ETA 1 min
+[500/505] 11.0 samples/min, elapsed 45.5 min, ETA 0 min
+[505/505] 11.0 samples/min, elapsed 45.9 min, ETA 0 min
+{
+  "n_main": 480,
+  "n_cells": 48,
+  "min_n_per_cell": 10,
+  "floor_early": 0.005361,
+  "floor_last_layer": 0.000155,
+  "audit": {
+    "n_audited": 66,
+    "n_gibberish": 0,
+    "max_kld_audited": 0.00664,
+    "n_diverged": 56
+  },
+  "cells_catastrophic_ge_50pct": [
+    "d.b14",
+    "dmin.b14"
+  ],
+  "cells_at_floor_only": [
+    "d.b0",
+    "d.b1",
+    "d.b2",
+    "d.b3",
+    "d.b4",
+    "d.b5",
+    "d.b6",
+    "d.b7",
+    "d.b8",
+    "d.b10",
+    "d.b11",
+    "d.b15",
+    "dmin.b0",
+    "dmin.b1",
+    "dmin.b2",
+    "dmin.b3",
+    "dmin.b4",
+    "dmin.b5",
+    "dmin.b6",
+    "dmin.b7",
+    "dmin.b8",
+    "dmin.b9",
+    "dmin.b10",
+    "dmin.b12",
+    "dmin.b15",
+    "sc.b0",
+    "sc.b1",
+    "sc.b2",
+    "sc.b3",
+    "sc.b4",
+    "m.b0",
+    "m.b1",
+    "m.b2",
+    "m.b3",
+    "m.b4",
+    "m.b5",
+    "qs.b0",
+    "qs.b1",
+    "qs.b2",
+    "qs.b3"
+  ]
+}
+        bytes  p_cata_per_byte  p_above_floor_per_byte  mean_log10kld  share_of_block_bytes  share_of_catastrophic_flips
+region                                                                                                                  
+hdr         4           0.0625                0.134375      -2.023247              0.027778                          1.0
+scales     12           0.0000                0.008333      -2.328090              0.083333                          0.0
+qs        128           0.0000                0.000000      -2.343163              0.888889                          0.0
+wrote C:\Users\_\Documents\RUC-advanced_project\sim\exp1_sensitivity\results\analysis_standard

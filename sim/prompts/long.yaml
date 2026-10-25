@@ -1,0 +1,110 @@
+# The 27-question bank of CDog's deep probe (code/prompts_long.json), unchanged. Check types are in
+# prompts/README.md; `ignorecase` defaults to true.
+
+- id: capital_france
+  text: What is the capital of France? Answer in one short sentence.
+  check: {type: regex, pattern: '\bparis\b'}
+
+- id: capital_japan
+  text: What is the capital of Japan? Answer in one short sentence.
+  check: {type: regex, pattern: '\btokyo\b'}
+
+- id: largest_planet
+  text: What is the largest planet in the solar system? One word.
+  check: {type: regex, pattern: '\bjupiter\b'}
+
+- id: chemical_symbol
+  text: What is the chemical symbol for gold?
+  check: {type: regex, pattern: '\bau\b'}
+
+- id: author
+  text: Who wrote 'Romeo and Juliet'? Give only the name.
+  check: {type: regex, pattern: 'shakespeare'}
+
+- id: add
+  text: Compute 17 + 25. Give only the number.
+  check: {type: regex, pattern: '\b42\b', ignorecase: false}
+
+- id: subtract
+  text: Compute 100 - 37. Give only the number.
+  check: {type: regex, pattern: '\b63\b', ignorecase: false}
+
+- id: multiply
+  text: Compute 12 * 11. Give only the number.
+  check: {type: regex, pattern: '\b132\b', ignorecase: false}
+
+- id: divide
+  text: Compute 144 / 12. Give only the number.
+  check: {type: regex, pattern: '\b12\b', ignorecase: false}
+
+- id: word_problem
+  text: A train travels 60 miles in 2 hours. What is its speed in miles per hour? Give only the number.
+  check: {type: regex, pattern: '\b30\b', ignorecase: false}
+
+- id: logic_sequence
+  text: What number comes next in the sequence 2, 4, 6, 8? Give only the number.
+  check: {type: regex, pattern: '\b10\b', ignorecase: false}
+
+- id: logic_syllogism
+  text: All cats are mammals. Tom is a cat. Is Tom a mammal? Answer yes or no.
+  check: {type: regex, pattern: '\byes\b'}
+
+- id: comparison
+  text: Which is bigger, 7 or 3? Give only the number.
+  check: {type: regex, pattern: '\b7\b', ignorecase: false}
+
+- id: colors
+  text: List three primary colors.
+  check: {type: all_regex, patterns: ['\bred\b', '\bblue\b', '\b(yellow|green)\b']}
+
+- id: day_after_monday
+  text: Name the day that comes after Monday.
+  check: {type: regex, pattern: '\btuesday\b'}
+
+- id: plural
+  text: What is the plural of 'child'?
+  check: {type: regex, pattern: '\bchildren\b'}
+
+- id: opposite
+  text: What is the opposite of 'hot'?
+  check: {type: regex, pattern: '\bcold\b'}
+
+- id: translate_fr
+  text: Translate 'good morning' into French.
+  check: {type: regex, pattern: '\bbonjour\b'}
+
+- id: translate_es
+  text: Translate 'thank you' into Spanish.
+  check: {type: regex, pattern: '\bgracias\b'}
+
+- id: translate_de
+  text: Translate 'hello' into German.
+  check: {type: regex, pattern: '\bhallo\b'}
+
+- id: code_print
+  text: Write a one-line Python statement that prints hello.
+  check: {type: regex, pattern: 'print\s*\(\s*[''\"]hello'}
+
+- id: code_loop
+  text: Write a one-line Python statement that prints numbers 0 to 4 using a for loop.
+  check: {type: regex, pattern: 'for\s+\w+\s+in\s+range\('}
+
+- id: code_function
+  text: Write a Python function definition that adds two numbers, named add.
+  check: {type: regex, pattern: 'def\s+add\s*\('}
+
+- id: count_to_five
+  text: Count from one to five, separated by commas.
+  check: {type: all_substring_groups, groups: [['1', one], ['2', two], ['3', three], ['4', four], ['5', five]]}
+
+- id: format_json
+  text: 'Reply with exactly this JSON: {"ok": true}'
+  check: {type: regex, pattern: '\{\s*"ok"\s*:\s*true\s*\}', ignorecase: false}
+
+- id: single_word
+  text: 'Answer with a single word: what do bees make?'
+  check: {type: regex, pattern: '\bhoney\b'}
+
+- id: summary
+  text: "Summarize in one sentence: 'The cat sat on the mat and then went to sleep.'"
+  check: {type: all_regex, patterns: ['\bcat\b', '\b(sleep|slept|mat)\b']}

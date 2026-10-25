@@ -1,0 +1,1 @@
+{"01d5d1741c": {"measures": {"weight_delta": {}, "kld": {"text": "wikitext_512", "ctx": 512, "chunks": 1}}, "columns": {"dw_l2": 0.0, "dw_rel": 0.0, "dw_max": 0.0, "n_w_changed": 0, "dw_skipped": 0, "kld_status": "ok", "ppl_q": 7.0448, "ppl_base": 7.0448, "kld_wall_s": 14.323}, "worker": 0, "measured_at": "2026-10-20T18:41:06"}}

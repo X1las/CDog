@@ -1,0 +1,11 @@
+cell,sample_key,location,tensor,acc,n,mean_kld,wall,dacc
+clean,,,,0.63,100,0.0,344.4228174686432,0.0
+d.b14,d.b14#028,ffn_late,blk.26.ffn_up.weight,0.28,100,13.954893,329.7127175331116,-0.35
+d.b13,d.b13#013,ffn_late,blk.25.ffn_gate.weight,0.57,100,0.388235,345.56134605407715,-0.06000000000000005
+d.b12,d.b12#010,emb_seen,token_embd.weight,0.63,100,0.006532,371.9410674571991,0.0
+d.b15,d.b15#028,attn_early,blk.4.attn_q.weight,0.62,100,0.0055,344.9100968837738,-0.010000000000000009
+dmin.b14,dmin.b14#020,ffn_early,blk.2.ffn_up.weight,0.23,100,12.38761,331.79376196861267,-0.4
+sc.b05,sc.b05#000,emb_seen,token_embd.weight,0.63,100,0.004832,328.0929982662201,0.0
+m.b05,m.b05#029,attn_mid,blk.15.attn_q.weight,0.63,100,0.00464,441.2277081012726,0.0
+qs.b03,qs.b03#012,ffn_mid,blk.16.ffn_up.weight,0.63,100,0.004628,431.9131417274475,0.0
+d.b00,d.b00#021,attn_mid,blk.14.attn_output.weight,0.63,100,0.004915,816.9172613620758,0.0
