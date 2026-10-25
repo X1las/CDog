@@ -8,6 +8,7 @@ and `restore` is rolled back the next time the worker opens the copy.
 """
 from __future__ import annotations
 
+import fcntl
 import json
 import shutil
 from pathlib import Path
@@ -24,14 +25,30 @@ class FileWhere(Where):
         self.pristine, self.scratch, self.backend = Path(pristine), Path(scratch), backend
         self.journal = self.scratch.with_suffix(self.scratch.suffix + ".undo")
         self._stack: list = []   # every (offset, old byte) applied and not yet restored, oldest first
+        self.lock_path = self.scratch.with_suffix(self.scratch.suffix + ".lock")
         self.scratch.parent.mkdir(parents=True, exist_ok=True)
-        if not self.scratch.exists() or self.scratch.stat().st_size != self.pristine.stat().st_size:
-            shutil.copyfile(self.pristine, self.scratch)
-            self.journal.unlink(missing_ok=True)
-        elif self.journal.exists():                 # a previous run died mid-flip: roll it back
-            self._write_back(json.loads(self.journal.read_text()))
-            self.journal.unlink()
-        self._fh = open(self.scratch, "r+b")
+        self._lock_fh = open(self.lock_path, "a+b")
+        try:
+            try:
+                fcntl.flock(self._lock_fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError as e:
+                raise RuntimeError(f"scratch copy is already in use: {self.scratch}") from e
+            if not self.scratch.exists() or self.scratch.stat().st_size != self.pristine.stat().st_size:
+                shutil.copyfile(self.pristine, self.scratch)
+                self.journal.unlink(missing_ok=True)
+            elif self.journal.exists():                 # a previous run died mid-flip: roll it back
+                self._write_back(json.loads(self.journal.read_text()))
+                self.journal.unlink()
+            self._fh = open(self.scratch, "r+b")
+            if not self.verify_clean():
+                raise RuntimeError(f"scratch copy {self.scratch} differs from {self.pristine}; delete it and retry")
+        except BaseException:
+            if getattr(self, "_fh", None) is not None:
+                self._fh.close()
+                self._fh = None
+            self._lock_fh.close()
+            self._lock_fh = None
+            raise
 
     def _write_back(self, patch) -> None:
         """Restore each (offset, old byte), applied in reverse so a byte flipped twice ends up original."""
@@ -91,3 +108,6 @@ class FileWhere(Where):
         if getattr(self, "_fh", None) is not None:
             self._fh.close()
             self._fh = None
+        if getattr(self, "_lock_fh", None) is not None:
+            self._lock_fh.close()
+            self._lock_fh = None

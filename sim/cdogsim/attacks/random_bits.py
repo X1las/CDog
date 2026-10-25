@@ -29,6 +29,8 @@ class RandomBits(Attack):
         cands = self.candidates(gmap)
         starts = list(accumulate((t.n_bytes * 8 for t in cands), initial=0))
         total = starts[-1]
+        if n and total == 0:
+            raise ValueError("the tensor selection has no eligible bits to flip")
         chosen = rng.sample(range(total), min(n, total))
         out = []
         for g in sorted(chosen):
