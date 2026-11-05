@@ -105,6 +105,54 @@ def test_disk_rule_counts_scratch_copies_and_clean_logits(fakes, sim_file, monke
     assert any("needs ~1.1 GB of disk" in t and "0.5 GB free" in t for t in findings(rep, "refuse"))
 
 
+def test_encrypted_method_refuses_non_file_where(fakes, sim_file):
+    rep = check.check(
+        sim_file(
+            method="encrypted_flip_compare",
+            attack={"type": "fake_bits", "where": "fake"},
+        ),
+        [],
+        "standard",
+    )
+    assert any("attack.where: file" in f for f in findings(rep, "refuse"))
+
+
+def test_encrypted_method_disk_estimate_adds_two_models_per_worker(fakes, sim_file, monkeypatch):
+    model = config.load_models()["qwen2.5-1.5b-q4km"]
+    profile = config.load_profile("standard")
+    ordinary = check.disk_need_gb(model, None, set(), profile.workers)
+    encrypted_extra = 2 * profile.workers * model.size / check.GiB
+    monkeypatch.setattr(check, "_free_gb", lambda path: ordinary + encrypted_extra / 2)
+
+    ordinary_rep = check.check(
+        sim_file(
+            model="qwen2.5-1.5b-q4km",
+            attack={"type": "fake_bits", "where": "file"},
+            measures={"fake_score": {}},
+            sweep={"seeds": 1},
+        ),
+        [],
+        "standard",
+    )
+    encrypted_rep = check.check(
+        sim_file(
+            model="qwen2.5-1.5b-q4km",
+            method="encrypted_flip_compare",
+            attack={"type": "fake_bits", "where": "file"},
+            measures={"fake_score": {}},
+            sweep={"seeds": 1},
+        ),
+        [],
+        "standard",
+    )
+
+    assert ordinary_rep.ok
+    assert any(
+        "plus one ciphertext and one decrypted model per worker" in text
+        for text in findings(encrypted_rep, "refuse")
+    )
+
+
 def test_too_little_ram_refuses_unless_smoke_only_with_swap(fakes, sim_file, monkeypatch):
     monkeypatch.setattr(config, "load_profile", lambda name: config.Profile(vm_cores=1, vm_ram_gb=0.2, workers=1, threads=1))
     rep = check.check(sim_file(model="qwen2.5-1.5b-q4km", measures={"fake_gen": {}}), [], "small")

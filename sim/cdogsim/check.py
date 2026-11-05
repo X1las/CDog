@@ -145,10 +145,13 @@ def check(name_or_path: str | Path, sets: list[str] | None, profile_name: str) -
         rep.add("refuse", msg + ". Use a bigger --profile, fewer workers, or a smaller model")
     if not r.where.live:
         disk = disk_need_gb(r.model, gmap.n_vocab if gmap else None, needs, p.workers)
+        if r.method.name == "encrypted_flip_compare":
+            disk += 2 * p.workers * r.model.size / GiB
         free = _free_gb(config.home())
         if disk > free:
+            extra = "plus one ciphertext and one decrypted model per worker" if r.method.name == "encrypted_flip_compare" else "plus the clean logits"
             rep.add("refuse", f"needs ~{disk:.1f} GB of disk in {config.home()} (one scratch copy per worker, "
-                              f"plus the clean logits), {free:.1f} GB free")
+                              f"{extra}), {free:.1f} GB free")
     if p.smoke_only:
         rep.add("warn", f"profile {profile_name} is smoke-only: results are labelled smoke-only")
 

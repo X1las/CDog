@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+import hashlib
+
 import pytest
 from cryptography.exceptions import InvalidTag
 
 from cdogsim.blocks import BitSpec
-from cdogsim.encryption import decrypt_file, encrypt_file, flip_ciphertext, xor_masks
+from cdogsim.encryption import decrypt_file, encrypt_file, flip_ciphertext, xor_masks, verify_plaintext
 
 
 KEY = bytes(range(32))
@@ -179,3 +181,74 @@ def test_flip_ciphertext_rejects_invalid_bits_before_writing(tmp_path, bits):
         flip_ciphertext(path, bits)
 
     assert path.read_bytes() == original
+
+
+def test_verify_plaintext_accepts_identical_files_and_hashes_decrypted_bytes(tmp_path):
+    pristine = tmp_path / "pristine.bin"
+    decrypted = tmp_path / "decrypted.bin"
+    data = b"identical plaintext"
+    pristine.write_bytes(data)
+    decrypted.write_bytes(data)
+
+    stats = verify_plaintext(pristine, decrypted, {})
+
+    assert stats.changed_bytes == stats.changed_bits == 0
+    assert stats.sha256 == hashlib.sha256(data).hexdigest()
+
+
+def test_verify_plaintext_counts_exact_expected_changes(tmp_path):
+    pristine = tmp_path / "pristine.bin"
+    decrypted = tmp_path / "decrypted.bin"
+    before = b"\x00\xff\x55"
+    masks = {0: 0b00000101, 2: 0b10000001}
+    pristine.write_bytes(before)
+    decrypted.write_bytes(bytes(value ^ masks.get(index, 0) for index, value in enumerate(before)))
+
+    stats = verify_plaintext(pristine, decrypted, masks, chunk_size=2)
+
+    assert stats.changed_bytes == 2
+    assert stats.changed_bits == 4
+    assert stats.sha256 == hashlib.sha256(decrypted.read_bytes()).hexdigest()
+
+
+@pytest.mark.parametrize(
+    ("actual", "expected", "message"),
+    [
+        (b"\x00\x01", {}, "unexpected plaintext difference at byte 1"),
+        (b"\x00\x00", {1: 1}, "unexpected plaintext difference at byte 1"),
+    ],
+)
+def test_verify_plaintext_rejects_unexpected_or_missing_changes(tmp_path, actual, expected, message):
+    pristine = tmp_path / "pristine.bin"
+    decrypted = tmp_path / "decrypted.bin"
+    pristine.write_bytes(b"\x00\x00")
+    decrypted.write_bytes(actual)
+
+    with pytest.raises(ValueError, match=message):
+        verify_plaintext(pristine, decrypted, expected)
+
+
+def test_verify_plaintext_rejects_different_lengths(tmp_path):
+    pristine = tmp_path / "pristine.bin"
+    decrypted = tmp_path / "decrypted.bin"
+    pristine.write_bytes(b"short")
+    decrypted.write_bytes(b"longer")
+
+    with pytest.raises(ValueError, match="plaintext lengths differ"):
+        verify_plaintext(pristine, decrypted, {})
+
+
+@pytest.mark.parametrize("offset", [3, 4])
+def test_verify_plaintext_checks_changes_on_both_sides_of_chunk_boundary(tmp_path, offset):
+    pristine = tmp_path / "pristine.bin"
+    decrypted = tmp_path / "decrypted.bin"
+    original = bytearray(b"\x00" * 8)
+    changed = bytearray(original)
+    changed[offset] = 0x80
+    pristine.write_bytes(original)
+    decrypted.write_bytes(changed)
+
+    stats = verify_plaintext(pristine, decrypted, {offset: 0x80}, chunk_size=4)
+
+    assert stats.changed_bytes == 1
+    assert stats.changed_bits == 1
