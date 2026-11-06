@@ -64,6 +64,46 @@ def test_an_active_session_keeps_its_journal_from_another_session(tmp_path):
     w.close()
 
 
+class FailingWrites:
+    """The copy's file handle, with its n-th write failing as a disk error would."""
+    def __init__(self, fh, fail_at: int):
+        self.fh, self.fail_at, self.n = fh, fail_at, 0
+
+    def write(self, data):
+        self.n += 1
+        if self.n == self.fail_at:
+            raise OSError("disk error")
+        return self.fh.write(data)
+
+    def __getattr__(self, name):
+        return getattr(self.fh, name)
+
+
+def test_an_apply_that_fails_partway_restores_what_it_wrote(tmp_path):
+    pristine, scratch, off = setup(tmp_path)
+    w = FileWhere(pristine, scratch)
+    w._fh = FailingWrites(w._fh, fail_at=2)                          # the first flip is written, the second fails
+    with pytest.raises(OSError, match="disk error"):
+        w.apply([BitSpec("t", off + 1, 0), BitSpec("t", off + 20, 5)])
+    assert w.verify_clean() and not w.journal.exists()               # the next condition starts clean
+    w.close()
+
+
+def test_a_copy_whose_restore_failed_is_refused_until_the_next_start(tmp_path):
+    pristine, scratch, off = setup(tmp_path)
+    w = FileWhere(pristine, scratch)
+    patch = w.apply([BitSpec("t", off + 1, 0)])
+    w._fh = FailingWrites(w._fh, fail_at=1)
+    with pytest.raises(OSError):
+        w.restore(patch)                                             # the flip stays, and so does its journal
+    with pytest.raises(RuntimeError, match="still holds flips"):
+        w.apply([])                                                  # even a baseline would measure that flip
+    w.close()
+    w2 = FileWhere(pristine, scratch)                                # the next start rolls the journal back
+    assert w2.verify_clean()
+    w2.close()
+
+
 def test_a_baseline_applies_nothing(tmp_path):
     pristine, scratch, _ = setup(tmp_path)
     w = FileWhere(pristine, scratch)

@@ -89,7 +89,7 @@ class FlipMeasureRestore(Method):
             bits = a.cls().for_spec(rc.sim.attack).choose(ctx.gmap, a.params, getattr(a.params, "num_flips", 1), ctx.rng)
         cols = {"n_flips": len(bits), "n_exercised": sum(b.exercised for b in bits), "n_tensors": len({b.tensor for b in bits})}
         cfg0, threads0 = backend.cfg, backend.threads
-        patch = session.apply(bits)
+        patch = session.apply(bits)               # if it fails partway, apply restores what it wrote before raising
         try:
             backend.cfg, backend.threads = rc.backend.params, rc.backend.params.threads or threads0
             backend.start(session.path)           # llama-server must load the flipped copy, not keep the last model

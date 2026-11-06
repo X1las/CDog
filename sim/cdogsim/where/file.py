@@ -3,7 +3,9 @@
 One scratch copy per worker, made once from the pristine file (never opened for writing). A method calls
 `apply(bits)` to write the flips and `restore(patch)` to put the old bytes back, so the next condition
 starts clean. Every flip is journalled before the bytes are written, so a crash between `apply` and
-`restore` is rolled back the next time the worker opens the copy.
+`restore` is rolled back the next time the worker opens the copy. An `apply` that fails partway restores
+what it wrote before raising. While a journal is left (a restore failed), `apply` refuses, so no condition
+measures a copy that still holds another condition's flips.
 """
 from __future__ import annotations
 
@@ -56,6 +58,9 @@ class FileWhere(Where):
                 f.write(bytes([old]))
 
     def apply(self, bits: list[BitSpec]):
+        if self.journal.exists():   # even a baseline would measure the flips left in the copy
+            raise RuntimeError(f"scratch copy {self.scratch} still holds flips that couldn't be restored; "
+                               f"start the run again to roll them back from {self.journal.name}")
         if not bits:
             return []
         originals: dict[int, int] = {}
@@ -67,10 +72,14 @@ class FileWhere(Where):
             cur[b.byte_offset] ^= (1 << b.bit_in_byte)
         patch = list(originals.items())
         self.journal.write_text(json.dumps(patch))   # journal first, so any write can be undone
-        for off, val in cur.items():
-            self._fh.seek(off)
-            self._fh.write(bytes([val]))
-        self._fh.flush()
+        try:
+            for off, val in cur.items():
+                self._fh.seek(off)
+                self._fh.write(bytes([val]))
+            self._fh.flush()
+        except BaseException:
+            self.restore(patch)   # the caller gets no patch to restore; if this fails too, the journal stays
+            raise
         return patch
 
     def restore(self, patch) -> None:
