@@ -78,6 +78,12 @@ def test_controls_and_catastrophic_bytes_match_v1():
     assert set(b[b.n_catastrophic > 0].byte) == {1, 3}   # as in v1: catastrophic only in bytes 1 and 3
 
 
+def test_the_block_section_uses_the_qtype_the_plan_resolved():
+    """A simulation that leaves `qtype` out has `qtype: null` in config.yaml; the plan's column has the inferred one."""
+    assert report.sampled_qtype(pd.DataFrame({"qtype": [None, "Q4_K"]}), {"attack": {"qtype": None}}) == "Q4_K"
+    assert report.sampled_qtype(pd.DataFrame({"mean_kld": [0.1]}), {"attack": {"qtype": "Q8_0"}}) == "Q8_0"   # an older plan
+
+
 def test_the_floor_needs_three_points_and_interpolates():
     main = pd.DataFrame({"field": ["d"] * 7, "bit": [0] * 7, "layer": [0, 0, 0, 9, 9, 9, 5], "control": False, "fatal": False,
                          "location": "ffn_early", "mean_kld": [1e-3, 2e-3, 3e-3, 1e-4, 1e-4, 1e-4, 5.0]})
