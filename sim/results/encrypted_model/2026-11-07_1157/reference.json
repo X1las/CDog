@@ -1,0 +1,1 @@
+{"dd23946016": {"measures": {"prompt_bank": {"bank": "short", "max_tokens": 220}}, "columns": {"n_correct": 5, "n_total": 5, "n_same_as_clean": 5, "n_errors": 0, "mean_tokens_per_s": 37.53}, "worker": 1, "measured_at": "2026-11-07T11:57:50"}}

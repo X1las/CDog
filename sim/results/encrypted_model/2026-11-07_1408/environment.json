@@ -1,0 +1,97 @@
+[
+  {
+    "session": 0,
+    "started": "2026-11-07T14:08:38+0000",
+    "host": "cdog-standard",
+    "os": "Debian GNU/Linux 13 (trixie)",
+    "kernel": "6.12.48+deb13-amd64",
+    "virtualisation": "oracle",
+    "cpu": {
+      "model": "AMD Ryzen 5 7600X 6-Core Processor",
+      "cores": 4,
+      "avx2": true,
+      "fma": true,
+      "f16c": true,
+      "hypervisor": true
+    },
+    "ram_gb": 5.79,
+    "swap_gb": 3.0,
+    "profile": {
+      "name": "standard",
+      "vm_cores": 4,
+      "vm_ram_gb": 6.0,
+      "workers": 2,
+      "threads": 2,
+      "smoke_only": false
+    },
+    "python": "3.13.5",
+    "packages": {
+      "cdogsim": "0.1.0",
+      "gguf": "0.19.0",
+      "numpy": "2.5.3",
+      "pandas": "3.0.6",
+      "psutil": "7.2.2",
+      "pydantic": "2.14.1",
+      "PyYAML": "6.0.3",
+      "requests": "2.34.2",
+      "scipy": "1.18.1",
+      "typer": "0.27.3"
+    },
+    "llamacpp": {
+      "release": "b11516",
+      "archive_sha256": "8fd844c411fd56475215238a7a12e6510420dbfd963c8d76f84663dafb6557c8",
+      "version": "version: 0.6.0-dev (build 11516, commit d4d82d67f)",
+      "flags": [
+        "-lm",
+        "none",
+        "--no-repack",
+        "--no-warmup"
+      ]
+    },
+    "model": {
+      "name": "qwen3.5-0.8b",
+      "file": "qwen3.5-0.8b.gguf",
+      "sha256_pinned": "889ea3b9143cdc32146c7d530ce5f3d452ec18069086f6f4167ce9ae72a9691f",
+      "sha256_ok": true,
+      "arch": "qwen35",
+      "n_layers": 24,
+      "n_vocab": 248320,
+      "n_tensors": 320,
+      "not_exercised_tensors": 0,
+      "quant_mix": {
+        "Q8_0": {
+          "tensors": 187,
+          "bytes": 798887936,
+          "share": 0.9975,
+          "blocks": 23496704
+        },
+        "F32": {
+          "tensors": 133,
+          "bytes": 1993984,
+          "share": 0.0025,
+          "blocks": 0
+        }
+      }
+    },
+    "datasets": {
+      "wikitext2": "ef7edb566e3e2b2d31b29c1fdb0c89a4cc683597484c3dc2517919c615435a11",
+      "wikitext_512": "bd7d741d5aa3efc46f5d57fca460c2c5b6783a45cef52e7ceddc7e4dc6ecda7f",
+      "hellaswag": "d572539320eb2050e858ca34b495bbe2103e3b3f1391a9c3bcdf215b0bb93bd1"
+    },
+    "git": {
+      "commit": "b616a44c8cc281965e93bc6c1f1cc780e032e3bd",
+      "branch": "encryption-attack",
+      "sim_dirty": true
+    },
+    "argv": [
+      "/home/vagrant/venv/bin/cdogsim",
+      "run",
+      "encrypted_model",
+      "--new"
+    ],
+    "finished": "2026-11-07T14:28:33+0000",
+    "conditions_run": 12,
+    "conditions_failed": 0,
+    "stopped": null
+  }
+]
