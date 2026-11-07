@@ -131,8 +131,13 @@ def find_run(name: str, cfg: str) -> Path | None:
     return None
 
 
-def _sample_keys(csv_text: str) -> list[str]:
-    return [r["sample_key"] for r in csv.DictReader(io.StringIO(csv_text))]
+def _changed_keys(old_csv: str, new_csv: str) -> list[str]:
+    """Keys of the stored plan that the new plan drops or plans differently. A plan may only grow: a key keeps every
+    value it was planned with (a column added since is fine), because its rows in rows.csv measured those. A key
+    alone isn't enough: a sampled key such as `d.b14#003` names a draw, and the draw changes with the locations."""
+    new = {r["sample_key"]: r for r in csv.DictReader(io.StringIO(new_csv))}
+    return [r["sample_key"] for r in csv.DictReader(io.StringIO(old_csv))
+            if any(new.get(r["sample_key"], {}).get(c) != v for c, v in r.items())]
 
 
 def resolve_run_dir(arg: str | Path) -> Path:
@@ -183,16 +188,15 @@ def run(name_or_path, sets: list[str] | None, profile_name: str, *, limit: int =
     resumed = run_dir is not None
     if run_dir is None:
         run_dir = _new_run_dir(r.name)
-        (run_dir / "config.yaml").write_text(cfg, encoding="utf-8")
     plan_tmp = run_dir / "plan.csv.new"
     sweep.write(rows, sweep.columns(r), plan_tmp)
     plan = run_dir / "plan.csv"
-    if plan.exists():
-        old, new = plan.read_text(encoding="utf-8"), plan_tmp.read_text(encoding="utf-8")
-        if old != new and not set(_sample_keys(old)) <= set(_sample_keys(new)):
-            plan_tmp.unlink()
-            raise RunError(f"{plan} is not a prefix of the plan this config gives now (code or seed changed?); run with --new")
+    if plan.exists() and (changed := _changed_keys(plan.read_text(encoding="utf-8"), plan_tmp.read_text(encoding="utf-8"))):
+        plan_tmp.unlink()
+        raise RunError(f"{plan}: this config now plans {len(changed)} of its conditions differently or not at all "
+                       f"(e.g. {changed[0]}; code, model or location buckets changed?); run with --new")
     plan_tmp.replace(plan)   # a grown plan (larger k/seeds) replaces the stored one; finished keys still resume
+    (run_dir / "config.yaml").write_text(cfg, encoding="utf-8")   # rewritten on a resume, so its k/seeds match plan.csv
 
     env_path = run_dir / "environment.json"
     sessions = json.loads(env_path.read_text(encoding="utf-8")) if env_path.exists() else []

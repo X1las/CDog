@@ -70,6 +70,7 @@
         "bit": {
           "anyOf": [
             {
+              "const": "all",
               "type": "string"
             },
             {

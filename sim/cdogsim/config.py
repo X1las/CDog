@@ -128,7 +128,7 @@ SAMPLED_PARAM_PATHS = ["attack.field", "attack.bit", "attack.block", "attack.ten
 class Cells(Strict):
     """The (field, bit) cells a sampled sweep varies."""
     field: list[str] = Field(description="Block fields to vary, e.g. [d, dmin, scales, mins, quants]")
-    bit: str | list[int] = Field("all", description="`all` = every bit of each field, or a list of bit indices")
+    bit: Literal["all"] | list[int] = Field("all", description="`all` = every bit of each field, or a list of bit indices")
 
 
 class Controls(Strict):

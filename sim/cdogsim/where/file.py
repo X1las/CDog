@@ -4,7 +4,8 @@ One scratch copy per worker, made once from the pristine file (never opened for 
 `apply(bits)` to write the flips and `restore(patch)` to put the old bytes back, so the next condition
 starts clean. Every flip is journalled before the bytes are written (the journal holds every flip not yet restored,
 so a method that keeps flips across several `apply` calls is covered too), so a crash between `apply`
-and `restore` is rolled back the next time the worker opens the copy.
+and `restore` is rolled back the next time the worker opens the copy. An `apply` that fails partway restores
+what it wrote before raising, and a failed restore prevents further applies until the next start.
 """
 from __future__ import annotations
 
@@ -25,6 +26,7 @@ class FileWhere(Where):
         self.pristine, self.scratch, self.backend = Path(pristine), Path(scratch), backend
         self.journal = self.scratch.with_suffix(self.scratch.suffix + ".undo")
         self._stack: list = []   # every (offset, old byte) applied and not yet restored, oldest first
+        self._restore_failed = False
         self.lock_path = self.scratch.with_suffix(self.scratch.suffix + ".lock")
         self.scratch.parent.mkdir(parents=True, exist_ok=True)
         self._lock_fh = open(self.lock_path, "a+b")
@@ -58,6 +60,9 @@ class FileWhere(Where):
                 f.write(bytes([old]))
 
     def apply(self, bits: list[BitSpec]):
+        if self._restore_failed:
+            raise RuntimeError(f"scratch copy {self.scratch} still holds flips that couldn't be restored; "
+                               f"start the run again to roll them back from {self.journal.name}")
         if not bits:
             return []
         originals: dict[int, int] = {}
@@ -69,25 +74,37 @@ class FileWhere(Where):
             cur[b.byte_offset] ^= (1 << b.bit_in_byte)
         patch = list(originals.items())
         self._stack.extend(patch)
-        self.journal.write_text(json.dumps(self._stack))   # journal first, so any write can be undone
-        for off, val in cur.items():
-            self._fh.seek(off)
-            self._fh.write(bytes([val]))
-        self._fh.flush()
+        try:
+            self.journal.write_text(json.dumps(self._stack))   # journal first, so any write can be undone
+            for off, val in cur.items():
+                self._fh.seek(off)
+                self._fh.write(bytes([val]))
+            self._fh.flush()
+        except BaseException:
+            try:
+                self.restore(patch)   # the caller gets no patch to restore; if this fails too, the journal stays
+            except BaseException:
+                pass
+            raise
         return patch
 
     def restore(self, patch) -> None:
         if not patch:
             return
-        for off, old in reversed(patch):
-            self._fh.seek(off)
-            self._fh.write(bytes([old]))
-        self._fh.flush()
-        del self._stack[max(0, len(self._stack) - len(patch)):]   # undone last-in, first-out
-        if self._stack:   # a method that keeps some flips applied (a search) stays protected
-            self.journal.write_text(json.dumps(self._stack))
-        else:
-            self.journal.unlink(missing_ok=True)
+        try:
+            for off, old in reversed(patch):
+                self._fh.seek(off)
+                self._fh.write(bytes([old]))
+            self._fh.flush()
+            del self._stack[max(0, len(self._stack) - len(patch)):]   # undone last-in, first-out
+            if self._stack:   # a method that keeps some flips applied (a search) stays protected
+                self.journal.write_text(json.dumps(self._stack))
+            else:
+                self.journal.unlink(missing_ok=True)
+            self._restore_failed = False
+        except BaseException:
+            self._restore_failed = True
+            raise
 
     def verify_clean(self) -> bool:
         """Full byte comparison against the pristine file (once per run, not per condition). A direct read,
