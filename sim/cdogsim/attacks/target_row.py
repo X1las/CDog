@@ -1,0 +1,89 @@
+"""`target_row`: a targeted bit-flip on the tied output/embedding tensor, aimed at one vocabulary token.
+
+The inverse-test attack from OneFlip (references/2025-USENIX-OneFlip-Li.pdf), adapted to a tied-embedding
+LLM. `token_embd.weight` (= the output projection, since qwen3.5-0.8b ties the two) holds one row of
+`n_embd` weights per vocabulary token, stored as `n_embd / 32` consecutive Q8_0 blocks. Flipping the top
+exponent bit (bit 14) of a block's fp16 scale `d` multiplies that block's 32 weights by 2**16 = 65536,
+so that token's logit contribution from the block is multiplied by the same factor, at every generated
+position. `d` keeps the sign, so one block whose clean contribution is positive is enough to make the
+token's logit dominate every other token - the model then answers with that token whatever the prompt.
+This is the targeted analogue of `block_field`'s size-proportional random flip of the same scale bit.
+
+`choose` draws one random block from the target token's row (reproducible from the condition's rng).
+`target_search`'s guided arm tries several blocks per step and keeps one that raises `target_logprob`'s
+score - picking, in effect, a positive-contribution block in the row. `random` would keep any usable one.
+"""
+from __future__ import annotations
+
+import random
+from typing import Iterable
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from ..blocks import Attack, BitSpec, CheckContext, Finding
+from ..gguf import offsets
+from ..registry import register
+
+
+def _output_tensor(cands):
+    """The tied output / embedding tensor among the selection (a real `output.weight` if present, else
+    the tied `token_embd.weight`)."""
+    for role in ("output", "token_embd"):
+        hit = [t for t in cands if t.role == role]
+        if hit:
+            return hit[0]
+    return None
+
+
+@register("attack", "target_row")
+class TargetRow(Attack):
+    """One Q8_0 scale/quant bit inside the chosen vocabulary token's row of the tied output tensor."""
+
+    class Params(BaseModel):
+        model_config = ConfigDict(extra="forbid")
+        token_id: int = Field(..., ge=0, description="Vocabulary row to amplify (the target token's id)")
+        field: str = Field("d", description="Q8_0 field to flip: d (the fp16 block scale) or quants")
+        bit: int = Field(14, ge=0, description="Bit within the field (d bit 14 = top exponent, x65536)")
+        num_flips: int = Field(1, ge=1, description="Blocks flipped per candidate (1 is usually enough)")
+
+    def choose(self, gmap, p: "TargetRow.Params", n: int, rng: random.Random) -> list[BitSpec]:
+        t = _output_tensor(self.candidates(gmap))
+        if t is None:
+            raise ValueError("target_row: no output/token_embd tensor in the selection")
+        if t.qtype != "Q8_0":
+            raise ValueError(f"target_row: {t.name} is {t.qtype}, not Q8_0")
+        per_row = t.shape[0] // t.block_size   # blocks in one token's row (ne0 / 32 for Q8_0)
+        lo = p.token_id * per_row
+        if lo + per_row > t.n_blocks:
+            raise ValueError(f"target_row: token_id {p.token_id} past {t.name}'s {t.n_blocks // per_row} rows")
+        out = []
+        for block in rng.sample(range(lo, lo + per_row), min(n, per_row)):
+            coords = offsets.random_coords("Q8_0", p.field, rng)
+            fs = offsets.FlipSpec("Q8_0", p.field, p.bit, **coords)
+            rel, bib = offsets.tensor_relative_offset(block, fs)
+            out.append(BitSpec(t.name, t.data_offset + rel, bib, field=p.field, bit=p.bit, block=block,
+                               coords=coords or None, role=t.role, exercised=t.exercised))
+        return out
+
+    @classmethod
+    def check(cls, cc: CheckContext, p: "TargetRow.Params") -> Iterable[Finding]:
+        if cc.gmap is None:
+            return
+        t = _output_tensor(cls().for_spec(cc.resolved.sim.attack).candidates(cc.gmap))
+        if t is None:
+            yield Finding("refuse", "target_row: the selection has no output/token_embd tensor to flip")
+            return
+        if t.qtype != "Q8_0":
+            yield Finding("refuse", f"target_row: {t.name} is {t.qtype}; this attack flips Q8_0 scale/quant bits")
+            return
+        if p.field not in offsets.SPECS["Q8_0"]["fields"]:
+            yield Finding("refuse", f"target_row: Q8_0 has no field {p.field!r}; fields: d, quants")
+            return
+        nbits = offsets.field_bits("Q8_0", p.field)
+        if not 0 <= p.bit < nbits:
+            yield Finding("refuse", f"target_row: Q8_0 {p.field} bit {p.bit} out of 0..{nbits - 1}")
+            return
+        per_row = t.shape[0] // t.block_size
+        nrows = t.n_blocks // per_row
+        if not 0 <= p.token_id < nrows:
+            yield Finding("refuse", f"target_row: token_id {p.token_id} out of 0..{nrows - 1} (n_vocab rows)")

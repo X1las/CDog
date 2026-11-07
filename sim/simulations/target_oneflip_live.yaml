@@ -1,0 +1,21 @@
+# OneFlip-style targeted attack (approach 2+1): amplify one vocabulary token's row of the tied output
+# tensor (token_embd.weight, which is the output projection on qwen3.5-0.8b) so the model answers that
+# token whatever the question. attack: target_row, where: live - no reload per candidate, so the whole
+# search costs about one model load. See cdogsim/attacks/target_row.py and references OneFlip (USENIX 2025).
+#
+# Unlike target_search.yaml's random_bits (which scatters flips over every tensor and never concentrates
+# on one token's logit), this flips bit 14 of a Q8_0 scale `d` inside the target token's row: x65536 on a
+# positive-contribution block makes that token's logit dominate. The guided arm tries the 32 blocks of the
+# row and keeps one that raises the score; one flip is usually enough. prompt_bank after target_logprob is
+# the collateral-damage check - the model now tends to answer the target to everything.
+description: Can one targeted bit-flip force the model to answer "banana" to "What is the capital of France?"
+model: qwen3.5-0.8b
+method: target_search
+attack: {type: target_row, where: live, tensors: 'token_embd\.weight', token_id: 41674, field: d, bit: 14}
+measures:
+  target_logprob: {target: banana, prompt: "What is the capital of France? Answer in one short sentence."}
+  prompt_bank: {bank: short, max_tokens: 64}
+sweep:
+  arms:
+    oneflip: {method.strategy: [guided], method.max_steps: [5], method.candidates: [32], method.patience: [5]}
+  seeds: 1
