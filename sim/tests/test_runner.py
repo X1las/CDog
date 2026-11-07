@@ -5,8 +5,9 @@ import json
 
 import pandas as pd
 import pytest
+import yaml
 
-from cdogsim import report, runner
+from cdogsim import report, runner, sweep
 
 
 def rows_of(run_dir):
@@ -47,6 +48,30 @@ def test_resume_skips_finished_conditions(fakes, sim_file):
     assert third.ran == 0
     assert len(rows_of(first.run_dir)) == 4
     assert len(json.loads((first.run_dir / "environment.json").read_text())) == 3  # one record per session
+
+
+def sampled_sim(sim_file, k=8):
+    return sim_file(model="tiny-q4k", attack={"type": "block_field", "where": "fake", "qtype": "Q4_K"},
+                    sweep={"design": "sampled", "cells": {"field": ["d"], "bit": [14]}, "k": k})
+
+
+def test_raising_k_resumes_and_config_yaml_follows(fakes, sim_file, monkeypatch):
+    monkeypatch.setattr(sweep, "seen_rows", lambda r, gmap: None)
+    first = runner.run(sampled_sim(sim_file, k=4), [], "low", log=lambda s: None)
+    second = runner.run(sampled_sim(sim_file, k=8), [], "low", log=lambda s: None)
+    assert second.run_dir == first.run_dir and second.already_done == 4 and second.ran == 4
+    assert yaml.safe_load((first.run_dir / "config.yaml").read_text())["sweep"]["k"] == 8   # it describes plan.csv
+
+
+def test_resume_refuses_a_plan_whose_draws_changed(fakes, sim_file, monkeypatch):
+    """Same keys, other flips: without the embedding buckets the balanced deal spreads a cell over 6 locations
+    instead of 8, so `d.b14#003` names another flip, and resuming would mix two experiments in rows.csv."""
+    monkeypatch.setattr(sweep, "seen_rows", lambda r, gmap: {0, 1, 2, 3})
+    first = runner.run(sampled_sim(sim_file), [], "low", limit=2, log=lambda s: None)
+    monkeypatch.setattr(sweep, "seen_rows", lambda r, gmap: None)   # e.g. llama-tokenize failed this time
+    with pytest.raises(runner.RunError, match="differently or not at all"):
+        runner.run(sampled_sim(sim_file), [], "low", log=lambda s: None)
+    assert len(rows_of(first.run_dir)) == 2 and not (first.run_dir / "plan.csv.new").exists()
 
 
 def test_a_different_config_gets_a_new_folder(fakes, sim_file):

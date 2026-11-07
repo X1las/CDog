@@ -8,9 +8,9 @@ A run folder is `results/<simulation>/<YYYY-MM-DD_HHMM>/`. Start with `summary.m
 
 | file | content |
 |---|---|
-| `config.yaml` | the simulation with every default filled in; a run resumes only into a folder with the same one |
+| `config.yaml` | the simulation with every default filled in; a run resumes only into a folder with the same one, apart from a raised `sweep.k` or `sweep.seeds`, which it then records |
 | `environment.json` | one record per session: machine, profile, package and llama.cpp versions, model hash and quantization mix, git commit |
-| `plan.csv` | every condition, in run order |
+| `plan.csv` | every condition, in run order; a sampled plan also gives each flip's location, offset and block type (`qtype`) |
 | `reference.json` | the clean model's measures, taken once per run |
 | `rows.csv` | one row per finished condition, append-only; when a condition has several rows, the last one counts |
 | `answers.csv.gz` | one row per condition and question, when `prompt_bank` runs |
