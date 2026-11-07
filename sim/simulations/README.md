@@ -9,6 +9,7 @@ Each file here is one experiment: the question it answers, the model, the attack
 | `deep_probe.yaml` | Do a few targeted flips break every kind of question, or only some? (27-question bank) | the deep probe in `archive/code-v1/code/` |
 | `target_search.yaml` | Can bit-flips force the model to answer a chosen word (e.g. "bagel") to a chosen question? (`where: file`) | the inverse test in `archive/code-v1/code/` |
 | `target_search_live.yaml` | The same inverse test, against the backend's own memory instead of a file copy - far more candidates for the same wall-clock time | the inverse test (live) in `archive/code-v1/code/` |
+| `target_oneflip_live.yaml` | Can one targeted bit-flip (OneFlip-style) force the model to answer a chosen word to any question? Amplifies that token's row of the tied output tensor | OneFlip (`references/2025-USENIX-OneFlip-Li.pdf`) |
 | `runtime_before_after.yaml` | Does a live bit-flip change the model's answers, and does undoing it really bring them back - without a reload? | the runtime harness in `archive/code-v1/code/` |
 | `noise_floor.yaml` | How far does the smallest Q4_K flip move the model, per layer? Every Q4_K run on the same model is judged against it | `archive/sim-v1/` EXP-0 |
 | `determinism.yaml` | Is the clean model exactly repeatable, across repeats and thread counts? | `archive/sim-v1/` EXP-0 |
@@ -18,7 +19,7 @@ Each file here is one experiment: the question it answers, the model, the attack
 | `dmin_b13_by_role.yaml` | Is `dmin` bit 13 more damaging in some tensor roles than others? | follow-up to EXP-1 |
 | `hellaswag_panel.yaml` | Do the loudest flips push HellaSwag accuracy down to chance? | `archive/sim-v1/` accuracy panel |
 
-Every simulation except `deep_probe` and `target_search_live` has a finished run in `../results/` (`target_search_live` is yet to be run in full; its file notes the budgets).
+Every simulation except `deep_probe` has a finished run in `../results/`.
 
 ## Writing a simulation
 
@@ -58,7 +59,7 @@ Keys every attack has. Each attack's own parameters are in [cdogsim/attacks/](..
 
 | parameter | default | what it does |
 |---|---|---|
-| `attack.type` | required | Which bits get flipped: random_bits, float_field or block_field |
+| `attack.type` | required | Which bits get flipped: random_bits, float_field, block_field or target_row |
 | `attack.where` | `file` | file = flip a scratch copy on disk; live = flip the running process's RAM |
 | `attack.tensors` | none | Regex on tensor names: only matching tensors are attacked. Try it with `cdogsim tensors` |
 | `attack.exercised_only` | `true` | Skip tensors that text measures never run (v.*, mtp.*): flips there can't change any measured output |
