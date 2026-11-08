@@ -4,9 +4,13 @@ version = "0.1.0"
 description = "Bit-flip simulations on GGUF models (RUC CAI project)"
 requires-python = ">=3.12"
 # Exact versions, so every machine runs the same code. Where sim v1 used a library, its version is kept.
+# brotli and lz4 are used only by scripts/at_rest_mechanism.py; cryptography and zstandard also by where/stored.
 dependencies = [
+    "brotli==1.2.1",
+    "cryptography==50.0.2",
     "gguf==0.19.0",
     "huggingface_hub==2.2.0",
+    "lz4==4.4.5",
     "matplotlib==3.11.2",
     "numpy==2.5.3",
     "pandas==3.0.6",
@@ -17,6 +21,7 @@ dependencies = [
     "rich==15.0.0",
     "scipy==1.18.1",
     "typer==0.27.3",
+    "zstandard==0.25.0",
 ]
 
 [project.optional-dependencies]
