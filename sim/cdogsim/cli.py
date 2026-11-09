@@ -13,6 +13,7 @@ from . import check as check_
 from . import config
 from . import docs as docs_
 from . import doctor as doctor_
+from . import export as export_
 from . import fetch as fetch_
 from . import report as report_
 from . import runner, simulation, sweep
@@ -152,6 +153,22 @@ def report(run_dir: str = typer.Argument(..., help="A run folder, <simulation fo
         raise typer.Exit(1)
     console.print(path.read_text(encoding="utf-8"), highlight=False, markup=False)
     say(f"wrote {path}", "green")
+
+
+@app.command()
+def export(
+    run_dir: str = typer.Argument(..., help="A run folder, <simulation folder>/latest, or a simulation name"),
+    out: Path = typer.Option(None, "--out", "-o", help="Output .gguf. Default: ~/.cache/cdogsim/flipped/<simulation>_<run>.gguf"),
+    condition: str = typer.Option(None, help="A sample_key, when the run has several manifests"),
+    force: bool = typer.Option(False, help="Overwrite --out if it exists"),
+):
+    """Write a run's flipped model to a GGUF file: the clean model with the run's manifest applied to a copy."""
+    try:
+        path, n = export_.export(run_dir, out, condition, force)
+    except (runner.RunError, KeyError) as e:
+        say(str(e), "bold red")
+        raise typer.Exit(1)
+    say(f"wrote {path} ({n} bit{'s' if n != 1 else ''} flipped)", "green")
 
 
 @app.command()
