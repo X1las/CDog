@@ -34,7 +34,7 @@ There are five kinds of block: attack, where, measure, method and backend. Each 
 The rules that keep the blocks small and testable:
 
 - **Parameters are pydantic models with a description on every field.** Unknown keys are rejected, so a typo fails in `check` instead of being ignored. The descriptions are the documentation: `cdogsim docs` generates every reference table from them, and the JSON schema that gives editors autocomplete.
-- **An attack only chooses bits.** Choosing is a pure function of the tensor map and a random generator, so it is tested without a model. Writing the bits, into a file now or into a running process later, is the job of a separate `where` block, shared by every attack.
+- **An attack only chooses bits.** Choosing is a pure function of the tensor map and a random generator, so it is tested without a model. Writing the bits, into a file now or into a running process later, is the job of a separate `where` block, shared by every attack. `where: stored` bends this rule: see [Extension points](#where-stored-and-the-rule-it-bends).
 - **A measure never reports a pass it didn't measure.** A measure that can't run, or is skipped by a condition such as `only_if_kld_above`, leaves its columns empty and records why.
 - **A corrupted model's failure is a result.** A backend never raises when the model hangs, crashes or fails to load; it returns a status, which the measures record.
 - **A backend declares its capabilities** (`generate`, `perplexity`, `hellaswag`, `pid`), and each measure declares what it needs, so `check` refuses an impossible combination before anything runs.
@@ -97,3 +97,15 @@ The interfaces leave room for work not built yet:
 - **`where: live`** flips the memory of the running `llama-server` process instead of a file. The backend's `pid` capability and the fixed `--no-repack` flag exist for it; `check` refuses `live` on a backend without them.
 - **A method around a live flip** can measure the model before, during and after the flip, without reloading it.
 - **A search method** can try candidate flips one at a time and keep the ones that move the model towards a chosen output. It needs a measure that returns a continuous score, such as the probability of a chosen answer.
+
+### `where: stored`, and the rule it bends
+
+`where: stored` (docs/at-rest/PLAN.md, step 3) flips the model as it is stored at rest, encrypted or compressed, and decodes it before the backend loads it. A compressed file has no tensor map, and damage in storage ignores tensor boundaries, so here **the attack doesn't choose which weights are hit**. The where block offers the attack one pseudo-tensor, `(stored)`, spanning every stored byte (header, padding, tag and frame bytes included), through `Where.attack_map`. `random_bits` draws uniformly over it, as it would over any tensor, and the attack stays a pure function of a map and a random generator. What the drawn bits became is known only after decoding: an XTS flip scrambles 16 bytes, a zstd flip can change none or thousands, an AES-GCM flip makes the decoder refuse. So the where block reports it, in `last_decode`, and the `decode_status` measure labels the decoded change against the pristine tensor map: region, tensors and weight change. The rule becomes: *an attack chooses bits in the address space the where block offers; the where block says what they did to the model.* With `where: file` the two are the same, and nothing changes.
+
+The other parts of this:
+
+- **A refused decode is a counted result, not an error.** The backend gets a file it can't load, so the measures record `load_failed` as they would for any broken model, and `decode_status` records `refused`. The row's status stays `ok`.
+- **A where block can take parameters** (`attack.where: {type: stored, codec: aes_xts}`). A bare name still works, and `config.yaml` keeps writing one.
+- **Arms can change the where block.** Each worker opens one session per where setting the plan uses, the first time a condition needs it.
+- **Only `random_bits` may be used with `stored`.** `check` refuses the field attacks, whose coordinates belong to the decoded tensors.
+- **`plain` is the regression guard.** The `plain` codec stores the file as it is, so the same bits give a file identical byte for byte to the one `where: file` gives. A test checks this.
