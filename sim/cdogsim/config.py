@@ -111,9 +111,20 @@ class BlockSpec(BaseModel):
         return dict(self.model_extra or {})
 
 
+class WhereSpec(BlockSpec):
+    type: str = Field("file", description="Registered name of the where block")
+
+    def dump(self) -> str | dict:
+        """A bare name when the block has no parameters, so config.yaml reads as it always did."""
+        return {"type": self.type, **self.params} if self.params else self.type
+
+
 class AttackSpec(BlockSpec):
     type: str = Field(description="Which bits get flipped: random_bits, float_field or block_field")
-    where: str = Field("file", description="file = flip a scratch copy on disk; live = flip the running process's RAM (planned)")
+    where: WhereSpec = Field(default_factory=WhereSpec,
+                             description="Where the bits are written: file = a scratch copy on disk; stored = the model as "
+                                         "stored at rest, encrypted or compressed, e.g. {type: stored, codec: aes_xts}; "
+                                         "live = the running process's RAM (planned)")
     tensors: str | None = Field(None, description="Regex on tensor names: only matching tensors are attacked. Try it with `cdogsim tensors`")
     exercised_only: bool = Field(True, description="Skip tensors that text measures never run (v.*, mtp.*): "
                                                     "flips there can't change any measured output")
@@ -139,6 +150,7 @@ class Controls(Strict):
 
 
 STRATA = ("location", "role", "layer")
+ARM_SEEDS = "seeds"   # the one arm key that isn't a parameter path
 
 
 def _check_path(path: str) -> None:
@@ -162,7 +174,8 @@ class Sweep(BaseModel):
     seeds: int = Field(1, ge=1, description="grid: repeats of each combination, each with its own random draw")
     arms: dict[str, dict[str, Any]] | None = Field(None, description="grid: named variants run side by side, e.g. a random and "
                                                    "a targeted attack. Each maps parameter paths to a value (fixed in that arm) "
-                                                   "or a list (swept in it); the other sweep keys apply to every arm")
+                                                   "or a list (swept in it); the other sweep keys apply to every arm. An arm's "
+                                                   "`seeds: N` runs it on the first N seeds only")
     # sampled
     cells: Cells | None = Field(None, description="sampled: the (field, bit) cells to vary")
     strata: str | list[str] = Field("location", description="sampled: deal over `location` buckets (v1), tensor `role`, "
@@ -186,7 +199,16 @@ class Sweep(BaseModel):
             for arm, spec in (self.arms or {}).items():
                 if not re.fullmatch(r"[A-Za-z0-9_-]+", arm) or not isinstance(spec, dict) or not spec:
                     raise ValueError(f"arm {arm!r}: name it with letters, digits, _ or -, and give it a mapping of parameter paths")
+                if ARM_SEEDS in spec:
+                    n = spec[ARM_SEEDS]
+                    if type(n) is not int or not 1 <= n <= self.seeds:
+                        raise ValueError(f"arm {arm}: seeds must be a whole number from 1 to sweep.seeds ({self.seeds})")
+                    if self.baseline_every == "round":
+                        raise ValueError(f"arm {arm}: an arm's own seeds make rounds of different sizes; "
+                                         "give baseline_every a number instead of `round`")
                 for path, value in spec.items():
+                    if path == ARM_SEEDS:
+                        continue
                     _check_path(path)
                     if path in self.axes:
                         raise ValueError(f"arm {arm}: {path} is already swept for every arm; set it in one place")
@@ -212,8 +234,12 @@ class Sweep(BaseModel):
         """Every parameter path a grid plan row may set: the shared axes, then each arm's paths."""
         out = list(self.axes)
         for spec in (self.arms or {}).values():
-            out += [p for p in spec if p not in out]
+            out += [p for p in spec if p not in out and p != ARM_SEEDS]
         return out
+
+    def arm_seeds(self, arm: str) -> int:
+        """How many seeds an arm runs: its own `seeds`, else sweep.seeds."""
+        return (self.arms or {}).get(arm, {}).get(ARM_SEEDS, self.seeds)
 
 
 class Simulation(Strict):

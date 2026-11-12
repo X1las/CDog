@@ -77,7 +77,7 @@ def check(sim: str = SIM, profile: str = PROFILE, sets: list[str] = SETS):
         r = rep.resolved
         say(f"{r.name}: {r.sim.description}", "bold")
         say(f"model {r.sim.model}, backend {r.backend.name}, method {r.method.name}, attack {r.attack.name} "
-            f"(where: {r.sim.attack.where}), measures {', '.join(m.name for m in r.measures)}")
+            f"(where: {r.sim.attack.where.dump()}), measures {', '.join(m.name for m in r.measures)}")
         say(f"{len(rep.rows)} conditions:")
         console.print(_conditions_table(rep.rows, sweep.columns(r), 12))
     for f in rep.findings:

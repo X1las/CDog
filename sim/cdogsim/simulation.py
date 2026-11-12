@@ -117,7 +117,7 @@ class Resolved:
     backend: Block                # params: config.Llamacpp, backends.yaml merged with the file's overrides
     method: Block
     attack: Block                 # params: the attack's own; where/tensors/exercised_only are on sim.attack
-    where: type
+    where: Block                  # sim.attack.where resolved: its class and its own params (stored: codec)
     measures: list[Block]
     models: dict | None = None    # models.yaml and backends.yaml as read once by load(), so every condition of a
     backends: dict | None = None  # run resolves against the same files, even if one is edited during the run
@@ -130,7 +130,7 @@ class Resolved:
             "model": s.model,
             "backend": {"type": self.backend.name, **self.backend.params.model_dump()},
             "method": {"type": self.method.name, **self.method.params.model_dump()},
-            "attack": {"type": self.attack.name, "where": s.attack.where, "tensors": s.attack.tensors,
+            "attack": {"type": self.attack.name, "where": s.attack.where.dump(), "tensors": s.attack.tensors,
                        "exercised_only": s.attack.exercised_only, **self.attack.params.model_dump()},
             "measures": {m.name: m.params.model_dump() for m in self.measures},
             "sweep": {**s.sweep.model_dump(exclude=set(s.sweep.axes)), **s.sweep.axes},
@@ -182,11 +182,9 @@ def resolve(raw: dict, name: str, models: dict | None = None, backends: dict | N
 
     method = _block("method", sim.method.type, sim.method.params, problems)
     attack = _block("attack", sim.attack.type, sim.attack.params, problems)
-    try:
-        where = registry.get("where", sim.attack.where)
-    except ValueError as e:
-        problems.append(f"attack.where: {e}")
-        where = None
+    n = len(problems)
+    where = _block("where", sim.attack.where.type, sim.attack.where.params, problems)
+    problems[n:] = [f"attack.where: {p}" for p in problems[n:]]
     measures = [_block("measure", m, p, problems) for m, p in sim.measures.items()]
     if problems:
         raise SimulationError(problems)

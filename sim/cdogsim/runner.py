@@ -233,13 +233,20 @@ def run(name_or_path, sets: list[str] | None, profile_name: str, *, limit: int =
     n_workers = min(p.workers, len(todo))
     lanes = [todo[w::n_workers] for w in range(n_workers)]
 
-    def one(w: int, row: dict, backend, where) -> None:
-        rc = r.for_condition(row)
-        ctx = RunContext(rc, row, gmap, backend, where, sweep.rng(r, row), files, cache, w)
+    def session_for(w: int, rc, backend, sessions: dict):
+        """This worker's session for the condition's where setting (an arm may change it), opened on first use."""
+        key = (rc.where.name, rc.where.params.model_dump_json())
+        if key not in sessions:
+            sessions[key] = rc.where.cls(pristine, config.scratch_path(r.sim.model, w), backend, rc.where.params)
+        return sessions[key]
+
+    def one(w: int, row: dict, backend, sessions: dict) -> None:
         base = {c: row.get(c) for c in sweep.columns(r)}
         t1 = time.time()
         status, n_rows = "error", 0
         try:
+            rc = r.for_condition(row)
+            ctx = RunContext(rc, row, gmap, backend, session_for(w, rc, backend, sessions), sweep.rng(r, row), files, cache, w)
             for res in rc.method.cls().run(ctx, rc.method.params):
                 status = res.get("status", "ok")
                 files.append_row({**base, "status": status, **res, "worker": w, "session": session,
@@ -272,10 +279,10 @@ def run(name_or_path, sets: list[str] | None, profile_name: str, *, limit: int =
                 f"elapsed {el / 60:.1f} min, ETA {eta / 60:.1f} min")
 
     def lane(w: int, items: list[dict]) -> None:
-        backend = where = None
+        backend, sessions = None, {}
         try:
             backend = r.backend.cls(r.backend.params, p.threads, logs, w)
-            where = r.where(pristine, config.scratch_path(r.sim.model, w), backend)
+            session_for(w, r, backend, sessions)   # the simulation's own where opens now: if it can't, the worker stops
             for row in items:
                 if stop.is_set():
                     break
@@ -283,7 +290,7 @@ def run(name_or_path, sets: list[str] | None, profile_name: str, *, limit: int =
                     out.stopped = out.stopped or f"--max-minutes {max_minutes:g} reached"
                     stop.set()
                     break
-                one(w, row, backend, where)
+                one(w, row, backend, sessions)
         except Exception as e:  # outside a condition: the worker itself can't go on, so the run stops
             out.stopped = f"worker {w} failed: {type(e).__name__}: {e}"
             log(out.stopped)
@@ -291,8 +298,8 @@ def run(name_or_path, sets: list[str] | None, profile_name: str, *, limit: int =
         finally:
             if backend is not None:
                 backend.stop()
-            if where is not None:
-                where.close()
+            for s in sessions.values():
+                s.close()
 
     threads = [threading.Thread(target=lane, args=(w, items), daemon=True, name=f"worker-{w}")
                for w, items in enumerate(lanes)]

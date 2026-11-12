@@ -9,10 +9,8 @@
           "type": "string"
         },
         "where": {
-          "default": "file",
-          "description": "file = flip a scratch copy on disk; live = flip the running process's RAM (planned)",
-          "title": "Where",
-          "type": "string"
+          "$ref": "#/$defs/WhereSpec",
+          "description": "Where the bits are written: file = a scratch copy on disk; stored = the model as stored at rest, encrypted or compressed, e.g. {type: stored, codec: aes_xts}; live = the running process's RAM (planned)"
         },
         "tensors": {
           "anyOf": [
@@ -178,7 +176,7 @@
             }
           ],
           "default": null,
-          "description": "grid: named variants run side by side, e.g. a random and a targeted attack. Each maps parameter paths to a value (fixed in that arm) or a list (swept in it); the other sweep keys apply to every arm",
+          "description": "grid: named variants run side by side, e.g. a random and a targeted attack. Each maps parameter paths to a value (fixed in that arm) or a list (swept in it); the other sweep keys apply to every arm. An arm's `seeds: N` runs it on the first N seeds only",
           "title": "Arms"
         },
         "cells": {
@@ -256,6 +254,19 @@
         }
       },
       "title": "Sweep",
+      "type": "object"
+    },
+    "WhereSpec": {
+      "additionalProperties": true,
+      "properties": {
+        "type": {
+          "default": "file",
+          "description": "Registered name of the where block",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "title": "WhereSpec",
       "type": "object"
     }
   },

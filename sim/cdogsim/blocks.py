@@ -59,6 +59,7 @@ class MeasureContext:
     cache: Path                        # the run's cache folder: files shared by every condition (e.g. clean logits)
     bits: list[BitSpec] = field(default_factory=list)   # the flips applied in this condition (weight_delta)
     gmap: Any = None                   # gguf.GGUFMap of the pristine model (weight_delta)
+    session: Any = None                # the condition's Where, for what it reports (decode_status reads last_decode)
 
 
 @dataclass
@@ -107,16 +108,40 @@ class Attack(Block):
 
 
 class Where(Block):
-    """A flip session on one worker's copy of the model."""
+    """A flip session on one worker's copy of the model. The runner opens one per worker for each `where`
+    setting the plan uses (an arm may change it) and closes it when the worker ends."""
     live: ClassVar[bool] = False       # flips a running process: needs the backend's pid
+    # What the file the backend loads became, when that differs from "the chosen bits, flipped": `stored`
+    # flips the encoded bytes and decodes them, so it sets this in `apply` (decode_status reads it).
+    last_decode: dict | None = None
 
-    def __init__(self, pristine: Path, scratch: Path, backend):
-        self.pristine, self.scratch, self.backend = pristine, scratch, backend
+    def __init__(self, pristine: Path, scratch: Path, backend, p: BaseModel | None = None):
+        self.pristine, self.scratch, self.backend, self.p = pristine, scratch, backend, p
 
     @property
     def path(self) -> Path:
         """The file the backend loads."""
         return self.scratch
+
+    def attack_map(self, gmap):
+        """The map the attack draws its bits from: the model's tensors. A where block that stores the model in
+        another form (stored) offers the bytes it stores instead, and labels what they became after decoding."""
+        return gmap
+
+    @classmethod
+    def estimate_s(cls, p: BaseModel | None, model) -> float:
+        """Seconds this block adds to each condition (writing and undoing the flips), for `check`."""
+        return 0.0
+
+    @classmethod
+    def setup_s(cls, p: BaseModel | None, model) -> float:
+        """Seconds a worker spends opening a session (making its copies), once per run, for `check`."""
+        return 0.0
+
+    @classmethod
+    def scratch_copies(cls, p: BaseModel | None) -> float:
+        """Model-sized files it keeps per worker, for `check`'s disk estimate."""
+        return 1.0
 
     def apply(self, bits: list[BitSpec]) -> Any:
         """Write the flips; return what `restore` needs (the old bytes)."""

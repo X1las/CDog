@@ -22,8 +22,8 @@ from ..registry import register
 class FileWhere(Where):
     """A scratch copy of the GGUF, flipped in place and restored, with a crash-safe undo journal."""
 
-    def __init__(self, pristine: Path, scratch: Path, backend=None):
-        self.pristine, self.scratch, self.backend = Path(pristine), Path(scratch), backend
+    def __init__(self, pristine: Path, scratch: Path, backend=None, p=None):
+        self.pristine, self.scratch, self.backend, self.p = Path(pristine), Path(scratch), backend, p
         self.journal = self.scratch.with_suffix(self.scratch.suffix + ".undo")
         self.lock_path = self.scratch.with_suffix(self.scratch.suffix + ".lock")
         self.scratch.parent.mkdir(parents=True, exist_ok=True)

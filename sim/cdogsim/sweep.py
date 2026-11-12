@@ -71,12 +71,16 @@ def condition_key(values: dict) -> str:
 
 def _expand_grid(r: Resolved) -> list[dict]:
     """Seed-major: for each seed, every arm in file order, then every combination of its lists. An arm's
-    scalar values are fixed for it; they go into plan.csv but not into the key (`arm=random,num_flips=8#00`)."""
+    scalar values are fixed for it; they go into plan.csv but not into the key (`arm=random,num_flips=8#00`).
+    An arm with its own `seeds: N` stops after seed N-1; its keys are the ones it would have had anyway."""
     sw = r.sim.sweep
     arms = sw.arms or {"": {}}
     rows = []
     for seed in range(sw.seeds):
         for arm, spec in arms.items():
+            if seed >= sw.arm_seeds(arm):
+                continue
+            spec = {p: v for p, v in spec.items() if p != config.ARM_SEEDS}
             fixed = {p: v for p, v in spec.items() if not isinstance(v, list)}
             axes = {**sw.axes, **{p: v for p, v in spec.items() if isinstance(v, list)}}
             for combo in itertools.product(*axes.values()):

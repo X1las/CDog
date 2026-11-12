@@ -8,7 +8,8 @@ parameter) get two references. The reference uses the simulation's own backend s
 value such as `backend.threads` applies to the conditions only, so it is compared against the same reference.
 
 Per condition:
-  1. the attack chooses the bits (none for a `baseline#NNN` row, or for `num_flips: 0`);
+  1. the attack chooses the bits (none for a `baseline#NNN` row, or for `num_flips: 0`), from the map the
+     where block offers: the model's tensors, or for `where: stored` the stored bytes (PLAN D1);
   2. `where` writes them into this worker's copy of the model, and the backend loads that copy;
   3. the measures run in file order, each seeing the columns of the ones before (fluency reads kld's);
   4. the backend stops and the copy is restored, even when a measure raised.
@@ -38,7 +39,7 @@ def measure_all(ctx: RunContext, condition: dict, clean: dict | None, columns: d
     """Run the condition's measures in order; each sees the columns returned so far."""
     out = dict(columns)
     for m in ctx.resolved.measures:
-        mc = MeasureContext(condition, clean, dict(out), ctx.files, ctx.cache, list(bits), ctx.gmap)
+        mc = MeasureContext(condition, clean, dict(out), ctx.files, ctx.cache, list(bits), ctx.gmap, ctx.session)
         out.update(m.cls().run(ctx.backend, mc, m.params))
     return out
 
@@ -86,7 +87,8 @@ class FlipMeasureRestore(Method):
         bits = []
         if not ctx.condition.get("baseline"):
             a = rc.attack
-            bits = a.cls().for_spec(rc.sim.attack).choose(ctx.gmap, a.params, getattr(a.params, "num_flips", 1), ctx.rng)
+            bits = a.cls().for_spec(rc.sim.attack).choose(session.attack_map(ctx.gmap), a.params,
+                                                          getattr(a.params, "num_flips", 1), ctx.rng)
         cols = {"n_flips": len(bits), "n_exercised": sum(b.exercised for b in bits), "n_tensors": len({b.tensor for b in bits})}
         cfg0, threads0 = backend.cfg, backend.threads
         patch = session.apply(bits)               # if it fails partway, apply restores what it wrote before raising

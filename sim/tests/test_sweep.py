@@ -23,6 +23,33 @@ def test_baseline_rows_are_interleaved(fakes, sim_file):
     assert keys == ["num_flips=1#00", "num_flips=4#00", "baseline#001", "num_flips=1#01", "num_flips=4#01", "baseline#002"]
 
 
+def test_an_arm_can_run_fewer_seeds_with_the_keys_it_would_have_had(fakes, sim_file):
+    arms = {"main": {"measures.fake_score.scale": 1}, "few": {"measures.fake_score.scale": 2, "seeds": 1}}
+    r = simulation.load(sim_file(sweep={"attack.num_flips": [1, 4], "seeds": 3, "arms": arms}))
+    keys = [row["sample_key"] for row in sweep.expand(r)]
+    assert Counter(k.split(",")[0] for k in keys) == {"arm=main": 6, "arm=few": 2}
+    assert keys[:4] == ["arm=main,num_flips=1#00", "arm=main,num_flips=4#00", "arm=few,num_flips=1#00", "arm=few,num_flips=4#00"]
+    assert "seeds" not in sweep.columns(r)                         # not a parameter path: no plan column
+
+
+@pytest.mark.parametrize("arm, extra, msg", [
+    ({"attack.num_flips": 1, "seeds": 5}, {}, "seeds must be a whole number from 1 to sweep.seeds"),
+    ({"attack.num_flips": 1, "seeds": 1}, {"baseline_every": "round"}, "rounds of different sizes"),
+])
+def test_an_arms_seeds_must_fit_the_sweep(fakes, sim_file, arm, extra, msg):
+    with pytest.raises(simulation.SimulationError, match=msg):
+        simulation.load(sim_file(sweep={"seeds": 2, "arms": {"a": arm}, **extra}))
+
+
+def test_where_takes_parameters_and_config_yaml_keeps_a_bare_name(fakes, sim_file):
+    r = simulation.load(sim_file(attack={"type": "random_bits", "where": {"type": "stored", "codec": "aes_xts"}}))
+    assert (r.where.name, r.where.params.codec) == ("stored", "aes_xts")
+    assert r.dump()["attack"]["where"] == {"type": "stored", "codec": "aes_xts"}
+    assert simulation.load(sim_file()).dump()["attack"]["where"] == "fake"
+    with pytest.raises(simulation.SimulationError, match="attack.where: where stored: codec"):
+        simulation.load(sim_file(attack={"type": "random_bits", "where": {"type": "stored", "codec": "rot13"}}))
+
+
 def test_no_axes_is_one_condition_per_seed(fakes, sim_file):
     rows = sweep.expand(simulation.load(sim_file(sweep={"seeds": 3})))
     assert [row["sample_key"] for row in rows] == ["all#00", "all#01", "all#02"]

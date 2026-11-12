@@ -69,12 +69,13 @@ def ram_need_gb(model: config.Model, n_vocab: int | None, needs: set[str], worke
 
 
 def disk_need_gb(model: config.Model, n_vocab: int | None, needs: set[str], workers: int,
-                 tokens: int = sweep.EVAL_TOKENS) -> float:
-    """Work-folder disk of a file-flip run: one scratch copy of the model per worker, the clean logits file if a
-    measure scores perplexity, and 0.1 GiB. The logits file is tokens x n_vocab bytes (half the tokens are scored,
-    at 2 B each; measured at 512 tokens: 77.5 MB for Qwen2.5, 126.6 MB for qwen3.5)."""
+                 tokens: int = sweep.EVAL_TOKENS, copies: float = 1.0) -> float:
+    """Work-folder disk of a file-flip run: `copies` model-sized scratch files per worker (one for `where: file`;
+    `stored` adds a decoded copy and the blob per codec), the clean logits file if a measure scores perplexity, and
+    0.1 GiB. The logits file is tokens x n_vocab bytes (half the tokens are scored, at 2 B each; measured at 512
+    tokens: 77.5 MB for Qwen2.5, 126.6 MB for qwen3.5)."""
     logits = tokens * (n_vocab or VOCAB_IF_UNKNOWN) if "perplexity" in needs else 0
-    return (workers * model.size + logits) / GiB + 0.1
+    return (workers * copies * model.size + logits) / GiB + 0.1
 
 
 def scored_tokens(resolved: list[Resolved]) -> int:
@@ -109,7 +110,8 @@ def check(name_or_path: str | Path, sets: list[str] | None, profile_name: str) -
         rep.rows = sweep.expand(r, gmap, sweep.seen_rows(r, gmap))
     except sweep.SweepError as e:
         rep.add("refuse", str(e))
-    variants = {}   # each distinct attack + measures setting the plan uses (arms differ), for the block checks below
+    variants = {}   # each distinct attack + where + measures setting the plan uses (arms differ), for the checks below
+    by_condition = {}
     for row in {row["condition"]: row for row in rep.rows}.values():
         try:
             rc = r.for_condition(row)
@@ -117,7 +119,9 @@ def check(name_or_path: str | Path, sets: list[str] | None, profile_name: str) -
             for msg in e.problems:
                 rep.add("refuse", f"sweep {row['condition']}: {msg}")
         else:
-            variants.setdefault(repr([(b.name, b.params) for b in [rc.attack, *rc.measures]]), rc)
+            by_condition[row["condition"]] = variants.setdefault(
+                repr([(b.name, b.params) for b in [rc.attack, rc.where, *rc.measures]]), rc)
+    wheres = {repr((v.where.name, v.where.params)): v for v in [r, *variants.values()]}   # a session per worker each
 
     if not r.model.loads:
         rep.add("refuse", f"model {r.sim.model}: the pinned llama.cpp can't load it (`loads: false` in models.yaml)")
@@ -132,9 +136,10 @@ def check(name_or_path: str | Path, sets: list[str] | None, profile_name: str) -
             rep.add("refuse", f"measure {m.name} needs {', '.join(sorted(missing))}, which backend {r.backend.name} can't do")
     flags = r.backend.params.flags
     no_repack = "--no-repack" in flags
-    if r.where.live and ("pid" not in backend_caps or not no_repack):
-        rep.add("refuse", f"where: {r.sim.attack.where} flips the running process: it needs a backend with a pid "
-                          "and --no-repack, or RAM offsets are wrong")
+    for v in wheres.values():
+        if v.where.cls.live and ("pid" not in backend_caps or not no_repack):
+            rep.add("refuse", f"where: {v.where.name} flips the running process: it needs a backend with a pid "
+                              "and --no-repack, or RAM offsets are wrong")
     if not any(a == "-lm" and b == "none" for a, b in zip(flags, flags[1:])):
         rep.add("warn", "backend flags lack `-lm none`: every committed result was measured without mmap")
     if not no_repack:
@@ -149,12 +154,16 @@ def check(name_or_path: str | Path, sets: list[str] | None, profile_name: str) -
         rep.add("warn", msg + ": it will swap, so it is slow (smoke runs only)")
     else:
         rep.add("refuse", msg + ". Use a bigger --profile, fewer workers, or a smaller model")
-    if not r.where.live:
-        disk = disk_need_gb(r.model, gmap.n_vocab if gmap else None, needs, p.workers, tokens)
+    copies = sum(v.where.cls.scratch_copies(v.where.params) for v in wheres.values() if not v.where.cls.live)
+    if copies:
+        disk = disk_need_gb(r.model, gmap.n_vocab if gmap else None, needs, p.workers, tokens, copies)
         free = _free_gb(config.home())
         if disk > free:
-            rep.add("refuse", f"needs ~{disk:.1f} GB of disk in {config.home()} (one scratch copy per worker, "
-                              f"plus the clean logits), {free:.1f} GB free")
+            rep.add("refuse", f"needs ~{disk:.1f} GB of disk in {config.home()} ({copies:g} model-sized scratch "
+                              f"file(s) per worker, plus the clean logits), {free:.1f} GB free")
+        elif copies > 1:
+            rep.add("info", f"needs ~{disk:.1f} GB of disk in {config.home()}: {copies:g} model-sized scratch files per "
+                            f"worker for its {len(wheres)} where setting(s); {free:.1f} GB free")
     if p.smoke_only:
         rep.add("warn", f"profile {profile_name} is smoke-only: results are labelled smoke-only")
 
@@ -165,10 +174,21 @@ def check(name_or_path: str | Path, sets: list[str] | None, profile_name: str) -
     for c, b in checks:
         for f in b.cls.check(c, b.params):
             rep.add(f.level, f"{b.name}: {f.text}")
-    for f in r.where.check(cc, None):
-        rep.add(f.level, f"where {r.sim.attack.where}: {f.text}")
+    for v in wheres.values():
+        for f in v.where.cls.check(CheckContext(v, p, gmap), v.where.params):
+            rep.add(f.level, f"where {v.where.name}{_where_label(v)}: {f.text}")
 
-    per = [m.cls().estimate_s(m.params, r.model, p.threads) for m in r.measures]
-    if per and None not in per:
-        rep.estimate_s = sum(per) * (len(rep.rows) / p.workers + 1)   # + the clean reference, measured first
+    def per_condition(rc) -> float | None:
+        per = [m.cls().estimate_s(m.params, rc.model, p.threads) for m in rc.measures]
+        return None if not per or None in per else sum(per) + rc.where.cls.estimate_s(rc.where.params, rc.model)
+    costs = [per_condition(by_condition.get(row["condition"], r)) for row in rep.rows]
+    ref = per_condition(r)
+    if ref is not None and None not in costs:   # + the clean reference, measured first, + each session's setup
+        setup = sum(v.where.cls.setup_s(v.where.params, v.model) for v in wheres.values())
+        rep.estimate_s = sum(costs) / p.workers + ref + setup
     return rep
+
+
+def _where_label(rc) -> str:
+    params = rc.where.params.model_dump()
+    return f" ({', '.join(f'{k}: {v}' for k, v in params.items())})" if params else ""
