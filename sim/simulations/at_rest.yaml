@@ -1,0 +1,29 @@
+# docs/at-rest/PLAN.md step 3: a bit flip of the model file as it is stored at rest, against a plain flip.
+#   plain       where: file, the random flip of every earlier run: the control. An AES-CTR flip is this flip byte
+#               for byte (step 1, P2), so CTR needs no arm of its own.
+#   aes_xts     the file on an XTS-encrypted disk (LUKS2's default): one flip scrambles a 16-byte block
+#   aes_gcm     authenticated encryption: every flip should be refused (3 seeds, to show it end to end)
+#   zstd_check  zstd with its frame checksum: likewise refused (3 seeds)
+#   zstd        zstd without a checksum: silent, and mostly one changed byte (3 seeds)
+# The stored arms draw over every stored byte, header and frames included (PLAN D1); plain draws over the tensors
+# only, as every earlier run did, so it never hits the header (0.5% of this file, 1.4% of qwen3.5-0.8b's).
+# `decode_status` says per row whether the decode was refused and labels what changed in the loaded file, for
+# the plain arm from its flips: the arms compare column for column.
+# The second model: `cdogsim run at_rest --set model=qwen3.5-0.8b` (a run folder of its own).
+description: When a bit of the stored model file flips, does encrypting or compressing the file make the damage worse, milder, or a refusal to load?
+model: qwen2.5-1.5b-q4km
+attack: {type: random_bits, where: file}
+measures:
+  decode_status: {}
+  kld: {}
+  perplexity: {}
+  fluency: {only_if_kld_above: 0.02}    # sim v1's threshold
+sweep:
+  attack.num_flips: [1, 8, 64]
+  seeds: 20
+  arms:
+    plain: {attack.where: file}
+    aes_xts: {attack.where: {type: stored, codec: aes_xts}}
+    aes_gcm: {attack.where: {type: stored, codec: aes_gcm}, seeds: 3}
+    zstd_check: {attack.where: {type: stored, codec: zstd_check}, seeds: 3}
+    zstd: {attack.where: {type: stored, codec: zstd}, seeds: 3}

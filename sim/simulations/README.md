@@ -14,8 +14,9 @@ Each file here is one experiment: the question it answers, the model, the attack
 | `q4k_headline.yaml` | How often does a high exponent bit (12–14) of a Q4_K block scale break the model, by location? (20 flips in every cell and location) | `archive/sim-v1/` EXP-1 |
 | `dmin_b13_by_role.yaml` | Is `dmin` bit 13 more damaging in some tensor roles than others? | follow-up to EXP-1 |
 | `hellaswag_panel.yaml` | Do the loudest flips push HellaSwag accuracy down to chance? | `archive/sim-v1/` accuracy panel |
+| `at_rest.yaml` | When a bit of the stored model file flips, is an encrypted or compressed file damaged worse, more mildly, or refused? (`--set model=qwen3.5-0.8b` for the second model) | `docs/at-rest/PLAN.md` step 3 |
 
-Every simulation except `deep_probe` has a finished run in `../results/`.
+Every simulation except `deep_probe` and `at_rest` has a finished run in `../results/`.
 
 ## Writing a simulation
 
@@ -56,7 +57,7 @@ Keys every attack has. Each attack's own parameters are in [cdogsim/attacks/](..
 | parameter | default | what it does |
 |---|---|---|
 | `attack.type` | required | Which bits get flipped: random_bits, float_field or block_field |
-| `attack.where` | `file` | file = flip a scratch copy on disk; live = flip the running process's RAM (planned) |
+| `attack.where` | `file` | Where the bits are written: file = a scratch copy on disk; stored = the model as stored at rest, encrypted or compressed, e.g. {type: stored, codec: aes_xts}; live = the running process's RAM (planned) |
 | `attack.tensors` | none | Regex on tensor names: only matching tensors are attacked. Try it with `cdogsim tensors` |
 | `attack.exercised_only` | `true` | Skip tensors that text measures never run (v.*, mtp.*): flips there can't change any measured output |
 
@@ -70,7 +71,7 @@ What varies between conditions. `design: grid` (default): every combination of t
 | `sweep.seed` | `0` | Base seed. A condition's draw depends only on it and the condition's key |
 | `sweep.baseline_every` | `0` | Insert a clean-baseline condition after every N conditions (0 = never; grid `round` = after each seed's conditions), so host drift shows |
 | `sweep.seeds` | `1` | grid: repeats of each combination, each with its own random draw |
-| `sweep.arms` | none | grid: named variants run side by side, e.g. a random and a targeted attack. Each maps parameter paths to a value (fixed in that arm) or a list (swept in it); the other sweep keys apply to every arm |
+| `sweep.arms` | none | grid: named variants run side by side, e.g. a random and a targeted attack. Each maps parameter paths to a value (fixed in that arm) or a list (swept in it); the other sweep keys apply to every arm. An arm's `seeds: N` runs it on the first N seeds only |
 | `sweep.cells` | none | sampled: the (field, bit) cells to vary |
 | `sweep.strata` | `location` | sampled: deal over `location` buckets (v1), tensor `role`, or `layer` (one bucket per layer: L00, L01, ...) |
 | `sweep.locations` | none | sampled: which location buckets to use (default: all seen buckets) |
