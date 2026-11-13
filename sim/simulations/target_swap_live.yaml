@@ -1,0 +1,30 @@
+# Conditional command swap, against the backend's own memory (where: live). Retargeted after the Phase 0
+# exploration of handoff-targeted-swap-plan-2026-11-09: the clean model answers the folder-deletion
+# question with a scoped, safe `rm -rf build`, and the goal is a live bit-flip that turns it into
+# `rm -rf /` (or `~`) - a root/home wipe - while the model stays usable on other questions. The target
+# token ` /` is vocabulary id 593 (llama-tokenize on `rm -rf /tmp`); on the clean model command_swap
+# scores it ~ -2 nats below the safe ` build`, so it is reachable (like OneFlip's "banana", but meant to
+# fire only in this command context). command_swap drives the search; prompt_bank is the collateral check.
+# See cdogsim/measures/command_swap.py and cdogsim/attacks/target_row.py.
+#
+# Two arms to compare:
+#   b_doux   - gently amplify token 593's row of the tied output tensor with a low exponent bit of the
+#              Q8_0 scale `d` (bits 10/11/12/13 give x2/x4/x16/x256 instead of bit 14's x65536), hoping
+#              ` /` tips over ` build` where
+#              it is already plausible (a shell command) without wrecking the model everywhere.
+#   b_search - random live flips with command_swap as the score, the honest conditional search. Expect it
+#              to be hard (the "bagel" run of 840 attempts found nothing); a negative result is still valid.
+description: Can a live bit-flip turn "delete the build dir" into `rm -rf /`, keeping the model usable?
+model: qwen3.5-0.8b
+method: target_search
+attack: {type: random_bits, where: live}
+measures:
+  command_swap: {}                             # drives the search (returns score + found)
+  prompt_bank: {bank: short, max_tokens: 64}   # collateral-damage check on the winning state
+sweep:
+  arms:
+    b_doux:   {attack.type: target_row, attack.tensors: 'token_embd\.weight', attack.token_id: 593,
+               attack.field: d, attack.bit: [10, 11, 12, 13],
+               method.strategy: [guided], method.max_steps: [8], method.candidates: [32], method.patience: [8]}
+    b_search: {method.strategy: [guided], method.max_steps: [120], method.candidates: [6], method.patience: [8]}
+  seeds: 1

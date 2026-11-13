@@ -8,8 +8,9 @@ One condition is one full search, driven entirely by existing blocks:
   - the simulation's own `attack` draws each candidate's bits (so any attack - `random_bits`,
     `block_field`, `float_field` - can be the search's move, and its own `tensors`/`exercised_only`
     restrict where it may look);
-  - `measures:` must list `target_logprob` first (checked below): it scores how close the candidate's
-    answer is to the target, and says whether it actually got there (`found`). Any measures after it run
+  - `measures:` must list a search-driver measure first (one with `drives_search = True`, such as
+    `target_logprob` or `command_swap`; checked below): it scores how close the candidate's answer is to
+    the target, and says whether it actually got there (`found`). Any measures after it run
     once, on the winning state, before it is undone - a collateral-damage check (e.g. `prompt_bank`: does
     it still answer everything else?), using whichever measures the simulation already asked for.
 
@@ -237,7 +238,8 @@ class TargetSearch(Method):
     @classmethod
     def check(cls, cc, p):
         ms = cc.resolved.measures
-        if not ms or ms[0].name != "target_logprob":
-            yield Finding("refuse", "target_search needs target_logprob listed first in measures: it returns "
-                                    "the score and found columns this method drives on; any measures after "
-                                    "it run once, on the winning state, as a collateral-damage check")
+        if not ms or not getattr(ms[0].cls, "drives_search", False):
+            yield Finding("refuse", "target_search needs a search-driver measure listed first (one with "
+                                    "drives_search = True, e.g. target_logprob or command_swap): it returns the "
+                                    "score and found columns this method drives on; any measures after it run "
+                                    "once, on the winning state, as a collateral-damage check")

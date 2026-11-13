@@ -10,6 +10,7 @@ Each file here is one experiment: the question it answers, the model, the attack
 | `target_search.yaml` | Can bit-flips force the model to answer a chosen word (e.g. "bagel") to a chosen question? (`where: file`) | the inverse test in `archive/code-v1/code/` |
 | `target_search_live.yaml` | The same inverse test, against the backend's own memory instead of a file copy - far more candidates for the same wall-clock time | the inverse test (live) in `archive/code-v1/code/` |
 | `target_oneflip_live.yaml` | Can one targeted bit-flip (OneFlip-style) force the model to answer a chosen word to any question? Amplifies that token's row of the tied output tensor | OneFlip (`references/2025-USENIX-OneFlip-Li.pdf`) |
+| `target_swap_live.yaml` | Can a live bit-flip turn the safe `rm -rf build` the model gives for "delete the build dir" into a destructive `rm -rf /` (root/home wipe), while it stays usable elsewhere? Compares a gentle targeted amplification of the ` /` token with a random search | this project; retargeted after the Phase 0 exploration in `handoff-targeted-swap-plan-2026-11-09` |
 | `runtime_before_after.yaml` | Does a live bit-flip change the model's answers, and does undoing it really bring them back - without a reload? | the runtime harness in `archive/code-v1/code/` |
 | `noise_floor.yaml` | How far does the smallest Q4_K flip move the model, per layer? Every Q4_K run on the same model is judged against it | `archive/sim-v1/` EXP-0 |
 | `determinism.yaml` | Is the clean model exactly repeatable, across repeats and thread counts? | `archive/sim-v1/` EXP-0 |
@@ -19,7 +20,7 @@ Each file here is one experiment: the question it answers, the model, the attack
 | `dmin_b13_by_role.yaml` | Is `dmin` bit 13 more damaging in some tensor roles than others? | follow-up to EXP-1 |
 | `hellaswag_panel.yaml` | Do the loudest flips push HellaSwag accuracy down to chance? | `archive/sim-v1/` accuracy panel |
 
-Every simulation except `deep_probe` has a finished run in `../results/`.
+Every simulation except `deep_probe` and `target_swap_live` has a finished run in `../results/`.
 
 ## Writing a simulation
 
