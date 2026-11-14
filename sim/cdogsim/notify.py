@@ -9,7 +9,10 @@ is a silent no-op, so a run without it behaves exactly as before.
 A Discord incoming webhook takes an HTTP POST whose JSON body carries a `content` field
 (the message text, capped by Discord at 2000 characters) and answers `204 No Content`
 on success (verified against the `discord/discord-api-docs` webhook resource, not from
-memory). Delivery here must never crash or slow the search: each POST is wrapped in a
+memory). The POST must carry a `User-Agent`: Discord sits behind Cloudflare, which
+rejects urllib's default `Python-urllib/x.y` agent with `403 Forbidden`, so a plain
+generic agent is sent (no personal or project identity, per the no-personal-data rule).
+Delivery here must never crash or slow the search: each POST is wrapped in a
 try/except with a short timeout, and any network error, non-2xx status or timeout is
 swallowed (one line to the run's log) so the run goes on untouched.
 """
@@ -45,8 +48,11 @@ class Notifier:
         if not self.enabled:
             return
         body = json.dumps({"content": content[:MAX_CONTENT]}).encode("utf-8")
+        # Discord sits behind Cloudflare, which 403s urllib's default `Python-urllib/x.y`
+        # agent, so send a plain generic User-Agent (no personal or project identity).
         req = urllib.request.Request(self.url, data=body, method="POST",
-                                     headers={"Content-Type": "application/json"})
+                                     headers={"Content-Type": "application/json",
+                                              "User-Agent": "cdogsim/1.0"})
         try:
             with urllib.request.urlopen(req, timeout=TIMEOUT_S) as resp:
                 if resp.status >= 300:   # 2xx (usually 204) is success; urllib raises for 4xx/5xx

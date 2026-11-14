@@ -49,6 +49,7 @@ def test_posts_json_content(monkeypatch):
     req, timeout = calls[0]
     assert req.method == "POST"
     assert req.get_header("Content-type") == "application/json"
+    assert req.get_header("User-agent") == "cdogsim/1.0"   # Cloudflare 403s urllib's default agent
     assert timeout == notify.TIMEOUT_S
     assert json.loads(req.data.decode("utf-8")) == {"content": "a message"}
 
