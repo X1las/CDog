@@ -27,6 +27,7 @@ import yaml
 from . import check as check_, config, environment, sweep
 from .blocks import RunContext
 from .gguf import GGUFMap
+from .notify import Notifier, fmt_minutes
 from .simulation import Resolved
 
 MAX_ERRORS_IN_A_ROW = 3   # a method that raises on three conditions in a row is a bug, not a result
@@ -174,6 +175,7 @@ def run(name_or_path, sets: list[str] | None, profile_name: str, *, limit: int =
         raise RunError("cdogsim check refuses this simulation:\n" +
                        "\n".join(f"  {f.text}" for f in rep.findings if f.level == "refuse"))
     r, p, rows = rep.resolved, rep.profile, rep.rows
+    notifier = Notifier.from_env(log=log)   # opt-in Discord pings; disabled if CDOG_DISCORD_WEBHOOK is unset
     pristine = config.model_path(r.sim.model)
     if not pristine.exists():
         raise RunError(f"model {r.sim.model} is not fetched: `cdogsim fetch {r.sim.model}`")
@@ -220,24 +222,26 @@ def run(name_or_path, sets: list[str] | None, profile_name: str, *, limit: int =
         _finish(env_path, sessions, session, out)
         return out
 
+    notifier.send(f"🔍 CDog — {r.name} {'resumed' if resumed else 'started'} · {len(todo)} condition(s) to run "
+                  f"({out.already_done} already done) · {p.workers} worker(s) · profile {profile_name}")
     gmap = GGUFMap.load(pristine)
     cache = config.home() / "runs" / r.name / run_dir.name   # clean logits etc.: big, so never in the repo
     cache.mkdir(parents=True, exist_ok=True)
     logs = config.home() / "logs" / r.name
-    stop, state = threading.Event(), {"n": 0, "errors_in_a_row": 0}
+    stop, state = threading.Event(), {"n": 0, "errors_in_a_row": 0, "last_res": None}
     t0 = time.time()
     n_workers = min(p.workers, len(todo))
     lanes = [todo[w::n_workers] for w in range(n_workers)]
 
     def one(w: int, row: dict, backend, where) -> None:
         rc = r.for_condition(row)
-        ctx = RunContext(rc, row, gmap, backend, where, sweep.rng(r, row), files, cache, w)
+        ctx = RunContext(rc, row, gmap, backend, where, sweep.rng(r, row), files, cache, w, notify=notifier)
         base = {c: row.get(c) for c in sweep.columns(r)}
         t1 = time.time()
-        status, n_rows = "error", 0
+        status, n_rows, last = "error", 0, None
         try:
             for res in rc.method.cls().run(ctx, rc.method.params):
-                status = res.get("status", "ok")
+                status, last = res.get("status", "ok"), res
                 files.append_row({**base, "status": status, **res, "worker": w, "session": session,
                                   "wall_s": round(time.time() - t1, 3), "finished_at": time.strftime("%Y-%m-%dT%H:%M:%S")})
                 n_rows += 1
@@ -255,6 +259,8 @@ def run(name_or_path, sets: list[str] | None, profile_name: str, *, limit: int =
             status, errored = "error", True
         with files.lock:
             state["n"] += 1
+            if last is not None:
+                state["last_res"] = last   # the condition's final row, for the finish ping
             out.ran += 1
             out.failed += status != "ok"
             out.statuses[status] = out.statuses.get(status, 0) + 1
@@ -306,6 +312,23 @@ def run(name_or_path, sets: list[str] | None, profile_name: str, *, limit: int =
             t.join()
     finally:
         _finish(env_path, sessions, session, out)
+
+    fin = state.get("last_res") or {}
+    found = bool(fin.get("found"))
+    detail = []
+    if isinstance(fin.get("score"), (int, float)):
+        detail.append(f"score {fin['score']:.3f}")
+    for key, label in (("steps_used", "steps"), ("flips_total", "flips")):
+        if key in fin:
+            detail.append(f"{fin[key]} {label}")
+    statuses = " · ".join(f"{k}×{v}" for k, v in sorted(out.statuses.items()))
+    notifier.send(
+        f"{'🚨' if found else ('⚠️' if out.stopped else '✅')} CDog — {r.name} finished · "
+        f"found: {'YES' if found else 'no'}"
+        + "".join(f" · {d}" for d in detail)
+        + (f" · {statuses}" if statuses else "")
+        + f" · wall {fmt_minutes(time.time() - t0)} · results: {run_dir}"
+        + (f" · stopped: {out.stopped}" if out.stopped else ""))
     return out
 
 

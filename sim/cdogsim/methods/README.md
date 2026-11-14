@@ -42,4 +42,5 @@ Search for bit-flip(s) that make the model give a chosen answer, instead of meas
 | `max_steps` | `20` | Search steps, each drawing `candidates` flip(s) with the configured attack; 0 = no limit, run until found or stopped |
 | `candidates` | `8` | guided only: candidates tried per step, each independently drawn from the step's starting state |
 | `patience` | `10` | guided only: after this many consecutive steps with no improving candidate, undo every accepted flip and start over from the clean model; 0 = never reset |
+| `notify_every` | `10` | send a Discord progress ping every this many steps when a webhook is set (CDOG_DISCORD_WEBHOOK); start, found and finish pings fire regardless; 0 = no periodic progress ping |
 <!-- cdogsim docs: end -->

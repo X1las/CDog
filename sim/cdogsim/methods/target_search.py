@@ -47,11 +47,13 @@ as there is for `flip_measure_restore`'s one-shot conditions.
 from __future__ import annotations
 
 import math
+import time
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
 from ..blocks import Finding, MeasureContext, Method, RunContext
+from ..notify import fmt_minutes
 from ..registry import register
 from ..where.live import ProcessGone
 from .flip_measure_restore import reference
@@ -71,6 +73,9 @@ class Params(BaseModel):
     patience: int = Field(10, ge=0, description="guided only: after this many consecutive steps with no "
                                                 "improving candidate, undo every accepted flip and start over "
                                                 "from the clean model; 0 = never reset")
+    notify_every: int = Field(10, ge=0, description="send a Discord progress ping every this many steps when a "
+                                                    "webhook is set (CDOG_DISCORD_WEBHOOK); start, found and finish "
+                                                    "pings fire regardless; 0 = no periodic progress ping")
 
 
 def _score(cols: dict) -> float:
@@ -127,6 +132,10 @@ class TargetSearch(Method):
         best = None
         cfg0, threads0 = backend.cfg, backend.threads   # this condition's swept backend settings, as flip_measure_restore
         backend.cfg, backend.threads = rc.backend.params, rc.backend.params.threads or threads0
+        notify = ctx.notify if (ctx.notify and ctx.notify.enabled) else None
+        clean_score = _score(clean)
+        max_label = p.max_steps if p.max_steps > 0 else "∞"   # ∞ when there is no step limit
+        t_loop0 = time.time()
         try:
             reload_backend()   # one fresh, known load before the search begins
             while p.max_steps <= 0 or step < p.max_steps:
@@ -175,6 +184,10 @@ class TargetSearch(Method):
                 result["steps_used"] = step
                 result["flips_total"] = sum(len(bits) for _, bits in accepted_bits)
                 if result["found"]:
+                    if notify:
+                        notify.send(f"🚨 CDog — {rc.name}: FLIP FOUND at step {step}/{max_label} · "
+                                    f"score {result['score']:.3f} · {result['flips_total']} flip(s) · "
+                                    f"run continues (collateral check) then stops")
                     break
                 if best is not None:
                     bits, _, score = best
@@ -197,6 +210,15 @@ class TargetSearch(Method):
                             pass   # forget_and_reload() below still leaves everything clean either way
                         forget_and_reload()
                 result["flips_total"] = sum(len(bits) for _, bits in accepted_bits)
+
+                if notify and p.notify_every and step % p.notify_every == 0 and not result["found"]:
+                    eta = ""
+                    if p.max_steps > 0:
+                        remaining = (p.max_steps - step) * (time.time() - t_loop0) / step
+                        eta = f" · ETA {fmt_minutes(remaining)}"
+                    notify.send(f"⏳ CDog — {rc.name} · step {step}/{max_label} · "
+                                f"best score {current_score:.3f} (clean {clean_score:.3f}) · "
+                                f"{result['flips_total']} flips · found: no{eta}")
 
             if result["found"] and (not live or result["winner_live"]):
                 # the winning state is still there (file: the scratch copy; live: the running process) -

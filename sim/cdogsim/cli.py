@@ -128,7 +128,11 @@ def run(
     max_minutes: float = typer.Option(0, help="Start no new condition after this many minutes (0 = no limit)"),
     new: bool = typer.Option(False, help="Start a new run folder instead of resuming the matching one"),
 ):
-    """Run a simulation. Resumable: running it again skips the conditions already done."""
+    """Run a simulation. Resumable: running it again skips the conditions already done.
+
+    Set CDOG_DISCORD_WEBHOOK to a Discord incoming-webhook URL to get start/progress/found/finish
+    pings on Discord (best-effort; a webhook error never affects the run). Unset = no notifications.
+    """
     try:
         out = runner.run(sim, sets, profile or config.default_profile(), limit=limit, retry_failed=retry_failed,
                          redo=redo, max_minutes=max_minutes, new=new, log=say)

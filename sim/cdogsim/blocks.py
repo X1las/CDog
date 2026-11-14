@@ -74,6 +74,7 @@ class RunContext:
     files: Any                         # runner.RunFiles
     cache: Path
     worker: int
+    notify: Any = None                 # notify.Notifier for progress pings; None = no notifications
 
 
 class Block:
