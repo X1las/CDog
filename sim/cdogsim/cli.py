@@ -126,6 +126,8 @@ def run(
     redo: list[str] = typer.Option([], "--redo", help="Also re-run this condition (a sample_key; repeatable). "
                                    "Its new row is appended and counts"),
     max_minutes: float = typer.Option(0, help="Start no new condition after this many minutes (0 = no limit)"),
+    notify_minutes: float = typer.Option(15, help="Discord run-level progress ping at most every N minutes "
+                                         "(0 = none; needs CDOG_DISCORD_WEBHOOK)"),
     new: bool = typer.Option(False, help="Start a new run folder instead of resuming the matching one"),
 ):
     """Run a simulation. Resumable: running it again skips the conditions already done.
@@ -135,7 +137,7 @@ def run(
     """
     try:
         out = runner.run(sim, sets, profile or config.default_profile(), limit=limit, retry_failed=retry_failed,
-                         redo=redo, max_minutes=max_minutes, new=new, log=say)
+                         redo=redo, max_minutes=max_minutes, notify_minutes=notify_minutes, new=new, log=say)
     except (runner.RunError, simulation.SimulationError) as e:
         say(str(e), "bold red")
         raise typer.Exit(1)

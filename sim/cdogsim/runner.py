@@ -169,7 +169,8 @@ class Outcome:
 
 
 def run(name_or_path, sets: list[str] | None, profile_name: str, *, limit: int = 0, retry_failed: bool = False,
-        redo: list[str] | None = None, max_minutes: float = 0, new: bool = False, log=print) -> Outcome:
+        redo: list[str] | None = None, max_minutes: float = 0, notify_minutes: float = 15.0,
+        new: bool = False, log=print) -> Outcome:
     rep = check_.check(name_or_path, sets, profile_name)
     if not rep.ok:
         raise RunError("cdogsim check refuses this simulation:\n" +
@@ -228,8 +229,9 @@ def run(name_or_path, sets: list[str] | None, profile_name: str, *, limit: int =
     cache = config.home() / "runs" / r.name / run_dir.name   # clean logits etc.: big, so never in the repo
     cache.mkdir(parents=True, exist_ok=True)
     logs = config.home() / "logs" / r.name
-    stop, state = threading.Event(), {"n": 0, "errors_in_a_row": 0, "last_res": None}
+    stop, state = threading.Event(), {"n": 0, "errors_in_a_row": 0, "last_res": None, "last_progress_t": 0.0}
     t0 = time.time()
+    state["last_progress_t"] = t0   # the first progress ping comes no sooner than notify_minutes after the start
     n_workers = min(p.workers, len(todo))
     lanes = [todo[w::n_workers] for w in range(n_workers)]
 
@@ -272,6 +274,18 @@ def run(name_or_path, sets: list[str] | None, profile_name: str, *, limit: int =
             eta = (len(todo) - n) * el / n
             log(f"[{n}/{len(todo)}] {row['sample_key']}: {status} ({time.time() - t1:.1f} s); "
                 f"elapsed {el / 60:.1f} min, ETA {eta / 60:.1f} min")
+            # run-level progress to Discord: at most one ping per notify_minutes, and never on the last
+            # condition (the finish ping follows it). Complements target_search's per-step progress ping,
+            # which only fires inside a long single condition; this one carries the many-condition runs.
+            now = time.time()
+            progress_msg = None
+            if (notifier.enabled and notify_minutes > 0 and n < len(todo)
+                    and now - state["last_progress_t"] >= notify_minutes * 60):
+                state["last_progress_t"] = now
+                progress_msg = (f"⏳ CDog — {r.name} · {n}/{len(todo)} conditions done · "
+                                f"elapsed {fmt_minutes(el)} · ETA {fmt_minutes(eta)}")
+        if progress_msg:   # sent outside files.lock: never hold the lock during a network POST
+            notifier.send(progress_msg)
 
     def lane(w: int, items: list[dict]) -> None:
         backend = where = None
