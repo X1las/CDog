@@ -55,7 +55,7 @@ Raw bit flips anywhere in the selected tensors, spread by tensor size.
 
 ### `target_row`
 
-One block scale/quant bit inside the chosen vocabulary token's row of the tied output tensor. Works on Q8_0 (32 weights/block) and Q4_K (256 weights/super-block); both amplify via the fp16 `d`.
+One block scale/quant bit inside the chosen vocabulary token's row of the output tensor (a real `output.weight` head if present, else the tied `token_embd.weight`). Works on Q8_0 (32 weights/block), Q4_K and Q6_K (256 weights/super-block); each amplifies via the fp16 block scale `d`.
 
 | parameter | default | what it does |
 |---|---|---|

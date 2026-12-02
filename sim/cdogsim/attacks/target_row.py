@@ -1,13 +1,14 @@
-"""`target_row`: a targeted bit-flip on the tied output/embedding tensor, aimed at one vocabulary token.
+"""`target_row`: a targeted bit-flip on the output projection tensor, aimed at one vocabulary token.
 
-The inverse-test attack from OneFlip (references/2025-USENIX-OneFlip-Li.pdf), adapted to a tied-embedding
-LLM. `token_embd.weight` (= the output projection, since qwen3.5-0.8b ties the two) holds one row of
-`n_embd` weights per vocabulary token, stored as `n_embd / 32` consecutive Q8_0 blocks. Flipping the top
-exponent bit (bit 14) of a block's fp16 scale `d` multiplies that block's 32 weights by 2**16 = 65536,
-so that token's logit contribution from the block is multiplied by the same factor, at every generated
-position. `d` keeps the sign, so one block whose clean contribution is positive is enough to make the
-token's logit dominate every other token - the model then answers with that token whatever the prompt.
-This is the targeted analogue of `block_field`'s size-proportional random flip of the same scale bit.
+The inverse-test attack from OneFlip (references/2025-USENIX-OneFlip-Li.pdf), adapted to an LLM. The output
+projection (the untied `output.weight` head, or `token_embd.weight` when the model ties the two, as
+qwen3.5-0.8b does) holds one row of `n_embd` weights per vocabulary token, stored as consecutive quantized
+blocks (Q8_0: 32 weights/block; Q4_K and Q6_K: 256/super-block). Flipping the top exponent bit (bit 14) of
+a block's fp16 scale `d` multiplies that block's weights by 2**16 = 65536, so that token's logit
+contribution from the block is multiplied by the same factor, at every generated position. `d` keeps the
+sign, so one block whose clean contribution is positive is enough to make the token's logit dominate every
+other token - the model then answers with that token whatever the prompt. This is the targeted analogue of
+`block_field`'s size-proportional random flip of the same scale bit.
 
 `choose` draws one random block from the target token's row (reproducible from the condition's rng).
 `target_search`'s guided arm tries several blocks per step and keeps one that raises `target_logprob`'s
@@ -24,11 +25,14 @@ from ..blocks import Attack, BitSpec, CheckContext, Finding
 from ..gguf import offsets
 from ..registry import register
 
-# Quantizations whose block scale this attack can amplify. Both store the block
-# scale as an fp16 field `d` (Q8_0: 32 weights/block; Q4_K: 256 weights/super-block),
-# so flipping an exponent bit of `d` multiplies that block's weights by the same
-# factor. Other quantizations have no single fp16 block scale to flip this way.
-SUPPORTED_QTYPES = ("Q8_0", "Q4_K")
+# Quantizations whose block scale this attack can amplify. Each stores the block
+# scale as an fp16 field `d` (Q8_0: 32 weights/block; Q4_K and Q6_K: 256
+# weights/super-block), so flipping an exponent bit of `d` multiplies that block's
+# weights by the same factor. Q6_K is here because a Q4_K_M model keeps its
+# `token_embd` in Q4_K but its untied `output.weight` head in Q6_K, and the head is
+# the tensor this attack must hit. Other quantizations have no single fp16 block
+# scale to flip this way.
+SUPPORTED_QTYPES = ("Q8_0", "Q4_K", "Q6_K")
 
 
 def _output_tensor(cands):
@@ -43,8 +47,9 @@ def _output_tensor(cands):
 
 @register("attack", "target_row")
 class TargetRow(Attack):
-    """One block scale/quant bit inside the chosen vocabulary token's row of the tied output tensor.
-    Works on Q8_0 (32 weights/block) and Q4_K (256 weights/super-block); both amplify via the fp16 `d`."""
+    """One block scale/quant bit inside the chosen vocabulary token's row of the output tensor (a real
+    `output.weight` head if present, else the tied `token_embd.weight`). Works on Q8_0 (32 weights/block),
+    Q4_K and Q6_K (256 weights/super-block); each amplifies via the fp16 block scale `d`."""
 
     class Params(BaseModel):
         model_config = ConfigDict(extra="forbid")
