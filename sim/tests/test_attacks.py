@@ -126,3 +126,28 @@ def test_float_field_refuses_when_no_float_tensors(fakes, sim_file):
     rep = check_.check(sim_file(attack={"type": "float_field", "where": "file", "field": "sign",
                                         "tensors": r"ffn_down"}), [], "standard")   # that tensor is Q8_0
     assert any("no F32/F16 tensors" in t for t in refusals(rep))
+
+
+# ---- target_row (OneFlip-style amplification of one vocabulary row) ------------------------------
+def test_target_row_q4k_amplifies_the_token_embd_super_block(tmp_path):
+    """The Q4_K path added for the multi-model campaign: flip bit 12 (x16) of the fp16 super-block
+    scale `d` in the target token's row of a Q4_K token_embd tensor (256 weights/block)."""
+    gmap = GGUFMap.load(write_q4k_gguf(tmp_path / "m.gguf"))     # token_embd.weight is Q4_K, 8 rows x 1 block
+    t = gmap["token_embd.weight"]
+    assert t.qtype == "Q4_K"
+    a, p = attack("target_row", spec_over={"tensors": r"token_embd"}, token_id=3, field="d", bit=12)
+    bits = a.choose(gmap, p, 1, random.Random(0))
+    assert len(bits) == 1
+    b = bits[0]
+    assert b.tensor == "token_embd.weight" and b.field == "d" and b.bit == 12 and b.block == 3
+    assert in_tensor(b, t)
+    rel, bib = offsets.tensor_relative_offset(3, offsets.FlipSpec("Q4_K", "d", 12))
+    assert b.byte_offset == t.data_offset + rel and b.bit_in_byte == bib
+
+
+def test_target_row_refuses_a_float_output_tensor(fakes, sim_file):
+    """tiny-q4k's output.weight is F32 (not a quant with an fp16 block scale), so target_row refuses."""
+    rep = check_.check(sim_file(model="tiny-q4k",
+                                attack={"type": "target_row", "where": "file", "token_id": 0, "field": "d", "bit": 12}),
+                       [], "standard")
+    assert any("F32" in t and "target_row" in t for t in refusals(rep))

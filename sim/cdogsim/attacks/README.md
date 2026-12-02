@@ -55,12 +55,12 @@ Raw bit flips anywhere in the selected tensors, spread by tensor size.
 
 ### `target_row`
 
-One Q8_0 scale/quant bit inside the chosen vocabulary token's row of the tied output tensor.
+One block scale/quant bit inside the chosen vocabulary token's row of the tied output tensor. Works on Q8_0 (32 weights/block) and Q4_K (256 weights/super-block); both amplify via the fp16 `d`.
 
 | parameter | default | what it does |
 |---|---|---|
 | `token_id` | required | Vocabulary row to amplify (the target token's id) |
-| `field` | `d` | Q8_0 field to flip: d (the fp16 block scale) or quants |
+| `field` | `d` | Block field to flip: d (the fp16 block scale) or quants |
 | `bit` | `14` | Bit within the field (d bit 14 = top exponent, x65536) |
 | `num_flips` | `1` | Blocks flipped per candidate (1 is usually enough) |
 <!-- cdogsim docs: end -->

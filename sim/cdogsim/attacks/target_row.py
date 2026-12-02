@@ -24,6 +24,12 @@ from ..blocks import Attack, BitSpec, CheckContext, Finding
 from ..gguf import offsets
 from ..registry import register
 
+# Quantizations whose block scale this attack can amplify. Both store the block
+# scale as an fp16 field `d` (Q8_0: 32 weights/block; Q4_K: 256 weights/super-block),
+# so flipping an exponent bit of `d` multiplies that block's weights by the same
+# factor. Other quantizations have no single fp16 block scale to flip this way.
+SUPPORTED_QTYPES = ("Q8_0", "Q4_K")
+
 
 def _output_tensor(cands):
     """The tied output / embedding tensor among the selection (a real `output.weight` if present, else
@@ -37,12 +43,13 @@ def _output_tensor(cands):
 
 @register("attack", "target_row")
 class TargetRow(Attack):
-    """One Q8_0 scale/quant bit inside the chosen vocabulary token's row of the tied output tensor."""
+    """One block scale/quant bit inside the chosen vocabulary token's row of the tied output tensor.
+    Works on Q8_0 (32 weights/block) and Q4_K (256 weights/super-block); both amplify via the fp16 `d`."""
 
     class Params(BaseModel):
         model_config = ConfigDict(extra="forbid")
         token_id: int = Field(..., ge=0, description="Vocabulary row to amplify (the target token's id)")
-        field: str = Field("d", description="Q8_0 field to flip: d (the fp16 block scale) or quants")
+        field: str = Field("d", description="Block field to flip: d (the fp16 block scale) or quants")
         bit: int = Field(14, ge=0, description="Bit within the field (d bit 14 = top exponent, x65536)")
         num_flips: int = Field(1, ge=1, description="Blocks flipped per candidate (1 is usually enough)")
 
@@ -50,16 +57,16 @@ class TargetRow(Attack):
         t = _output_tensor(self.candidates(gmap))
         if t is None:
             raise ValueError("target_row: no output/token_embd tensor in the selection")
-        if t.qtype != "Q8_0":
-            raise ValueError(f"target_row: {t.name} is {t.qtype}, not Q8_0")
-        per_row = t.shape[0] // t.block_size   # blocks in one token's row (ne0 / 32 for Q8_0)
+        if t.qtype not in SUPPORTED_QTYPES:
+            raise ValueError(f"target_row: {t.name} is {t.qtype}, not one of {SUPPORTED_QTYPES}")
+        per_row = t.shape[0] // t.block_size   # blocks in one token's row (ne0 / weights-per-block)
         lo = p.token_id * per_row
         if lo + per_row > t.n_blocks:
             raise ValueError(f"target_row: token_id {p.token_id} past {t.name}'s {t.n_blocks // per_row} rows")
         out = []
         for block in rng.sample(range(lo, lo + per_row), min(n, per_row)):
-            coords = offsets.random_coords("Q8_0", p.field, rng)
-            fs = offsets.FlipSpec("Q8_0", p.field, p.bit, **coords)
+            coords = offsets.random_coords(t.qtype, p.field, rng)
+            fs = offsets.FlipSpec(t.qtype, p.field, p.bit, **coords)
             rel, bib = offsets.tensor_relative_offset(block, fs)
             out.append(BitSpec(t.name, t.data_offset + rel, bib, field=p.field, bit=p.bit, block=block,
                                coords=coords or None, role=t.role, exercised=t.exercised))
@@ -73,15 +80,17 @@ class TargetRow(Attack):
         if t is None:
             yield Finding("refuse", "target_row: the selection has no output/token_embd tensor to flip")
             return
-        if t.qtype != "Q8_0":
-            yield Finding("refuse", f"target_row: {t.name} is {t.qtype}; this attack flips Q8_0 scale/quant bits")
+        if t.qtype not in SUPPORTED_QTYPES:
+            yield Finding("refuse", f"target_row: {t.name} is {t.qtype}; this attack flips the fp16 block "
+                                    f"scale of {', '.join(SUPPORTED_QTYPES)}")
             return
-        if p.field not in offsets.SPECS["Q8_0"]["fields"]:
-            yield Finding("refuse", f"target_row: Q8_0 has no field {p.field!r}; fields: d, quants")
+        if p.field not in offsets.SPECS[t.qtype]["fields"]:
+            yield Finding("refuse", f"target_row: {t.qtype} has no field {p.field!r}; "
+                                    f"fields: {', '.join(offsets.fields(t.qtype))}")
             return
-        nbits = offsets.field_bits("Q8_0", p.field)
+        nbits = offsets.field_bits(t.qtype, p.field)
         if not 0 <= p.bit < nbits:
-            yield Finding("refuse", f"target_row: Q8_0 {p.field} bit {p.bit} out of 0..{nbits - 1}")
+            yield Finding("refuse", f"target_row: {t.qtype} {p.field} bit {p.bit} out of 0..{nbits - 1}")
             return
         per_row = t.shape[0] // t.block_size
         nrows = t.n_blocks // per_row
