@@ -1,14 +1,23 @@
 """Streaming file encryption helpers for encrypted-model experiments."""
 from __future__ import annotations
 
+import hashlib
 import os
 import tempfile
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
 from .blocks import BitSpec
+
+
+@dataclass(frozen=True)
+class DiffStats:
+    changed_bytes: int
+    changed_bits: int
+    sha256: str
 
 Mode = Literal["gcm", "ctr"]
 
@@ -152,3 +161,62 @@ def decrypt_file(
             if published:
                 destination.unlink(missing_ok=True)
             raise
+
+
+def verify_plaintext(
+    pristine: Path,
+    decrypted: Path,
+    expected_masks: dict[int, int],
+    *,
+    chunk_size: int = 1 << 20,
+) -> DiffStats:
+    """Verify every plaintext byte against the expected XOR mask, streaming both files."""
+    if type(chunk_size) is not int or chunk_size <= 0:
+        raise ValueError("chunk_size must be a positive integer")
+    pristine, decrypted = Path(pristine), Path(decrypted)
+    if pristine.stat().st_size != decrypted.stat().st_size:
+        raise ValueError(
+            f"plaintext lengths differ: pristine={pristine.stat().st_size}, "
+            f"decrypted={decrypted.stat().st_size}"
+        )
+    size = pristine.stat().st_size
+    for offset, mask in expected_masks.items():
+        if type(offset) is not int or not 0 <= offset < size:
+            raise ValueError(f"expected-mask offset {offset!r} is outside the file size {size}")
+        if type(mask) is not int or not 0 <= mask <= 0xFF:
+            raise ValueError(f"expected mask {mask!r} at byte {offset} is outside 0..255")
+
+    changed_bytes = 0
+    changed_bits = 0
+    digest = hashlib.sha256()
+    offset = 0
+    mask_offsets = iter(sorted(expected_masks))
+    next_mask = next(mask_offsets, None)
+    with pristine.open("rb") as original, decrypted.open("rb") as changed:
+        while True:
+            original_chunk = original.read(chunk_size)
+            changed_chunk = changed.read(chunk_size)
+            if not original_chunk and not changed_chunk:
+                break
+            if len(original_chunk) != len(changed_chunk):
+                raise ValueError("plaintext lengths changed while verification was running")
+            digest.update(changed_chunk)
+            expected_chunk = bytearray(original_chunk)
+            while next_mask is not None and next_mask < offset + len(original_chunk):
+                mask = expected_masks[next_mask]
+                expected_chunk[next_mask - offset] ^= mask
+                if mask:
+                    changed_bytes += 1
+                    changed_bits += mask.bit_count()
+                next_mask = next(mask_offsets, None)
+            if expected_chunk != changed_chunk:
+                for index, (before, after) in enumerate(zip(original_chunk, changed_chunk)):
+                    actual = before ^ after
+                    expected = expected_masks.get(offset + index, 0)
+                    if actual != expected:
+                        raise ValueError(
+                            f"unexpected plaintext difference at byte {offset + index}: "
+                            f"expected XOR mask 0x{expected:02x}, got 0x{actual:02x}"
+                        )
+            offset += len(original_chunk)
+    return DiffStats(changed_bytes, changed_bits, digest.hexdigest())

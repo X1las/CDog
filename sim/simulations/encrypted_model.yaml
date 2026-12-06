@@ -1,0 +1,9 @@
+description: Compare ciphertext corruption under AES-GCM and AES-CTR before model inference.
+model: qwen3.5-0.8b
+method: encrypted_flip_compare
+attack: {type: random_bits, where: file}
+measures:
+  prompt_bank: {bank: short}
+sweep:
+  attack.num_flips: [0, 1, 8, 64]
+  seeds: 3

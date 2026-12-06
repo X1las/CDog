@@ -105,6 +105,54 @@ def test_disk_rule_counts_scratch_copies_and_clean_logits(fakes, sim_file, monke
     assert any("needs ~1.1 GB of disk" in t and "0.5 GB free" in t for t in findings(rep, "refuse"))
 
 
+def test_encrypted_method_refuses_non_file_where(fakes, sim_file):
+    rep = check.check(
+        sim_file(
+            method="encrypted_flip_compare",
+            attack={"type": "fake_bits", "where": "fake"},
+        ),
+        [],
+        "standard",
+    )
+    assert any("attack.where: file" in f for f in findings(rep, "refuse"))
+
+
+def test_encrypted_method_disk_estimate_adds_two_models_per_worker(fakes, sim_file, monkeypatch):
+    model = config.load_models()["qwen2.5-1.5b-q4km"]
+    profile = config.load_profile("standard")
+    ordinary = check.disk_need_gb(model, None, set(), profile.workers)
+    encrypted_extra = 2 * profile.workers * model.size / check.GiB
+    monkeypatch.setattr(check, "_free_gb", lambda path: ordinary + encrypted_extra / 2)
+
+    ordinary_rep = check.check(
+        sim_file(
+            model="qwen2.5-1.5b-q4km",
+            attack={"type": "fake_bits", "where": "file"},
+            measures={"fake_score": {}},
+            sweep={"seeds": 1},
+        ),
+        [],
+        "standard",
+    )
+    encrypted_rep = check.check(
+        sim_file(
+            model="qwen2.5-1.5b-q4km",
+            method="encrypted_flip_compare",
+            attack={"type": "fake_bits", "where": "file"},
+            measures={"fake_score": {}},
+            sweep={"seeds": 1},
+        ),
+        [],
+        "standard",
+    )
+
+    assert ordinary_rep.ok
+    assert any(
+        "plus one ciphertext and one decrypted model per worker" in text
+        for text in findings(encrypted_rep, "refuse")
+    )
+
+
 def test_ram_and_disk_rules_follow_the_scored_text(fakes, sim_file):
     """kld at ctx 2048 x 4 chunks keeps 16 times the logits of the default 512 tokens, also when a sweep sets it."""
     m = config.load_models()["qwen2.5-1.5b-q4km"]
@@ -117,6 +165,21 @@ def test_ram_and_disk_rules_follow_the_scored_text(fakes, sim_file):
     swept = check.check(sim_file(model="qwen3.5-0.8b", measures={"kld": {}}, sweep={"measures.kld.ctx": [512, 2048]}),
                         [], "standard")
     assert any("the logits of 2,048 tokens" in f.text for f in swept.findings)
+
+
+@pytest.mark.parametrize("method", ["fake_method", "encrypted_flip_compare"])
+def test_disk_check_counts_swept_logits_and_encrypted_copies(fakes, sim_file, monkeypatch, method):
+    model = config.load_models()["qwen2.5-1.5b-q4km"]
+    workers = config.load_profile("standard").workers
+    extra = 2 * workers * model.size / check.GiB if method == "encrypted_flip_compare" else 0
+    small = check.disk_need_gb(model, None, {"perplexity"}, workers, 512) + extra
+    big = check.disk_need_gb(model, None, {"perplexity"}, workers, 8192) + extra
+    monkeypatch.setattr(check, "_free_gb", lambda path: (small + big) / 2)
+    rep = check.check(sim_file(model="qwen2.5-1.5b-q4km", method=method,
+                               attack={"type": "fake_bits", "where": "file"},
+                               measures={"kld": {"chunks": 4}},
+                               sweep={"measures.kld.ctx": [128, 2048]}), [], "standard")
+    assert any(f"needs ~{big:.1f} GB of disk" in t for t in findings(rep, "refuse"))
 
 
 def test_a_bit_outside_its_field_is_refused_not_raised(fakes, sim_file):
