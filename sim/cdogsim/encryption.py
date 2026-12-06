@@ -190,6 +190,8 @@ def verify_plaintext(
     changed_bits = 0
     digest = hashlib.sha256()
     offset = 0
+    mask_offsets = iter(sorted(expected_masks))
+    next_mask = next(mask_offsets, None)
     with pristine.open("rb") as original, decrypted.open("rb") as changed:
         while True:
             original_chunk = original.read(chunk_size)
@@ -199,16 +201,22 @@ def verify_plaintext(
             if len(original_chunk) != len(changed_chunk):
                 raise ValueError("plaintext lengths changed while verification was running")
             digest.update(changed_chunk)
-            for index, (before, after) in enumerate(zip(original_chunk, changed_chunk)):
-                actual = before ^ after
-                expected = expected_masks.get(offset + index, 0)
-                if actual != expected:
-                    raise ValueError(
-                        f"unexpected plaintext difference at byte {offset + index}: "
-                        f"expected XOR mask 0x{expected:02x}, got 0x{actual:02x}"
-                    )
-                if actual:
+            expected_chunk = bytearray(original_chunk)
+            while next_mask is not None and next_mask < offset + len(original_chunk):
+                mask = expected_masks[next_mask]
+                expected_chunk[next_mask - offset] ^= mask
+                if mask:
                     changed_bytes += 1
-                    changed_bits += actual.bit_count()
+                    changed_bits += mask.bit_count()
+                next_mask = next(mask_offsets, None)
+            if expected_chunk != changed_chunk:
+                for index, (before, after) in enumerate(zip(original_chunk, changed_chunk)):
+                    actual = before ^ after
+                    expected = expected_masks.get(offset + index, 0)
+                    if actual != expected:
+                        raise ValueError(
+                            f"unexpected plaintext difference at byte {offset + index}: "
+                            f"expected XOR mask 0x{expected:02x}, got 0x{actual:02x}"
+                        )
             offset += len(original_chunk)
     return DiffStats(changed_bytes, changed_bits, digest.hexdigest())
