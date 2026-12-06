@@ -15,18 +15,32 @@ class FakeLiveBackend(Backend):
     generate anything - `CountingMeasure` doesn't need it."""
     capabilities = frozenset({"pid"})
     Params = config.Llamacpp
+    pid_value = 4242
 
     def start(self, gguf):
         self.model = gguf
 
     def pid(self):
-        return 4242
+        return type(self).pid_value
 
 
 class CountingMeasure(Measure):
     """`n_live` = how many bits this phase was called with - 0 for before/restored, >0 for after."""
+    calls = 0
+
     def run(self, backend, ctx, p):
-        return {"n_live": len(ctx.bits)}
+        type(self).calls += 1
+        return {"n_live": len(ctx.bits), "clean_is_none": ctx.clean is None}
+
+
+class PidChangingMeasure(Measure):
+    calls = 0
+
+    def run(self, backend, ctx, p):
+        type(self).calls += 1
+        if backend.prevent_respawn:
+            type(backend).pid_value += 1
+        return {}
 
 
 class CrashyWhere(Where):
@@ -50,13 +64,18 @@ class CrashyWhere(Where):
 @pytest.fixture
 def live_fakes(fakes, monkeypatch):
     registry.register("measure", "counting")(CountingMeasure)
+    registry.register("measure", "pid_changing")(PidChangingMeasure)
     registry.register("where", "crashy")(CrashyWhere)
     registry.register("backend", "fake_live_backend")(FakeLiveBackend)
     real = config.load_backends
     monkeypatch.setattr(config, "load_backends", lambda: {**real(), "fake_live_backend": real()["llamacpp"]})
     CrashyWhere.crash_on = None
+    FakeLiveBackend.pid_value = 4242
+    CountingMeasure.calls = 0
+    PidChangingMeasure.calls = 0
     yield
     registry.unregister("measure", "counting")
+    registry.unregister("measure", "pid_changing")
     registry.unregister("where", "crashy")
     registry.unregister("backend", "fake_live_backend")
 
@@ -81,7 +100,9 @@ def test_before_after_restored_are_measured_in_order(live_fakes, sim_file):
     row = one_row(out)
     assert row["status"] == "ok" and row["crashed"] == "False"
     assert row["before_n_live"] == "0" and row["after_n_live"] == "2" and row["restored_n_live"] == "0"
+    assert row["before_clean_is_none"] == row["after_clean_is_none"] == row["restored_clean_is_none"] == "False"
     assert row["n_flips"] == "2"
+    assert (out.run_dir / "reference.json").exists()
 
 
 def test_refuses_without_where_live(live_fakes, sim_file):
@@ -104,3 +125,13 @@ def test_a_crash_restoring_is_still_recorded_as_crashed(live_fakes, sim_file):
     row = one_row(out)
     assert row["crashed"] == "True" and row["after_n_live"] == "2"
     assert "restored_n_live" not in row or row["restored_n_live"] == ""
+
+
+def test_a_respawn_between_measures_stops_the_live_phase(live_fakes, sim_file):
+    measures = {"pid_changing": {}, "counting": {}}
+    out = runner.run(sim(sim_file, measures=measures), [], "standard", log=lambda s: None)
+    row = one_row(out)
+    assert row["crashed"] == "True"
+    assert "after_n_live" not in row
+    assert PidChangingMeasure.calls == 3   # clean reference, before, then the first after measure only
+    assert CountingMeasure.calls == 2

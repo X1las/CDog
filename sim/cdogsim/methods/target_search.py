@@ -36,6 +36,8 @@ request that triggers the crash still counts as found; `winner_live` says whethe
 around afterwards for the collateral-damage measures to run against (e.g. for `cdogsim run`'s per-row
 `status`, or manual inspection, when it ends the condition still running - `where: file` always restores
 its scratch copy, `where: live`'s backend is left running only until the next condition reloads it).
+A live tensor that cannot be located is a skipped candidate, not a process crash. Collateral measures
+disable automatic respawn and stop as soon as the winning process changes or exits.
 
 The row: `found`, `score` (the winning/last score), `steps_used`, `flips_total`, `resets` (how many times
 progress was thrown away, live crash or patience), `n_tensors`, plus whatever the collateral measures
@@ -46,16 +48,19 @@ as there is for `flip_measure_restore`'s one-shot conditions.
 from __future__ import annotations
 
 import math
+import time
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
 from ..blocks import Finding, MeasureContext, Method, RunContext
+from ..methods.flip_measure_restore import manifest, measure_all
 from ..registry import register
-from ..where.live import ProcessGone
+from ..where.live import ProcessGone, TensorNotLocated
 from .flip_measure_restore import reference
 
 NO_SIGNAL = -math.inf
+MAX_CONSECUTIVE_LIVE_RESETS = 3
 
 
 class Params(BaseModel):
@@ -77,11 +82,17 @@ def _score(cols: dict) -> float:
     return s if isinstance(s, (int, float)) and not math.isnan(s) else NO_SIGNAL
 
 
+def _check_live_pid(backend, expected_pid: int) -> None:
+    if backend.pid() != expected_pid:
+        raise ProcessGone("the backend restarted or exited during collateral measurement")
+
+
 @register("method", "target_search")
 class TargetSearch(Method):
     """Search for bit-flip(s) that make the model give a chosen answer, instead of measuring how much
     flips break it (see the module docstring)."""
     Params = Params
+    live_aware = True
 
     def run(self, ctx: RunContext, p: Params):
         rc, backend, session = ctx.resolved, ctx.backend, ctx.session
@@ -97,6 +108,8 @@ class TargetSearch(Method):
         accepted: list = []            # every patch entry ever accepted, for one final undo
         inflight: list | None = None   # a candidate's patch between apply() and its restore/accept
         accepted_bits: list[tuple[int, object]] = []   # (step, BitSpec), for the manifest
+        accepted_patches: list[tuple[int, list, list]] = []
+        resets_without_usable = 0
 
         if result["found"] or ctx.condition.get("baseline"):
             # found already, or a `baseline_every` row: nothing to search, just the clean reference's columns
@@ -111,15 +124,29 @@ class TargetSearch(Method):
             if live:
                 backend.generate(sm.params.prompt, max_tokens=1)
 
-        def forget_and_reload() -> None:
+        def forget_and_reload(*, live_crash: bool = False) -> None:
             """A live crash, or a patience reset: whatever was accepted (or was leading, mid-step) is gone
             (live) or undone (file); either way the next candidate starts from a known-clean, responsive
             backend, comparing against the clean score again."""
-            nonlocal current_score, accepted, accepted_bits, best, inflight
-            current_score, accepted, accepted_bits, best, inflight = _score(clean), [], [], None, None
+            nonlocal current_score, accepted, accepted_bits, accepted_patches, best, inflight
+            nonlocal resets_without_usable
+            current_score, accepted, accepted_bits, accepted_patches, best, inflight = (
+                _score(clean), [], [], [], None, None)
             result["score"] = current_score
             result["resets"] += 1
+            if live_crash:
+                resets_without_usable += 1
+                if resets_without_usable >= MAX_CONSECUTIVE_LIVE_RESETS:
+                    raise RuntimeError(f"target_search aborted after {resets_without_usable} consecutive live "
+                                       "resets without a usable candidate")
             reload_backend()
+
+        def should_stop() -> bool:
+            if ctx.deadline is not None and time.monotonic() >= ctx.deadline:
+                if ctx.stop is not None:
+                    ctx.stop.set()
+                return True
+            return ctx.stop is not None and ctx.stop.is_set()
 
         step = 0
         stalled = 0
@@ -129,15 +156,22 @@ class TargetSearch(Method):
         try:
             reload_backend()   # one fresh, known load before the search begins
             while p.max_steps <= 0 or step < p.max_steps:
+                if should_stop():
+                    result["status"] = "stopped"
+                    break
                 step += 1
                 best = None   # (bits, patch, score): the step's best candidate so far
                 for c in range(n_candidates):
+                    if should_stop():
+                        break
                     bits = a.cls().for_spec(rc.sim.attack).choose(ctx.gmap, a.params, getattr(a.params, "num_flips", 1), ctx.rng)
                     pid_before = backend.pid() if live else None
                     try:
                         patch = session.apply(bits)
+                    except TensorNotLocated:
+                        continue
                     except ProcessGone:
-                        forget_and_reload()
+                        forget_and_reload(live_crash=live)
                         continue
                     inflight = patch
                     if not live:
@@ -148,18 +182,22 @@ class TargetSearch(Method):
                         if cols.get("found"):   # still caused it, even though the process is already gone
                             result.update(found=True, score=_score(cols), winner_live=False)
                             accepted_bits.append((step, bits))
+                            accepted_patches.append((step, bits, patch))
                             inflight = None
                             break
-                        forget_and_reload()   # not found: recover and keep searching
+                        forget_and_reload(live_crash=True)   # not found: recover and keep searching
                         continue
+                    if cols.get("target_logprob_status") == "ok":
+                        resets_without_usable = 0
                     if cols.get("found"):
                         result.update(found=True, score=_score(cols), winner_live=live)
                         accepted.extend(patch)
                         accepted_bits.append((step, bits))
+                        accepted_patches.append((step, bits, patch))
                         inflight = None
                         best = None
                         break
-                    usable = cols.get("status") == "ok"
+                    usable = cols.get("target_logprob_status") == "ok"
                     score = _score(cols)
                     better = (guided and usable and score > current_score) or (not guided and usable)
                     if usable and better and (best is None or score > best[2]):
@@ -168,23 +206,30 @@ class TargetSearch(Method):
                         session.restore(patch)
                         inflight = None
                     except ProcessGone:
-                        forget_and_reload()
+                        forget_and_reload(live_crash=live)
                         continue
 
                 result["steps_used"] = step
                 result["flips_total"] = sum(len(bits) for _, bits in accepted_bits)
                 if result["found"]:
                     break
+                if should_stop():
+                    result["status"] = "stopped"
+                    break
                 if best is not None:
                     bits, _, score = best
                     try:
                         patch = session.apply(bits)   # reapply the step's winner, for real this time
+                    except TensorNotLocated:
+                        stalled += 1
+                        continue
                     except ProcessGone:
-                        forget_and_reload()
+                        forget_and_reload(live_crash=live)
                         stalled = 0
                         continue
                     accepted.extend(patch)
                     accepted_bits.append((step, bits))
+                    accepted_patches.append((step, bits, patch))
                     current_score = result["score"] = score
                     stalled = 0
                 else:
@@ -201,11 +246,20 @@ class TargetSearch(Method):
                 # the winning state is still there (file: the scratch copy; live: the running process) -
                 # run every OTHER configured measure on it once, before undoing it, for "what else broke"
                 flat_bits = [b for _, bits in accepted_bits for b in bits]
-                collateral = {}
-                for m in rc.measures[1:]:
-                    mc = MeasureContext(ctx.condition, clean, dict(collateral), ctx.files, ctx.cache, flat_bits, ctx.gmap)
-                    collateral.update(m.cls().run(backend, mc, m.params))
-                result.update(collateral)
+                respawn0 = backend.prevent_respawn
+                backend.prevent_respawn = live
+                try:
+                    pid_winner = backend.pid() if live else None
+                    if live and pid_winner is None:
+                        result["winner_live"] = False
+                    else:
+                        check_pid = None if not live else lambda: _check_live_pid(backend, pid_winner)
+                        result.update(measure_all(ctx, ctx.condition, clean, {}, flat_bits,
+                                                  measures=rc.measures[1:], after_measure=check_pid))
+                except ProcessGone:
+                    result["winner_live"] = False
+                finally:
+                    backend.prevent_respawn = respawn0
         finally:
             # leave the model clean, found or not (or even on an unexpected error), for whatever runs
             # next in this worker's lane - the same guarantee flip_measure_restore gives
@@ -220,9 +274,9 @@ class TargetSearch(Method):
             backend.cfg, backend.threads = cfg0, threads0
 
         if accepted_bits:
-            ctx.files.save_manifest(ctx.condition["sample_key"], [
-                {"step": s, "tensor": b.tensor, "byte_offset": b.byte_offset, "bit_in_byte": b.bit_in_byte,
-                 "role": b.role, "exercised": b.exercised} for s, bits in accepted_bits for b in bits])
+            records = [{"step": s, **record} for s, bits, patch in accepted_patches
+                       for record in manifest(bits, patch)]
+            ctx.files.save_manifest(ctx.condition["sample_key"], records)
             result["n_tensors"] = len({b.tensor for _, bits in accepted_bits for b in bits})
         yield result
 

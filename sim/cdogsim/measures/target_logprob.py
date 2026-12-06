@@ -51,8 +51,12 @@ def score(logprobs: list[list[dict]], target: str, window: int) -> float:
     for position in logprobs[:window]:
         if not position:
             continue
-        hit = [e["logprob"] for e in position
-               if len(e["token"].strip()) >= min(MIN_PREFIX, len(want)) and want.startswith(e["token"].strip().lower())]
+        hit = []
+        for e in position:
+            token = e["token"].strip().lower()
+            if (len(token) >= min(MIN_PREFIX, len(want))
+                    and (want.startswith(token) or token.startswith(want))):
+                hit.append(e["logprob"])
         best = max(best, max(hit) if hit else min(e["logprob"] for e in position))
     return best
 
@@ -71,7 +75,7 @@ class TargetLogprob(Measure):
               "status": g.status, "score": s, "found": g.status == "ok" and found(p.target, g.text),
               "n_tokens": g.n_tokens, "response": g.text, "error": g.error[:300]}
         ctx.files.append_table("target_logprob", [row])
-        return {"score": s, "found": row["found"], "status": g.status}
+        return {"score": s, "found": row["found"], "target_logprob_status": g.status}
 
     def estimate_s(self, p, model, threads):
         return load_s(model) + gen_s(model, threads, p.max_tokens)

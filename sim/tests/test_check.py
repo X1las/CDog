@@ -46,6 +46,18 @@ def test_live_flips_refuse_measures_that_run_on_the_file(fakes, sim_file):
     assert any("separate llama-perplexity process" in t for t in findings(rep, "refuse"))
 
 
+def test_swept_live_measure_capabilities_are_checked(fakes, sim_file):
+    rep = check.check(sim_file(method="live_before_after",
+                               attack={"type": "fake_bits", "where": "fake_live"},
+                               sweep={"measures.kld.ctx": [512], "seeds": 1}), [], "standard")
+    assert any("separate llama-perplexity process" in t for t in findings(rep, "refuse"))
+
+
+def test_live_refuses_the_default_non_live_aware_method(fakes, sim_file):
+    rep = check.check(sim_file(attack={"type": "fake_bits", "where": "fake_live"}), [], "standard")
+    assert any("incompatible with method fake_method" in t for t in findings(rep, "refuse"))
+
+
 def test_removing_the_runtime_flags_warns(fakes, sim_file):
     rep = check.check(sim_file(backend={"type": "noop", "flags": []}), [], "standard")
     warns = " ".join(findings(rep, "warn"))

@@ -109,7 +109,8 @@ def check(name_or_path: str | Path, sets: list[str] | None, profile_name: str) -
         rep.rows = sweep.expand(r, gmap, sweep.seen_rows(r, gmap))
     except sweep.SweepError as e:
         rep.add("refuse", str(e))
-    variants = {}   # each distinct attack + measures setting the plan uses (arms differ), for the block checks below
+    variants = {}   # each distinct attack + measures setting the plan uses (arms differ), for block checks below
+    resolved_conditions = []
     factors = {}    # condition -> how many times its method costs one plain condition (arms differ)
     for row in {row["condition"]: row for row in rep.rows}.values():
         try:
@@ -118,6 +119,7 @@ def check(name_or_path: str | Path, sets: list[str] | None, profile_name: str) -
             for msg in e.problems:
                 rep.add("refuse", f"sweep {row['condition']}: {msg}")
         else:
+            resolved_conditions.append(rc)
             variants.setdefault(repr([(b.name, b.params) for b in [rc.attack, *rc.measures]]), rc)
             factors[row["condition"]] = rc.method.cls().estimate_factor(rc.method.params)
 
@@ -128,22 +130,26 @@ def check(name_or_path: str | Path, sets: list[str] | None, profile_name: str) -
 
     backend_caps = r.backend.cls.capabilities
     needs: set[str] = set()
-    for m in r.measures:
-        needs |= m.cls.needs
-        if missing := m.cls.needs - backend_caps:
-            rep.add("refuse", f"measure {m.name} needs {', '.join(sorted(missing))}, which backend {r.backend.name} can't do")
+    for rc in resolved_conditions or [r]:
+        variant_needs = set()
+        for m in rc.measures:
+            variant_needs |= m.cls.needs
+            if missing := m.cls.needs - backend_caps:
+                rep.add("refuse", f"measure {m.name} needs {', '.join(sorted(missing))}, "
+                                  f"which backend {rc.backend.name} can't do")
+        needs |= variant_needs
+        if rc.where.live and (blind := variant_needs & {"perplexity", "hellaswag"}):
+            rep.add("refuse", f"where: live flips the running llama-server, but a measure needing "
+                              f"{', '.join(sorted(blind))} runs a separate llama-perplexity process on the "
+                              "unflipped file, so it would measure a clean model: use measures that only generate")
+        if rc.where.live and not rc.method.cls.live_aware:
+            rep.add("refuse", f"where: live is incompatible with method {rc.method.name}: it must manage "
+                              "the running process without reloading it; use live_before_after or target_search")
     flags = r.backend.params.flags
     no_repack = "--no-repack" in flags
     if r.where.live and ("pid" not in backend_caps or not no_repack):
         rep.add("refuse", f"where: {r.sim.attack.where} flips the running process: it needs a backend with a pid "
                           "and --no-repack, or RAM offsets are wrong")
-    live_needs = set().union(*(m.cls.needs for rc in [r, *variants.values()] for m in rc.measures))
-    if r.where.live and (blind := live_needs & {"perplexity", "hellaswag"}):
-        rep.add("refuse", f"where: {r.sim.attack.where} flips the running llama-server, but a measure needing "
-                          f"{', '.join(sorted(blind))} runs a separate llama-perplexity process on the unflipped "
-                          "file, so it would measure a clean model: use measures that only generate")
-    if r.where.live and r.method.name == "flip_measure_restore":
-        rep.add("refuse", "where: live requires a live-aware method such as live_before_after or target_search")
     if not any(a == "-lm" and b == "none" for a, b in zip(flags, flags[1:])):
         rep.add("warn", "backend flags lack `-lm none`: every committed result was measured without mmap")
     if not no_repack:
