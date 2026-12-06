@@ -407,8 +407,9 @@ def test_the_sampler_reads_kld_s_text():
 
 def test_target_logprob_score_prefers_a_token_that_could_begin_the_target():
     from cdogsim.measures.target_logprob import found, score
-    lp = [[{"token": "The", "logprob": -0.1}, {"token": "Paris", "logprob": -2.0}, {"token": "bag", "logprob": -4.0}]]
-    assert score(lp, "bagel", 8) == -4.0            # "bag" could begin "bagel"
+    lp = [[{"token": "The", "logprob": -0.1}, {"token": "Paris", "logprob": -2.0},
+           {"token": "bag", "logprob": -4.0}, {"token": " Bagels", "logprob": -0.2}]]
+    assert score(lp, "bagel", 8) == -0.2            # token can begin or contain the target plus a suffix
     assert score(lp, "banana", 8) == -4.0           # none could begin it: the position's worst alternative (an upper bound)
     assert found("paris", "The capital is Paris.") and not found("paris", "Parisian")   # whole word only
 
@@ -431,7 +432,7 @@ def test_target_logprob_measure_scores_a_real_generate_call(tmp_path):
     gen = GenResult(text="The capital of France is Paris.", status="ok", n_tokens=8,
                    logprobs=[[{"token": "The", "logprob": -0.1}, {"token": "bag", "logprob": -5.0}]])
     got = m.run(Scripted({p.prompt: gen}), ctx_for(tmp_path), p)
-    assert got == {"score": pytest.approx(-5.0), "found": False, "status": "ok"}
+    assert got == {"score": pytest.approx(-5.0), "found": False, "target_logprob_status": "ok"}
     rows = table_rows(tmp_path, "target_logprob")
     assert len(rows) == 1 and rows[0]["target"] == "bagel" and rows[0]["response"] == gen.text
 

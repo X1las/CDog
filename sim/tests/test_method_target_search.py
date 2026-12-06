@@ -8,6 +8,8 @@ import pytest
 from cdogsim import config, registry, runner
 from cdogsim.backends.base import Backend, GenResult
 from cdogsim.blocks import Where
+from cdogsim.methods import target_search
+from cdogsim.where.live import ProcessGone, TensorNotLocated
 from conftest import TINY
 
 
@@ -146,6 +148,62 @@ class TrackingWhere(Where):
 
     def restore(self, patch):
         TrackingWhere.applied -= len(patch)
+
+
+class MissingTensorWhere(Where):
+    live = True
+
+    @property
+    def path(self):
+        return self.pristine
+
+    def apply(self, bits):
+        raise TensorNotLocated("tensor not found")
+
+    def restore(self, patch):
+        pass
+
+
+class GoneWhere(MissingTensorWhere):
+    def apply(self, bits):
+        raise ProcessGone("process exited")
+
+
+def test_unlocatable_tensors_are_skipped_without_a_live_reset(scripted, sim_file):
+    registry.register("where", "missing_tensor")(MissingTensorWhere)
+    try:
+        sequence = [("Paris", lp("x", -9.0))] * 4
+        out = runner.run(sim(sim_file, sequence, where="missing_tensor",
+                              method={"type": "target_search", "max_steps": 1, "candidates": 2}),
+                         [], "standard", log=lambda s: None)
+        row = one_row(out)
+        assert out.failed == 0 and row["resets"] == "0" and row["found"] == "False"
+    finally:
+        registry.unregister("where", "missing_tensor")
+
+
+def test_zero_step_search_aborts_after_repeated_live_resets(scripted, sim_file):
+    registry.register("where", "gone")(GoneWhere)
+    try:
+        sequence = [("Paris", lp("x", -9.0))] * 8
+        out = runner.run(sim(sim_file, sequence, where="gone",
+                              method={"type": "target_search", "max_steps": 0, "candidates": 1}),
+                         [], "standard", log=lambda s: None)
+        assert out.failed == 1
+        errors = config.home() / "logs" / "ts" / "errors.log"
+        assert "3 consecutive live resets" in errors.read_text()
+    finally:
+        registry.unregister("where", "gone")
+
+
+def test_zero_step_search_observes_the_run_deadline(scripted, sim_file, monkeypatch):
+    sequence = [("Paris", lp("x", -9.0))]
+    ticks = iter((0.0, 1.0))
+    monkeypatch.setattr(target_search.time, "monotonic", lambda: next(ticks))
+    out = runner.run(sim(sim_file, sequence, method={"type": "target_search", "max_steps": 0}),
+                     [], "standard", max_minutes=0.001, log=lambda s: None)
+    row = one_row(out)
+    assert row["status"] == "stopped" and row["steps_used"] == "0"
 
 
 def test_an_error_mid_candidate_still_restores_the_model(scripted, sim_file):

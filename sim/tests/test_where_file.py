@@ -86,3 +86,61 @@ def test_flips_kept_across_applies_stay_journalled(tmp_path):
     w2 = FileWhere(pristine, scratch)
     assert w2.verify_clean() and not w2.journal.exists()
     w2.close()
+
+
+def test_restore_requires_reverse_apply_order(tmp_path):
+    pristine, scratch, off = setup(tmp_path)
+    w = FileWhere(pristine, scratch)
+    first = w.apply([BitSpec("t", off + 1, 0)])
+    second = w.apply([BitSpec("t", off + 2, 1)])
+    flipped = scratch.read_bytes()
+
+    with pytest.raises(RuntimeError, match="reverse application order"):
+        w.restore(first)
+
+    assert scratch.read_bytes() == flipped
+    w.restore(second)
+    w.restore(first)
+    assert w.verify_clean()
+    w.close()
+
+
+def test_apply_keeps_the_previous_journal_if_atomic_publish_fails(tmp_path, monkeypatch):
+    pristine, scratch, off = setup(tmp_path)
+    w = FileWhere(pristine, scratch)
+    first = w.apply([BitSpec("t", off + 1, 0)])
+    before_bytes, before_journal = scratch.read_bytes(), w.journal.read_bytes()
+
+    def fail_replace(*args):
+        raise OSError("scripted publish failure")
+
+    monkeypatch.setattr("cdogsim.where.file.os.replace", fail_replace)
+    with pytest.raises(OSError, match="scripted publish failure"):
+        w.apply([BitSpec("t", off + 2, 1)])
+    assert scratch.read_bytes() == before_bytes and w.journal.read_bytes() == before_journal
+    w.close()
+
+    w2 = FileWhere(pristine, scratch)
+    assert w2.verify_clean()
+    w2.close()
+
+
+def test_restore_journal_shortening_is_atomic(tmp_path, monkeypatch):
+    pristine, scratch, off = setup(tmp_path)
+    w = FileWhere(pristine, scratch)
+    first = w.apply([BitSpec("t", off + 1, 0)])
+    second = w.apply([BitSpec("t", off + 2, 1)])
+    complete_journal = w.journal.read_bytes()
+
+    def fail_replace(*args):
+        raise OSError("scripted publish failure")
+
+    monkeypatch.setattr("cdogsim.where.file.os.replace", fail_replace)
+    with pytest.raises(OSError, match="scripted publish failure"):
+        w.restore(second)
+    assert w.journal.read_bytes() == complete_journal
+    w.close()
+
+    w2 = FileWhere(pristine, scratch)
+    assert w2.verify_clean()
+    w2.close()

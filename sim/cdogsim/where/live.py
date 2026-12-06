@@ -12,7 +12,8 @@ real weight tensors, being quantized noise, essentially never are.
 
 A flip the process no longer has can't be undone: `apply`/`restore` raise `ProcessGone` (not caught here)
 when a read or write fails, so a crash mid-flip is a method's problem to notice and recover from (e.g.
-`methods/live_before_after.py`, `methods/target_search.py`), not silently lost.
+`methods/live_before_after.py`, `methods/target_search.py`), not silently lost. If the process is alive but
+a tensor signature cannot be found, `TensorNotLocated` distinguishes that skipped candidate from a crash.
 """
 from __future__ import annotations
 
@@ -20,7 +21,6 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from ..blocks import BitSpec, Where
-from ..gguf import GGUFMap
 from ..registry import register
 
 SIGNATURE_LEN = 64            # bytes of a tensor's start used to find it in memory
@@ -31,6 +31,10 @@ SKIP_PATHNAMES = {"[vvar]", "[vsyscall]", "[vdso]"}
 class ProcessGone(RuntimeError):
     """The target process's memory could no longer be read or written - it has likely crashed, or
     exited and its PID was reused, since being located."""
+
+
+class TensorNotLocated(RuntimeError):
+    """The process is alive, but a requested tensor signature was not found in its memory."""
 
 
 @dataclass
@@ -121,11 +125,12 @@ class LiveWhere(Where):
     """Flip bits directly in the backend's live memory, and flip them back - no scratch file, no reload."""
     live = True
 
-    def __init__(self, pristine: Path, scratch: Path, backend):
+    def __init__(self, pristine: Path, scratch: Path, backend, gmap):
         self.pristine, self.scratch, self.backend = Path(pristine), Path(scratch), backend
-        self.gmap = GGUFMap.load(self.pristine)
+        self.gmap = gmap
         self._pid: int | None = None
         self._addr: dict[str, int] = {}   # tensor name -> live base address, for self._pid
+        self._signatures: dict[str, bytes] = {}
 
     @property
     def path(self) -> Path:
@@ -145,16 +150,20 @@ class LiveWhere(Where):
             sigs = {n: self._signature(n) for n in missing}
             found = locate_signatures(pid, sigs)
             if unlocated := missing - found.keys():
-                raise ProcessGone(f"PID {pid}: tensor(s) not found in memory: {', '.join(sorted(unlocated))}")
+                raise TensorNotLocated(f"PID {pid}: tensor(s) not found in memory: {', '.join(sorted(unlocated))}")
             self._addr.update(found)
         return {n: self._addr[n] for n in names}
 
     def _signature(self, name: str) -> bytes:
         """The tensor's first bytes, straight from the pristine file (never opened for writing)."""
+        if name in self._signatures:
+            return self._signatures[name]
         t = self.gmap[name]
         with open(self.pristine, "rb") as f:
             f.seek(t.data_offset)
-            return f.read(min(SIGNATURE_LEN, t.n_bytes))
+            signature = f.read(min(SIGNATURE_LEN, t.n_bytes))
+        self._signatures[name] = signature
+        return signature
 
     def apply(self, bits: list[BitSpec]):
         if not bits:

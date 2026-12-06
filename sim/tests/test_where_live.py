@@ -20,6 +20,10 @@ pytestmark = pytest.mark.skipif(not (config.llamacpp_dir(CFG) / "llama-server").
 LiveWhere = get("where", "live")
 
 
+def live_where(backend):
+    return LiveWhere(SMOKE, SMOKE, backend, GGUFMap.load(SMOKE))
+
+
 @pytest.fixture
 def backend(tmp_path):
     with LlamacppBackend(CFG, 2, tmp_path) as b:
@@ -28,7 +32,7 @@ def backend(tmp_path):
 
 
 def test_a_baseline_applies_nothing(backend):
-    w = LiveWhere(SMOKE, SMOKE, backend)
+    w = live_where(backend)
     assert w.apply([]) == []
     w.restore([])
     assert w.verify_clean()
@@ -39,7 +43,7 @@ def test_flip_then_restore_reproduces_the_clean_answer(backend):
     clean = backend.generate(PROMPT, max_tokens=16)
     assert clean.status == "ok" and "Paris" in clean.text
 
-    w = LiveWhere(SMOKE, SMOKE, backend)
+    w = live_where(backend)
     gmap = GGUFMap.load(SMOKE)
     t = gmap["blk.0.attn_q.weight"]
     assert w.verify_clean()
@@ -59,7 +63,7 @@ def test_flip_then_restore_reproduces_the_clean_answer(backend):
 
 def test_two_flips_in_one_byte_restore_to_the_original(backend):
     backend.generate("Hi", max_tokens=2)
-    w = LiveWhere(SMOKE, SMOKE, backend)
+    w = live_where(backend)
     t = GGUFMap.load(SMOKE)["blk.0.attn_q.weight"]
     patch = w.apply([BitSpec(t.name, t.data_offset, 1), BitSpec(t.name, t.data_offset, 4)])
     assert not w.verify_clean()
@@ -69,7 +73,7 @@ def test_two_flips_in_one_byte_restore_to_the_original(backend):
 
 def test_a_dead_process_raises_process_gone_not_a_bare_exception(backend):
     backend.generate("Hi", max_tokens=2)
-    w = LiveWhere(SMOKE, SMOKE, backend)
+    w = live_where(backend)
     t = GGUFMap.load(SMOKE)["blk.0.attn_q.weight"]
     bits = [BitSpec(t.name, t.data_offset, 0)]
     patch = w.apply(bits)   # locates the tensor and caches its address
@@ -84,7 +88,7 @@ def test_relocates_after_the_backend_restarts(backend):
     """A new process (`backend.stop()` + a fresh `generate`) gets a new PID and, under ASLR, almost
     certainly a different address - the cache must not be reused across it."""
     backend.generate("Hi", max_tokens=2)
-    w = LiveWhere(SMOKE, SMOKE, backend)
+    w = live_where(backend)
     t = GGUFMap.load(SMOKE)["blk.0.attn_q.weight"]
     bits = [BitSpec(t.name, t.data_offset, 0)]
     w.apply(bits)

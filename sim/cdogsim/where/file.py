@@ -10,7 +10,9 @@ from __future__ import annotations
 
 import fcntl
 import json
+import os
 import shutil
+import tempfile
 from pathlib import Path
 
 from ..blocks import BitSpec, Where
@@ -21,7 +23,7 @@ from ..registry import register
 class FileWhere(Where):
     """A scratch copy of the GGUF, flipped in place and restored, with a crash-safe undo journal."""
 
-    def __init__(self, pristine: Path, scratch: Path, backend=None):
+    def __init__(self, pristine: Path, scratch: Path, backend=None, gmap=None):
         self.pristine, self.scratch, self.backend = Path(pristine), Path(scratch), backend
         self.journal = self.scratch.with_suffix(self.scratch.suffix + ".undo")
         self._stack: list = []   # every (offset, old byte) applied and not yet restored, oldest first
@@ -57,6 +59,22 @@ class FileWhere(Where):
                 f.seek(off)
                 f.write(bytes([old]))
 
+    def _write_journal(self, stack) -> None:
+        """Publish a complete recovery record without truncating the current one in place."""
+        temp_path = None
+        try:
+            with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=self.journal.parent,
+                                             prefix=f".{self.journal.name}.", suffix=".tmp",
+                                             delete=False) as f:
+                temp_path = Path(f.name)
+                json.dump(stack, f)
+                f.flush()
+                os.fsync(f.fileno())
+            os.replace(temp_path, self.journal)
+        finally:
+            if temp_path is not None:
+                temp_path.unlink(missing_ok=True)
+
     def apply(self, bits: list[BitSpec]):
         if not bits:
             return []
@@ -68,8 +86,9 @@ class FileWhere(Where):
                 originals[b.byte_offset] = cur[b.byte_offset] = self._fh.read(1)[0]
             cur[b.byte_offset] ^= (1 << b.bit_in_byte)
         patch = list(originals.items())
-        self._stack.extend(patch)
-        self.journal.write_text(json.dumps(self._stack))   # journal first, so any write can be undone
+        next_stack = [*self._stack, *patch]
+        self._write_journal(next_stack)
+        self._stack = next_stack
         for off, val in cur.items():
             self._fh.seek(off)
             self._fh.write(bytes([val]))
@@ -79,14 +98,16 @@ class FileWhere(Where):
     def restore(self, patch) -> None:
         if not patch:
             return
+        if len(patch) > len(self._stack) or self._stack[-len(patch):] != patch:
+            raise RuntimeError("file patches must be restored in reverse application order")
         for off, old in reversed(patch):
             self._fh.seek(off)
             self._fh.write(bytes([old]))
         self._fh.flush()
-        del self._stack[max(0, len(self._stack) - len(patch)):]   # undone last-in, first-out
-        if self._stack:   # a method that keeps some flips applied (a search) stays protected
-            self.journal.write_text(json.dumps(self._stack))
-        else:
+        next_stack = self._stack[:-len(patch)]
+        self._write_journal(next_stack)
+        self._stack = next_stack
+        if not self._stack:
             self.journal.unlink(missing_ok=True)
 
     def verify_clean(self) -> bool:

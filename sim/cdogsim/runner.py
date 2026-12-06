@@ -231,7 +231,8 @@ def run(name_or_path, sets: list[str] | None, profile_name: str, *, limit: int =
 
     def one(w: int, row: dict, backend, where) -> None:
         rc = r.for_condition(row)
-        ctx = RunContext(rc, row, gmap, backend, where, sweep.rng(r, row), files, cache, w)
+        ctx = RunContext(rc, row, gmap, backend, where, sweep.rng(r, row), files, cache, w,
+                         stop, time.monotonic() + max_minutes * 60 if max_minutes else None)
         base = {c: row.get(c) for c in sweep.columns(r)}
         t1 = time.time()
         status, n_rows = "error", 0
@@ -271,7 +272,7 @@ def run(name_or_path, sets: list[str] | None, profile_name: str, *, limit: int =
         backend = where = None
         try:
             backend = r.backend.cls(r.backend.params, p.threads, logs, w)
-            where = r.where(pristine, config.scratch_path(r.sim.model, w), backend)
+            where = r.where(pristine, config.scratch_path(r.sim.model, w), backend, gmap)
             for row in items:
                 if stop.is_set():
                     break
