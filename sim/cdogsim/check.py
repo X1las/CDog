@@ -137,7 +137,8 @@ def check(name_or_path: str | Path, sets: list[str] | None, profile_name: str) -
     if r.where.live and ("pid" not in backend_caps or not no_repack):
         rep.add("refuse", f"where: {r.sim.attack.where} flips the running process: it needs a backend with a pid "
                           "and --no-repack, or RAM offsets are wrong")
-    if r.where.live and (blind := needs & {"perplexity", "hellaswag"}):
+    live_needs = set().union(*(m.cls.needs for rc in [r, *variants.values()] for m in rc.measures))
+    if r.where.live and (blind := live_needs & {"perplexity", "hellaswag"}):
         rep.add("refuse", f"where: {r.sim.attack.where} flips the running llama-server, but a measure needing "
                           f"{', '.join(sorted(blind))} runs a separate llama-perplexity process on the unflipped "
                           "file, so it would measure a clean model: use measures that only generate")
