@@ -36,6 +36,7 @@ HellaSwag needs about 3.2 GB of RAM per worker on `qwen3.5-0.8b`, so HellaSwag p
 ## Resuming and stopping
 
 - `run` resumes the newest run folder whose resolved configuration matches, and skips the conditions already in its `rows.csv`. `--new` starts a fresh folder instead.
+- Raising `sweep.k` or `sweep.seeds` resumes the same folder and runs only the new conditions. A resume whose plan would change a condition already planned (the code, the model or the location buckets changed) is refused: start it with `--new`.
 - `Ctrl-C` finishes the conditions in progress, then stops. A VM shutdown or a crash loses only the conditions in progress; the next start rolls their flips back.
 - `--max-minutes M` stops starting new conditions after M minutes.
 - Every start adds a session record to the run's `environment.json`, including starts that run nothing.

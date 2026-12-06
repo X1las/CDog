@@ -195,6 +195,14 @@ def control_table(d: pd.DataFrame) -> pd.DataFrame:
                                   min_top1=("same_top_p", "min")).reset_index()
 
 
+def sampled_qtype(rows: pd.DataFrame, cfg: dict) -> str | None:
+    """The quant type a sampled run flipped. Its plan records it, even when it was inferred; an older plan doesn't,
+    so the file's `attack.qtype` is the fallback (empty when it was inferred)."""
+    if "qtype" in rows and rows["qtype"].notna().any():
+        return rows["qtype"].dropna().iloc[0]
+    return cfg["attack"].get("qtype")
+
+
 def byte_table(main: pd.DataFrame, qtype: str) -> pd.DataFrame:
     """Which byte of the block each flip sits in (gguf.offsets), and how many flips there were catastrophic."""
     def byte_of(r):
@@ -408,7 +416,7 @@ def section_v1(rows: pd.DataFrame, cfg: dict, run_dir: Path) -> list[str]:
                      ("Controls (flips that should do nothing)", control_table(d))):
         if not t.empty:
             lines += ["", f"### {title}", "", md_table(t)]
-    qtype = cfg["attack"].get("qtype")
+    qtype = sampled_qtype(ok, cfg)
     if qtype in offsets.SPECS and main.catastrophic.any():
         b = byte_table(main, qtype)
         reg = b.groupby("region")[["n", "n_catastrophic"]].sum()
