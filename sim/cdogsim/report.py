@@ -446,7 +446,7 @@ def section_cdog(rows: pd.DataFrame, cfg: dict, run_dir: Path, plan: pd.DataFram
             prefixed = f"{prefix}{column}"
             if prefixed in measured:
                 measured[column] = measured[prefixed]
-        measured["arm"] = mode
+        measured["arm"] = measured["arm"].astype(str) + f" [{mode}]" if "arm" in measured else mode
         prompt_rows.append(measured)
     if not prompt_rows:
         return []
