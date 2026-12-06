@@ -141,6 +141,8 @@ def check(name_or_path: str | Path, sets: list[str] | None, profile_name: str) -
         rep.add("refuse", f"where: {r.sim.attack.where} flips the running llama-server, but a measure needing "
                           f"{', '.join(sorted(blind))} runs a separate llama-perplexity process on the unflipped "
                           "file, so it would measure a clean model: use measures that only generate")
+    if r.where.live and r.method.name == "flip_measure_restore":
+        rep.add("refuse", "where: live requires a live-aware method such as live_before_after or target_search")
     if not any(a == "-lm" and b == "none" for a, b in zip(flags, flags[1:])):
         rep.add("warn", "backend flags lack `-lm none`: every committed result was measured without mmap")
     if not no_repack:
