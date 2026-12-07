@@ -1,6 +1,8 @@
 \subsection{Scope and Limitations}
 \label{scope_and_limitations}
 
-This report is limited in scope to attacks that target AI models at runtime. Specifically, we are looking at bitflip attacks and DRAM memory when we speak of running these attacks. 
+This report is limited in scope to attacks that target AI models at runtime. Specifically, we examine bit-flip attacks against model-weight data and, where applicable, DRAM memory.
 
-The operating system used for the experiments and system contexts is Debian-based Linux. Potential commands and system configurations mentioned in this report are specific to this environment and may need adaptation for other operating systems.
+The quantitative experiments use \texttt{qwen3.5:0.8b} in quantized GGUF form inside an isolated Debian-based Linux virtual machine. They establish how selected corruptions affect one local model; they do not establish the same success rates or output effects for every architecture, quantization format or deployment environment.
+
+Potential commands and system configurations mentioned in this report are specific to this environment and may need adaptation for other operating systems. Laboratory demonstration of a bit-flip effect is not evidence of a confirmed real-world intrusion or of an adversary currently being able to perform the attack at this scale.

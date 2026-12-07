@@ -2,6 +2,8 @@
 
 What do bit flips in a quantized LLM's weights do to it, and how could a watchdog notice?
 
+For a source-linked guide to recorded test runs, metrics, and interpretation limits, see the [test results knowledge base](knowledge-base/README.md).
+
 | folder | what's in it |
 |---|---|
 | `sim/` | the simulation framework `cdogsim`: every experiment is one YAML file ([sim/README.md](sim/README.md)) |
