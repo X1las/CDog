@@ -1,0 +1,25 @@
+# Test results knowledge base
+
+Last compiled: 2026-12-06. Scope: result files present in this checkout, not a claim about runs elsewhere. This is a retrieval-oriented guide for people and AI assistants: cite the linked run and its underlying records, keep model and method with every claim, and distinguish observations from explanations.
+
+## Index
+
+| Test type | Results and interpretation |
+|---|---|
+| Shared guidance | [Evidence rules, metrics and lookup workflow](interpretation.md) |
+| Harness validation | [Baselines, determinism, noise floor and smoke tests](baselines.md) |
+| Q4_K sensitivity | [Field, bit, location and tensor-role tests](q4k-sensitivity.md) |
+| Accuracy benchmark | [HellaSwag panels](hellaswag.md) |
+| Behavioural sweeps | [Random versus targeted flips and deep probes](behavioral-sweeps.md) |
+| Live-memory mutation | [Before, after and restored comparisons](live-memory.md) |
+| Targeted-answer search | [File and live search experiments](target-search.md) |
+| Encryption | [Ciphertext corruption under AES-GCM and AES-CTR](encryption.md) |
+| Watchdog and detectors | [Recorded status and untested questions](watchdog-detectors.md) |
+| Threat modeling | [OWASP takeaways and a practical workflow](threat-modeling.md) |
+
+Read [interpretation.md](interpretation.md) before comparing results across test types or experiment generations.
+
+## Paper notes
+
+- [LM-Fix: terminology, detection and recovery](lm-fix.md) explains the paper and its reported results. These are external research findings, not results from this repository's experiments.
+- [Adversarial ML taxonomy and runtime threats](adversarial-ml-taxonomy.md) summarizes NIST's taxonomy, maps runtime attack paths to this project's model-integrity and elevation-of-privilege focus, and records the project's threat framing.
