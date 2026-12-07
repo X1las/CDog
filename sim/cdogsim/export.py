@@ -62,6 +62,11 @@ def export(run: str | Path, out: Path | None = None, condition: str | None = Non
 
     with gzip.open(manifest, "rt", encoding="utf-8") as f:
         flips = [json.loads(line) for line in f if line.strip()]
+    if modes := sorted({fl["mode"] for fl in flips if "mode" in fl}):
+        # encrypted_flip_compare records every flip once per cipher mode (gcm, ctr): applying them all would
+        # flip each bit twice and write the clean model back; a GCM flip has no plaintext model at all.
+        raise RunError(f"{manifest.name} is an encryption run's manifest (modes {', '.join(modes)}): its flips hit "
+                       "the ciphertext, not the model, so there is no flipped model to export")
     size = pristine.stat().st_size
     for fl in flips:
         if not 0 <= fl["byte_offset"] < size or not 0 <= fl["bit_in_byte"] < 8:

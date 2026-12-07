@@ -84,3 +84,15 @@ def test_a_run_without_manifests_is_refused(home, tmp_path):
     run_dir = make_run(tmp_path, {})
     with pytest.raises(runner.RunError, match="no manifests"):
         export.export(run_dir, tmp_path / "f.gguf")
+
+
+def test_an_encryption_run_manifest_is_refused_and_writes_nothing(home, tmp_path):
+    # encrypted_flip_compare writes each flip once per cipher mode: applied blindly, they would cancel out
+    run_dir = make_run(tmp_path, {})
+    with gzip.open(run_dir / "manifests" / "num_flips=1#00.jsonl.gz", "wt") as f:
+        for mode in ("gcm", "ctr"):
+            f.write(json.dumps({"mode": mode, "step": 1, "tensor": "t", "byte_offset": 10, "bit_in_byte": 1}) + "\n")
+    out = tmp_path / "f.gguf"
+    with pytest.raises(runner.RunError, match="encryption run"):
+        export.export(run_dir, out)
+    assert not out.exists() and not list(tmp_path.glob("*.part"))
