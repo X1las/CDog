@@ -1,0 +1,299 @@
+\subsection{Results for SQ1 and SQ2}
+\label{ResultsSQ1SQ2}
+
+% Drafted with Claude Code (7 Dec 2026) from the run folders named in the captions. Numbers only: each one is copied
+% from the run's summary.md, which was checked against its rows.csv and cells.csv. The interpretation is Matthieu's:
+% every TODO(Matthieu) marks where it goes. Lines marked REVIEW need a human check.
+% REVIEW: the sub-questions are named as in the brief (SQ1 how bit flips damage the model, SQ2 whether the damage is
+% measurable). They are worded differently in Section~\ref{sub_questions}.
+
+% TODO(Matthieu): introduction to the results.
+
+Every table below comes from one run of \texttt{cdogsim}, and its caption names the run folder. Flips are judged with the verdicts of Section~\ref{SimVerdicts}: \emph{catastrophic}, \emph{above the floor} and \emph{quiet}. KLD is the mean KL divergence, in nats, on the first 512 tokens of WikiText-2 (Section~\ref{ModelsAndData}). $n$ is the number of conditions behind a row; in the Q4\_K runs, a condition is one flip.
+
+\subsubsection{SQ1: How bit flips damage the model}
+\label{ResultsSQ1}
+
+Four runs measure the damage of flips in the file of a quantized model. \texttt{q4k\_field\_sensitivity} asks which field and bit of a Q4\_K block does damage when flipped (Table~\ref{tab:res-q4k-field}), \texttt{q4k\_headline} how often a high exponent bit of a Q4\_K block scale breaks the model, by location (Table~\ref{tab:res-q4k-headline}), and \texttt{dmin\_b13\_by\_role} whether a flip of bit 13 of the block scales does more damage in some tensor roles than in others (Table~\ref{tab:res-dmin-role}). \texttt{random\_vs\_targeted} asks whether random flips hurt the team model as much as flips aimed at its quantization scales (Table~\ref{tab:res-rand-targeted}).
+
+{\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{longtable}{@{}lrrrcrrcr@{}}
+\caption{Damage of single flips in each (field, bit) cell of a Q4\_K block; Qwen2.5-1.5B-Instruct (Q4\_K\_M), flips in the file. Run \texttt{sim/\allowbreak results/\allowbreak q4k\_field\_sensitivity/\allowbreak 2026-10-20\_1848}. $n$ is the number of flips per cell. The median KLD (nats) is over the cell's flips; the interval of the median $\log_{10}$ KLD is a bootstrap 95\,\% interval, and the interval of the catastrophic share is a Wilson 95\,\% interval.}
+\label{tab:res-q4k-field} \\
+\toprule
+         &  &  &  &  & \multicolumn{4}{c}{share of the $n$ flips that are} \\
+        \cmidrule(lr){6-9}
+        field & bit & $n$ & \shortstack[c]{median\\KLD} & \shortstack[c]{95\,\% CI of median\\$\log_{10}$ KLD} & \shortstack[c]{above the\\floor} & catastrophic & \shortstack[c]{Wilson 95\,\%\\interval} & quiet \\
+\midrule
+\endfirsthead
+\multicolumn{9}{@{}l@{}}{\emph{Table~\thetable{} continued}} \\
+\toprule
+         &  &  &  &  & \multicolumn{4}{c}{share of the $n$ flips that are} \\
+        \cmidrule(lr){6-9}
+        field & bit & $n$ & \shortstack[c]{median\\KLD} & \shortstack[c]{95\,\% CI of median\\$\log_{10}$ KLD} & \shortstack[c]{above the\\floor} & catastrophic & \shortstack[c]{Wilson 95\,\%\\interval} & quiet \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\bottomrule
+\endlastfoot
+        \texttt{d} & 0 & 30 & 0.004311 & [$-$2.468, $-$2.314] & 0 & 0 & [0, 0.1135] & 0 \\
+        \texttt{d} & 1 & 30 & 0.004373 & [$-$2.467, $-$2.316] & 0 & 0 & [0, 0.1135] & 0 \\
+        \texttt{d} & 2 & 30 & 0.004367 & [$-$2.415, $-$2.319] & 0 & 0 & [0, 0.1135] & 0 \\
+        \texttt{d} & 3 & 30 & 0.004342 & [$-$2.409, $-$2.339] & 0 & 0 & [0, 0.1135] & 0 \\
+        \texttt{d} & 4 & 30 & 0.004425 & [$-$2.399, $-$2.339] & 0 & 0 & [0, 0.1135] & 0 \\
+        \texttt{d} & 5 & 30 & 0.004226 & [$-$2.418, $-$2.344] & 0 & 0 & [0, 0.1135] & 0 \\
+        \texttt{d} & 6 & 30 & 0.004438 & [$-$2.406, $-$2.303] & 0 & 0 & [0, 0.1135] & 0 \\
+        \texttt{d} & 7 & 30 & 0.004323 & [$-$2.447, $-$2.335] & 0 & 0 & [0, 0.1135] & 0 \\
+        \texttt{d} & 8 & 30 & 0.004622 & [$-$2.374, $-$2.293] & 0 & 0 & [0, 0.1135] & 0 \\
+        \texttt{d} & 9 & 30 & 0.004178 & [$-$2.433, $-$2.332] & 0 & 0 & [0, 0.1135] & 0 \\
+        \texttt{d} & 10 & 30 & 0.004547 & [$-$2.389, $-$2.293] & 0 & 0 & [0, 0.1135] & 0 \\
+        \texttt{d} & 11 & 30 & 0.004356 & [$-$2.389, $-$2.301] & 0 & 0 & [0, 0.1135] & 0 \\
+        \texttt{d} & 12 & 30 & 0.006131 & [$-$2.284, $-$2.104] & 0.1667 & 0 & [0, 0.1135] & 0.1667 \\
+        \texttt{d} & 13 & 30 & 0.3741 & [$-$1.04, $-$0.08504] & 0.9667 & 0.3333 & [0.1923, 0.5122] & 0.6333 \\
+        \texttt{d} & 14 & 30 & 13.26 & [$-$0.3757, 1.173] & 1 & 0.6667 & [0.4878, 0.8077] & 0.3333 \\
+        \texttt{d} & 15 & 30 & 0.004745 & [$-$2.415, $-$2.266] & 0.03333 & 0 & [0, 0.1135] & 0.03333 \\
+\addlinespace
+        \texttt{dmin} & 0 & 30 & 0.004235 & [$-$2.451, $-$2.324] & 0 & 0 & [0, 0.1135] & 0 \\
+        \texttt{dmin} & 1 & 30 & 0.004222 & [$-$2.394, $-$2.344] & 0 & 0 & [0, 0.1135] & 0 \\
+        \texttt{dmin} & 2 & 30 & 0.004227 & [$-$2.455, $-$2.334] & 0 & 0 & [0, 0.1135] & 0 \\
+        \texttt{dmin} & 3 & 30 & 0.004289 & [$-$2.431, $-$2.322] & 0 & 0 & [0, 0.1135] & 0 \\
+        \texttt{dmin} & 4 & 30 & 0.004078 & [$-$2.484, $-$2.35] & 0 & 0 & [0, 0.1135] & 0 \\
+        \texttt{dmin} & 5 & 30 & 0.004321 & [$-$2.394, $-$2.3] & 0 & 0 & [0, 0.1135] & 0 \\
+        \texttt{dmin} & 6 & 30 & 0.004353 & [$-$2.417, $-$2.318] & 0 & 0 & [0, 0.1135] & 0 \\
+        \texttt{dmin} & 7 & 30 & 0.004196 & [$-$2.423, $-$2.318] & 0 & 0 & [0, 0.1135] & 0 \\
+        \texttt{dmin} & 8 & 30 & 0.004491 & [$-$2.41, $-$2.296] & 0 & 0 & [0, 0.1135] & 0 \\
+        \texttt{dmin} & 9 & 30 & 0.004385 & [$-$2.396, $-$2.324] & 0 & 0 & [0, 0.1135] & 0 \\
+        \texttt{dmin} & 10 & 30 & 0.004376 & [$-$2.425, $-$2.315] & 0 & 0 & [0, 0.1135] & 0 \\
+        \texttt{dmin} & 11 & 30 & 0.005053 & [$-$2.349, $-$2.285] & 0.06667 & 0 & [0, 0.1135] & 0.06667 \\
+        \texttt{dmin} & 12 & 30 & 0.004417 & [$-$2.396, $-$2.322] & 0.03333 & 0 & [0, 0.1135] & 0.03333 \\
+        \texttt{dmin} & 13 & 30 & 0.1088 & [$-$1.217, $-$0.7178] & 0.9 & 0.06667 & [0.01848, 0.2132] & 0.8333 \\
+        \texttt{dmin} & 14 & 30 & 11.98 & [$-$0.8094, 1.165] & 1 & 0.6333 & [0.4551, 0.7813] & 0.3667 \\
+        \texttt{dmin} & 15 & 30 & 0.004486 & [$-$2.384, $-$2.299] & 0 & 0 & [0, 0.1135] & 0 \\
+\addlinespace
+        \texttt{scales} & 0 & 30 & 0.004516 & [$-$2.4, $-$2.29] & 0 & 0 & [0, 0.1135] & 0 \\
+        \texttt{scales} & 1 & 30 & 0.004582 & [$-$2.39, $-$2.305] & 0 & 0 & [0, 0.1135] & 0 \\
+        \texttt{scales} & 2 & 30 & 0.004197 & [$-$2.496, $-$2.306] & 0 & 0 & [0, 0.1135] & 0 \\
+        \texttt{scales} & 3 & 30 & 0.004361 & [$-$2.452, $-$2.329] & 0 & 0 & [0, 0.1135] & 0 \\
+        \texttt{scales} & 4 & 30 & 0.004087 & [$-$2.457, $-$2.312] & 0 & 0 & [0, 0.1135] & 0 \\
+        \texttt{scales} & 5 & 30 & 0.004341 & [$-$2.382, $-$2.312] & 0 & 0 & [0, 0.1135] & 0 \\
+\addlinespace
+        \texttt{mins} & 0 & 30 & 0.004197 & [$-$2.448, $-$2.309] & 0 & 0 & [0, 0.1135] & 0 \\
+        \texttt{mins} & 1 & 30 & 0.004502 & [$-$2.425, $-$2.295] & 0 & 0 & [0, 0.1135] & 0 \\
+        \texttt{mins} & 2 & 30 & 0.004202 & [$-$2.419, $-$2.307] & 0 & 0 & [0, 0.1135] & 0 \\
+        \texttt{mins} & 3 & 30 & 0.003985 & [$-$2.493, $-$2.355] & 0 & 0 & [0, 0.1135] & 0 \\
+        \texttt{mins} & 4 & 30 & 0.004435 & [$-$2.404, $-$2.284] & 0 & 0 & [0, 0.1135] & 0 \\
+        \texttt{mins} & 5 & 30 & 0.004342 & [$-$2.474, $-$2.334] & 0 & 0 & [0, 0.1135] & 0 \\
+\addlinespace
+        \texttt{quants} & 0 & 30 & 0.004523 & [$-$2.406, $-$2.3] & 0 & 0 & [0, 0.1135] & 0 \\
+        \texttt{quants} & 1 & 30 & 0.004209 & [$-$2.478, $-$2.327] & 0 & 0 & [0, 0.1135] & 0 \\
+        \texttt{quants} & 2 & 30 & 0.004313 & [$-$2.414, $-$2.3] & 0 & 0 & [0, 0.1135] & 0 \\
+        \texttt{quants} & 3 & 30 & 0.004095 & [$-$2.423, $-$2.344] & 0 & 0 & [0, 0.1135] & 0 \\
+\end{longtable}
+}
+
+The run flipped one bit at a time, 30 flips in each of the 48 (field, bit) cells of a Q4\_K block, dealt over seven locations in the network, and measured each flip by the mean KL divergence and by a short generated text. The 25 control flips of the run are not shown.
+% TODO(Matthieu): interpretation of Table~\ref{tab:res-q4k-field}. The run's summary.md also has by-location, by-role and control tables, and figures/field_bit_heatmap.png is an alternative to this 48-row table.
+
+\begin{table}[htbp]
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{2.5pt}
+    \begin{tabular}{@{}lrrrcrrcr@{}}
+        \toprule
+         &  &  &  &  & \multicolumn{4}{c}{share of the $n$ flips that are} \\
+        \cmidrule(lr){6-9}
+        field & bit & $n$ & \shortstack[c]{median\\KLD} & \shortstack[c]{95\,\% CI of median\\$\log_{10}$ KLD} & \shortstack[c]{above the\\floor} & catastrophic & \shortstack[c]{Wilson 95\,\%\\interval} & quiet \\
+        \midrule
+        \texttt{d} & 12 & 140 & 0.00645 & [$-$2.222, $-$2.146] & 0.3214 & 0 & [0, 0.02671] & 0.3214 \\
+        \texttt{d} & 13 & 140 & 0.2681 & [$-$0.684, $-$0.402] & 0.9571 & 0.3071 & [0.2367, 0.3879] & 0.65 \\
+        \texttt{d} & 14 & 140 & 11.48 & [0.8336, 1.129] & 0.9857 & 0.6429 & [0.5606, 0.7174] & 0.3429 \\
+        \texttt{dmin} & 12 & 140 & 0.004547 & [$-$2.356, $-$2.325] & 0.09286 & 0 & [0, 0.02671] & 0.09286 \\
+        \texttt{dmin} & 13 & 140 & 0.2537 & [$-$0.7748, $-$0.4333] & 0.9429 & 0.3071 & [0.2367, 0.3879] & 0.6357 \\
+        \texttt{dmin} & 14 & 140 & 9.262 & [0.5451, 1.138] & 0.9786 & 0.6286 & [0.5461, 0.7042] & 0.35 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Damage of flips in bits 12 to 14 of the block scales \texttt{d} and \texttt{dmin}; Qwen2.5-1.5B-Instruct (Q4\_K\_M), flips in the file. Run \texttt{sim/\allowbreak results/\allowbreak q4k\_headline/\allowbreak 2026-10-21\_0944}. $n$ is the number of flips per cell. Median KLD (nats) and intervals as in Table~\ref{tab:res-q4k-field}.}
+    \label{tab:res-q4k-headline}
+\end{table}
+
+The run flipped bits 12, 13 and 14 of \texttt{d} and of \texttt{dmin}, 140 flips per cell and 20 in each of seven locations, and measured them as in Table~\ref{tab:res-q4k-field}.
+% TODO(Matthieu): interpretation of Table~\ref{tab:res-q4k-headline}. The run's summary.md also has by-location and by-role tables.
+
+\begin{table}[htbp]
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{2.5pt}
+    \begin{tabular}{@{}lrrrcrrrr@{}}
+        \toprule
+         &  & \multicolumn{3}{c}{catastrophic} & \shortstack[c]{above the\\floor} & \multicolumn{2}{c}{quiet} &  \\
+        \cmidrule(lr){3-5}\cmidrule(lr){7-8}
+        role & $n$ & flips & share & \shortstack[c]{Wilson 95\,\%\\interval} & flips & flips & share & \shortstack[c]{median\\$\log_{10}$ KLD} \\
+        \midrule
+        \texttt{attn\_q} & 60 & 0 & 0 & [0, 0.06017] & 51 & 51 & 0.85 & $-$1.731 \\
+        \texttt{attn\_k} & 60 & 2 & 0.03333 & [0.009189, 0.1136] & 60 & 58 & 0.9667 & $-$1.095 \\
+        \texttt{token\_embd} & 60 & 2 & 0.03333 & [0.009189, 0.1136] & 48 & 46 & 0.7667 & $-$1.142 \\
+        \texttt{ffn\_down} & 60 & 5 & 0.08333 & [0.03612, 0.1807] & 60 & 55 & 0.9167 & $-$0.4389 \\
+        \texttt{ffn\_up} & 60 & 8 & 0.1333 & [0.06914, 0.2417] & 60 & 52 & 0.8667 & $-$0.6254 \\
+        \texttt{ffn\_gate} & 60 & 21 & 0.35 & [0.2417, 0.4764] & 60 & 39 & 0.65 & $-$0.2654 \\
+        \texttt{attn\_output} & 60 & 38 & 0.6333 & [0.5068, 0.7438] & 60 & 22 & 0.3667 & 0.06019 \\
+        \texttt{attn\_v} & 60 & 60 & 1 & [0.9398, 1] & 60 & 0 & 0 & 0.6888 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Damage of flips of bit 13 of \texttt{d} and \texttt{dmin} by tensor role, the flips of both fields pooled; Qwen2.5-1.5B-Instruct (Q4\_K\_M), flips in the file. Run \texttt{sim/\allowbreak results/\allowbreak dmin\_b13\_by\_role/\allowbreak 2026-10-21\_1349}. $n$ is the number of flips per role; the columns headed ``flips'' count them. Roles are listed as in \texttt{summary.md}.}
+    \label{tab:res-dmin-role}
+\end{table}
+
+The run flipped bit 13 of \texttt{d} and of \texttt{dmin}, 240 flips each, dealt evenly over eight tensor roles, so that each role row pools 60 flips, and measured them as in Table~\ref{tab:res-q4k-field}.
+% TODO(Matthieu): interpretation of Table~\ref{tab:res-dmin-role}. The run's summary.md also has by-location and per-field role tables.
+
+\begin{table}[htbp]
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{2.5pt}
+    \begin{tabular}{@{}lrrrcrrrr@{}}
+        \toprule
+        arm & flips & $n$ & accuracy & \shortstack[c]{Wilson 95\,\%\\interval} & \shortstack[c]{same as\\clean} & errors & gibberish & tokens/s \\
+        \midrule
+        \texttt{random} & 8 & 10 & 1 & [0.9287, 1] & 0.66 & 0 & 0 & 14.61 \\
+        \texttt{random} & 64 & 10 & 0.7 & [0.5625, 0.809] & 0.38 & 0 & 0.3 & 14.9 \\
+        \texttt{random} & 512 & 10 & 0.06 & [0.02061, 0.1622] & 0 & 0 & 1 & 15.65 \\
+        \texttt{random} & 4096 & 10 & 0 & [0, 0.07135] & 0 & 0 & 1 & 14.54 \\
+        \texttt{random} & 32768 & 10 & 0 & [0, 0.07135] & 0 & 0 & 1 & 14.77 \\
+        \midrule
+        \texttt{targeted} & 1 & 10 & 0.44 & [0.3116, 0.5769] & 0.22 & 0 & 0.5 & 13.78 \\
+        \texttt{targeted} & 3 & 10 & 0.04 & [0.01104, 0.1346] & 0 & 0 & 0.9 & 14.6 \\
+        \texttt{targeted} & 8 & 10 & 0 & [0, 0.07135] & 0 & 0 & 1 & 13.54 \\
+        \midrule
+        \texttt{float\_exponent} & 1 & 10 & 1 & [0.9287, 1] & 0.8 & 0 & 0 & 13.58 \\
+        \texttt{float\_exponent} & 3 & 10 & 1 & [0.9287, 1] & 0.7 & 0 & 0 & 13.55 \\
+        \texttt{float\_exponent} & 8 & 10 & 1 & [0.9287, 1] & 0.66 & 0 & 0 & 14.5 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Accuracy on the five questions of the short bank after random, targeted and float-exponent flips; Qwen3.5-0.8B, flips in the file. Run \texttt{sim/\allowbreak results/\allowbreak random\_vs\_targeted/\allowbreak 2026-10-21\_1222}. $n$ is the number of seeds. Accuracy is pooled over the $n$ seeds, with a Wilson 95\,\% interval over all answers; \emph{same as clean} is the share of answers identical to the clean model's, and \emph{gibberish} the share of conditions whose generated text was judged gibberish. Clean baselines ($n=10$): accuracy 100\,\%, 14.1 tokens/s.}
+    \label{tab:res-rand-targeted}
+\end{table}
+
+Each arm ran for 10 seeds on Qwen3.5-0.8B: random bits (8 to 32768 flips), bit 14 of the Q8\_0 scale \texttt{d} (1, 3 or 8 flips) and the exponent bits of the float tensors (1, 3 or 8 flips). This run has no KL divergence measure, so it carries no catastrophic, above-the-floor or quiet verdicts.
+% TODO(Matthieu): interpretation of Table~\ref{tab:res-rand-targeted}. The run folder also has figures/accuracy_and_speed_vs_flips.png and figures/answers_heatmap.png.
+
+% TODO(Matthieu): interpretation for SQ1, how bit flips damage the model.
+
+\subsubsection{SQ2: Whether the damage is measurable}
+\label{ResultsSQ2}
+
+Four runs measure how well a change shows up. \texttt{noise\_floor} asks how far the smallest possible Q4\_K flip moves the model, layer by layer (Table~\ref{tab:res-noise-floor}), and \texttt{determinism} whether the clean model gives exactly the same output on every repeat and at every thread count (Table~\ref{tab:res-determinism}). \texttt{hellaswag\_panel} asks whether the loudest Q4\_K flips push common-sense accuracy down to chance (Table~\ref{tab:res-hellaswag}), and \texttt{runtime\_before\_after} whether a live bit flip changes the model's answers, and whether undoing it brings them back without a reload (Table~\ref{tab:res-runtime}).
+
+\begin{table}[htbp]
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{@{}lrrrrr@{}}
+        \toprule
+        layer & $n$ & \shortstack[c]{median\\$\log_{10}$ KLD} & above the floor & catastrophic & quiet \\
+        \midrule
+        \texttt{L00} & 3 & $-$2.274 & 0 & 0 & 0 \\
+        \texttt{L02} & 3 & $-$2.296 & 0 & 0 & 0 \\
+        \texttt{L04} & 3 & $-$2.296 & 0 & 0 & 0 \\
+        \texttt{L06} & 3 & $-$2.33 & 0 & 0 & 0 \\
+        \texttt{L08} & 3 & $-$2.332 & 0 & 0 & 0 \\
+        \texttt{L10} & 3 & $-$2.328 & 0 & 0 & 0 \\
+        \texttt{L12} & 3 & $-$2.355 & 0 & 0 & 0 \\
+        \texttt{L14} & 3 & $-$2.681 & 0 & 0 & 0 \\
+        \texttt{L16} & 3 & $-$2.402 & 0 & 0 & 0 \\
+        \texttt{L18} & 3 & $-$2.413 & 0 & 0 & 0 \\
+        \texttt{L20} & 3 & $-$2.488 & 0 & 0 & 0 \\
+        \texttt{L22} & 3 & $-$2.839 & 0 & 0 & 0 \\
+        \texttt{L24} & 3 & $-$2.816 & 0 & 0 & 0 \\
+        \texttt{L26} & 3 & $-$3.86 & 0 & 0 & 0 \\
+        \texttt{L27} & 3 & $-$7 & 0 & 0 & 0 \\
+        \midrule
+        \multicolumn{6}{@{}L{0.62\textwidth}@{}}{All 45 flips (\texttt{d}, bit 0): median KLD 0.004088, 95\,\% CI of the median $\log_{10}$ KLD [$-$2.475, $-$2.341]; above the floor 0, catastrophic 0 (Wilson 95\,\% interval [0, 0.07865]), quiet 0.} \\
+        \multicolumn{6}{@{}L{0.62\textwidth}@{}}{Null floor: early 4.87e-03, late 1.49e-03, last layer 0.00e+00; 45 null samples, the largest 5.65e-03.} \\
+        \bottomrule
+    \end{tabular}
+    \caption{KL divergence of the smallest possible Q4\_K flip (bit 0 of \texttt{d}) by layer; Qwen2.5-1.5B-Instruct (Q4\_K\_M), flips in the file. Run \texttt{sim/\allowbreak results/\allowbreak noise\_floor/\allowbreak 2026-10-20\_1840}. $n$ is the number of flips per layer; the last rows give the run's summary over all layers. Shares are of the $n$ flips.}
+    \label{tab:res-noise-floor}
+\end{table}
+
+The run flipped bit 0 of \texttt{d} in 45 Q4\_K blocks of the \texttt{ffn\_up} and \texttt{token\_embd} tensors, 3 in each of 15 layers, and measured the mean KL divergence of each. The three control flips of the run are not shown.
+% TODO(Matthieu): interpretation of Table~\ref{tab:res-noise-floor}.
+
+\begin{table}[htbp]
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{@{}lrrrrrr@{}}
+        \toprule
+        condition & $n$ & mean KLD & \shortstack[c]{same top\\token (\%)} & perplexity & gibberish & catastrophic \\
+        \midrule
+        \texttt{threads=1} & 5 & 0 & 100 & 7.045 & 0 & 0 \\
+        \texttt{threads=2} & 5 & 0 & 100 & 7.045 & 0 & 0 \\
+        \texttt{threads=4} & 5 & 0 & 100 & 7.045 & 0 & 0 \\
+        \midrule
+        \multicolumn{7}{@{}L{0.78\textwidth}@{}}{Conditions with no flips: 15 of 15 identical to the clean reference ($|$mean KLD$| \le 10^{-5}$ and top-1 100\,\%, the same text, the same answers, where measured).} \\
+        \bottomrule
+    \end{tabular}
+    \caption{Repeats of the clean model, without flips, at 1, 2 and 4 threads; Qwen2.5-1.5B-Instruct (Q4\_K\_M). Run \texttt{sim/\allowbreak results/\allowbreak determinism/\allowbreak 2026-10-20\_1830}. $n$ is the number of repeats per thread count; the values are means over the repeats.}
+    \label{tab:res-determinism}
+\end{table}
+
+The run flipped no bit: it ran the clean model 5 times at each of 1, 2 and 4 threads, and measured each run by KL divergence on 512 tokens and by a generated text.
+% TODO(Matthieu): interpretation of Table~\ref{tab:res-determinism}.
+
+\begin{table}[htbp]
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{2.5pt}
+    \begin{tabular}{@{}llllrrrc@{}}
+        \toprule
+        flip & location & role & \shortstack[c]{mean\\KLD} & accuracy & $n$ & \shortstack[c]{$\Delta$\\accuracy} & \shortstack[c]{Wilson 95\,\%\\interval} \\
+        \midrule
+        \texttt{dmin.b14\#000} & \texttt{attn\_mid} & \texttt{attn\_q} & 0.1212 & 0.62 & 100 & 0 & [0.5221, 0.709] \\
+        \texttt{d.b14\#002} & \texttt{emb\_seen} & \texttt{token\_embd} & 0.3929 & 0.62 & 100 & 0 & [0.5221, 0.709] \\
+        \texttt{dmin.b14\#001} & \texttt{attn\_early} & \texttt{attn\_output} & 19.97 & 0.17 & 100 & $-$0.45 & [0.1089, 0.2555] \\
+        \texttt{d.b14\#000} & \texttt{ffn\_late} & \texttt{ffn\_gate} & 17.81 & 0.29 & 100 & $-$0.33 & [0.2101, 0.3854] \\
+        \texttt{d.b14\#001} & \texttt{ffn\_early} & \texttt{ffn\_up} & 14.07 & 0.28 & 100 & $-$0.34 & [0.2014, 0.3749] \\
+        \texttt{dmin.b14\#002} & \texttt{attn\_late} & \texttt{attn\_output} & 13.98 & 0.23 & 100 & $-$0.39 & [0.1584, 0.3215] \\
+        \midrule
+        \multicolumn{8}{@{}l@{}}{Clean model: accuracy 0.62; chance: 0.25.} \\
+        \bottomrule
+    \end{tabular}
+    \caption{HellaSwag accuracy after six single flips, bit 14 of \texttt{d} and of \texttt{dmin}; Qwen2.5-1.5B-Instruct (Q4\_K\_M), flips in the file. Run \texttt{sim/\allowbreak results/\allowbreak hellaswag\_panel/\allowbreak 2026-10-21\_1700}. $n$ is the number of HellaSwag tasks scored per flip; $\Delta$ accuracy is the accuracy minus the clean model's, and the interval is a Wilson 95\,\% interval of the accuracy. The flips are listed as in \texttt{summary.md}.}
+    \label{tab:res-hellaswag}
+\end{table}
+
+The six flips, three in \texttt{d} and three in \texttt{dmin}, were dealt over the seven locations of the network; each was scored on the first 100 HellaSwag tasks and on the mean KL divergence.
+% TODO(Matthieu): interpretation of Table~\ref{tab:res-hellaswag}.
+
+\begin{table}[htbp]
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{@{}lrrrrrrr@{}}
+        \toprule
+         &  & \multicolumn{3}{c}{correct answers (of 5)} & \multicolumn{3}{c}{tokens/s} \\
+        \cmidrule(lr){3-5}\cmidrule(lr){6-8}
+        condition & $n$ & before & after & restored & before & after & restored \\
+        \midrule
+        \texttt{num\_flips=1} & 5 & 5 & 5 & 5 & 19.08 & 20.6 & 19.66 \\
+        \texttt{num\_flips=8} & 5 & 5 & 5 & 5 & 19.96 & 20.69 & 21.53 \\
+        \texttt{num\_flips=64} & 5 & 5 & 2.6 & 5 & 21.67 & 20.05 & 20.8 \\
+        \texttt{num\_flips=512} & 5 & 5 & 2.2 & 5 & 22.52 & 22.78 & 21.74 \\
+        \texttt{baseline} & 5 & 5 & 5 & 5 & 20.85 & 20.96 & 21.78 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Answers and speed before a live flip, after it, and after undoing it, without reloading; Qwen3.5-0.8B, flips in the memory of the running model. Run \texttt{sim/\allowbreak results/\allowbreak runtime\_before\_after/\allowbreak 2026-10-22\_1744}. $n$ is the number of seeds; the values are means over the seeds. Tokens per second are those of the \texttt{perf} measure. Conditions are listed as in \texttt{summary.md}.}
+    \label{tab:res-runtime}
+\end{table}
+
+The run flipped 1, 8, 64 or 512 random bits in the memory of the running model, 5 seeds each, plus 5 baselines without flips, and asked the five questions of the short bank before the flip, after it, and after undoing it without a reload.
+% TODO(Matthieu): interpretation of Table~\ref{tab:res-runtime}.
+% REVIEW: two runs exist, 2026-10-22_1714 (VirtualBox, no summary.md) and 2026-10-22_1744 (Linux host, no VM); Matthieu chose 1744.
+% REVIEW: summary.md gives no intervals for this run. The n_same_as_clean columns (before, after, restored) are left out: in answers.csv.gz
+% same_as_clean is True for all 375 answers of the run (125 per phase), including 26 answers after the flip with correct False, e.g. in
+% num_flips=64#02, and answers after the flip that are correct but worded differently from the clean answer. The summary's "5 of 5
+% identical to the clean reference" for the baselines rests on the same column, so it is not quoted either. Run 1714 shows the same pattern.
+
+% TODO(Matthieu): interpretation for SQ2, whether the damage is measurable.
