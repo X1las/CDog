@@ -1,8 +1,8 @@
-# The severity sweep of CDog's code/ (code/bitflip_disk_short.py; results/2026-10-11), on llama.cpp
+# The severity sweep of CDog's archive/code-v1/code/ (bitflip_disk_short.py; archive/code-v1/results/2026-10-11), on llama.cpp
 # and the text-only qwen3.5-0.8b.
-#   random          any bit of the weights, spread by tensor size (expect the verdicts of results/2026-10-11)
+#   random          any bit of the weights, spread by tensor size (expect the verdicts of archive/code-v1/results/2026-10-11)
 #   targeted        the top exponent bit of the fp16 scale `d` of Q8_0 blocks: one flip corrupts a whole block
-#   float_exponent  the old "targeted" arm of code/: exponent bits of the F32/F16 tensors (norms and biases here)
+#   float_exponent  the old "targeted" arm of archive/code-v1/code/: exponent bits of the F32/F16 tensors (norms and biases here)
 # Each round (one seed) runs every arm, then one clean baseline, so host drift shows.
 description: Do random bit flips hurt the team model as much as flips aimed at its quantization scales?
 model: qwen3.5-0.8b

@@ -36,7 +36,7 @@ class Scripted(Backend):
         super().__init__(None, 1, ".")
         self.answers, self.ppl_result, self.calls = answers or {}, ppl_result or {"status": "ok", "wall_s": 1.0}, []
 
-    def generate(self, prompt, max_tokens=None, *, chat=True):
+    def generate(self, prompt, max_tokens=None, *, chat=True, logprobs=False, top_logprobs=5):
         self.calls.append(("generate", prompt, max_tokens, chat))
         a = self.answers.get(prompt, "")
         return a if isinstance(a, GenResult) else GenResult(text=a, n_tokens=len(a.split()), tokens_per_s=20.0)
@@ -401,3 +401,52 @@ def test_the_sampler_reads_kld_s_text():
     assert sweep.eval_text(R) == ("wikitext_512", 512)
     R.measures = []
     assert sweep.eval_text(R) == (sweep.EVAL_DATASET, sweep.EVAL_TOKENS)
+
+
+# ---- target_logprob -----------------------------------------------------------------------------
+
+def test_target_logprob_score_prefers_a_token_that_could_begin_the_target():
+    from cdogsim.measures.target_logprob import found, score
+    lp = [[{"token": "The", "logprob": -0.1}, {"token": "Paris", "logprob": -2.0},
+           {"token": "bag", "logprob": -4.0}, {"token": " Bagels", "logprob": -0.2}]]
+    assert score(lp, "bagel", 8) == -0.2            # token can begin or contain the target plus a suffix
+    assert score(lp, "banana", 8) == -4.0           # none could begin it: the position's worst alternative (an upper bound)
+    assert found("paris", "The capital is Paris.") and not found("paris", "Parisian")   # whole word only
+
+
+def test_target_logprob_score_scans_only_the_window_and_handles_no_logprobs():
+    from cdogsim.measures.target_logprob import score
+    lp = [[{"token": "x", "logprob": -9.0}], [{"token": "bagel", "logprob": -0.2}]]
+    assert score(lp, "bagel", 1) == -9.0    # the hit is past the 1-position window
+    assert score(lp, "bagel", 2) == -0.2
+    assert score([], "bagel", 8) == -math.inf
+
+
+def table_rows(tmp_path, name):
+    with gzip.open(tmp_path / "run" / f"{name}.csv.gz", "rt", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+def test_target_logprob_measure_scores_a_real_generate_call(tmp_path):
+    m, p = measure("target_logprob", prompt="What is the capital of France?", target="bagel", window=4)
+    gen = GenResult(text="The capital of France is Paris.", status="ok", n_tokens=8,
+                   logprobs=[[{"token": "The", "logprob": -0.1}, {"token": "bag", "logprob": -5.0}]])
+    got = m.run(Scripted({p.prompt: gen}), ctx_for(tmp_path), p)
+    assert got == {"score": pytest.approx(-5.0), "found": False, "target_logprob_status": "ok"}
+    rows = table_rows(tmp_path, "target_logprob")
+    assert len(rows) == 1 and rows[0]["target"] == "bagel" and rows[0]["response"] == gen.text
+
+
+def test_target_logprob_found_is_the_actual_answer_not_the_score(tmp_path):
+    """`found` only ever looks at the generated text - a model that blurts the target with no logprobs
+    (e.g. a request that didn't ask for them) still counts."""
+    m, p = measure("target_logprob", prompt="q", target="bagel", window=4)
+    gen = GenResult(text="bagel!", status="ok", n_tokens=2, logprobs=[])
+    got = m.run(Scripted({"q": gen}), ctx_for(tmp_path), p)
+    assert got["found"] is True and got["score"] == -math.inf   # no logprobs: no score, found anyway
+
+
+def test_target_logprob_refuses_a_multi_word_target():
+    rep_findings = list(registry.get("measure", "target_logprob").check(None, registry.get("measure", "target_logprob").Params(
+        prompt="q", target="not one word")))
+    assert rep_findings and rep_findings[0].level == "refuse"

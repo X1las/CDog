@@ -2,7 +2,8 @@
 
     generate     llama-server's chat endpoint: the model's own chat template, one user message,
                  temperature 0, a fixed seed, no prompt cache, thinking off (`--reasoning off`).
-                 With chat=False, its plain completion endpoint (no template), as sim v1 generated
+                 With chat=False, its plain completion endpoint (no template), as sim v1 generated.
+                 With logprobs=True, each generated position's top alternatives too (GenResult.logprobs)
     perplexity   the llama-perplexity CLI, as in sim v1: PPL, KL divergence against saved clean
                  logits, or HellaSwag
 
@@ -77,6 +78,45 @@ def parse_hellaswag(text: str) -> tuple[int, float]:
     """(tasks scored, accuracy 0..1) from the last `N<tab>xx.xx%` line."""
     accs = re.findall(r"^\s*(\d+)\s+([\d.]+)%", text, flags=re.M)
     return (int(accs[-1][0]), float(accs[-1][1]) / 100) if accs else (0, math.nan)
+
+
+def parse_logprobs(content) -> list[list[dict]]:
+    """llama-server's `choices[0].logprobs.content` (one entry per generated position, each with its own
+    `top_logprobs`) -> `GenResult.logprobs`: per position, {token, logprob} best first, the generated
+    token included even if it fell outside `top_logprobs` (greedy decoding makes that rare, never certain)."""
+    if not content:
+        return []
+    out = []
+    for pos in content:
+        alts = {}
+        for alt in pos.get("top_logprobs") or []:
+            token, logprob = alt["token"], alt["logprob"]
+            alts[token] = max(logprob, alts.get(token, -math.inf))
+        token, logprob = pos["token"], pos["logprob"]
+        alts[token] = max(logprob, alts.get(token, -math.inf))
+        out.append([{"token": t, "logprob": lp} for t, lp in sorted(alts.items(), key=lambda kv: -kv[1])])
+    return out
+
+
+def parse_completion_logprobs(data) -> list[list[dict]]:
+    """`/v1/completions` logprobs: parallel token/logprob arrays and one alternatives map per token."""
+    if not data:
+        return []
+    tokens = data.get("tokens") or []
+    token_logprobs = data.get("token_logprobs") or []
+    top_logprobs = data.get("top_logprobs") or []
+    out = []
+    for i, token in enumerate(tokens):
+        alts = {}
+        alternatives = top_logprobs[i] if i < len(top_logprobs) else None
+        for alt_token, logprob in (alternatives or {}).items():
+            if logprob is not None:
+                alts[alt_token] = max(logprob, alts.get(alt_token, -math.inf))
+        logprob = token_logprobs[i] if i < len(token_logprobs) else None
+        if logprob is not None:
+            alts[token] = max(logprob, alts.get(token, -math.inf))
+        out.append([{"token": t, "logprob": lp} for t, lp in sorted(alts.items(), key=lambda kv: -kv[1])])
+    return out
 
 
 def perplexity_status(rc: int | None, text: str, kind: str) -> str:
@@ -158,13 +198,14 @@ def version(cfg: config.Llamacpp) -> str:
 class LlamacppBackend(Backend):
     """llama.cpp's prebuilt `llama-server` (generation) and `llama-perplexity` (scoring)."""
     Params = config.Llamacpp
-    capabilities = frozenset({"generate", "perplexity", "hellaswag", "pid"})
+    capabilities = frozenset({"generate", "perplexity", "hellaswag", "pid", "logprob"})
 
     def __init__(self, cfg: config.Llamacpp, threads: int, log_dir: Path, worker: int = 0):
         super().__init__(cfg, threads, log_dir, worker)
         self._server: subprocess.Popen | None = None
         self._url = ""
         self._load_error = ""
+        self._server_started = False
         self.http = requests.Session()
 
     @property
@@ -174,6 +215,7 @@ class LlamacppBackend(Backend):
     def start(self, gguf: Path) -> None:
         self.stop()
         self.model, self._load_error, self.load_s = Path(gguf), "", None
+        self._server_started = False
 
     # llama-server
 
@@ -195,6 +237,7 @@ class LlamacppBackend(Backend):
         t0 = time.time()
         with open(self.server_log, "w") as log:
             self._server = subprocess.Popen(self.server_cmd(port), stdout=log, stderr=subprocess.STDOUT)
+        self._server_started = True
         self._url = f"http://127.0.0.1:{port}"
         while not self._healthy():
             if self._server.poll() is not None or time.time() - t0 > self.cfg.timeout_s:
@@ -224,18 +267,27 @@ class LlamacppBackend(Backend):
                     self._server.wait()
             self._server = None
 
-    def generate(self, prompt: str, max_tokens: int | None = None, *, chat: bool = True) -> GenResult:
+    def generate(self, prompt: str, max_tokens: int | None = None, *, chat: bool = True,
+                 logprobs: bool = False, top_logprobs: int = 5) -> GenResult:
         """`chat`: one user message through the model's chat template (CDog's prompts). `chat=False`: plain text
         continuation of `prompt`, no template (sim v1's `llama-completion -no-cnv`)."""
         t0 = time.time()
+        if (self.prevent_respawn and self._server_started and not self._load_error
+                and (self._server is None or self._server.poll() is not None)):
+            return GenResult(status="crash", error="llama-server exited; respawn is disabled for this live phase",
+                             wall_s=time.time() - t0)
         err = self._ensure_server()
         if err:
             return GenResult(status="load_failed", error=err, wall_s=time.time() - t0)
         body = {"max_tokens": max_tokens or self.cfg.n_predict, "temperature": self.cfg.temperature,
                 "seed": self.cfg.seed, "cache_prompt": False}
         if chat:
+            if logprobs:
+                body["logprobs"], body["top_logprobs"] = True, top_logprobs
             endpoint, body["messages"] = "/v1/chat/completions", [{"role": "user", "content": prompt}]
         else:
+            if logprobs:
+                body["logprobs"] = top_logprobs
             endpoint, body["prompt"] = "/v1/completions", prompt
         t1 = time.time()
         try:
@@ -255,11 +307,17 @@ class LlamacppBackend(Backend):
             j = r.json()
             choice = j["choices"][0]
             msg = choice["message"] if chat else {"content": choice["text"]}
+            if logprobs:
+                parsed_logprobs = (parse_logprobs((choice.get("logprobs") or {}).get("content")) if chat
+                                   else parse_completion_logprobs(choice.get("logprobs")))
+            else:
+                parsed_logprobs = []
             return GenResult(text=msg.get("content") or "", reasoning=msg.get("reasoning_content") or "",
                              n_tokens=int(j.get("usage", {}).get("completion_tokens", 0)),
                              prompt_tokens=int(j.get("usage", {}).get("prompt_tokens", 0)),
                              tokens_per_s=float(j.get("timings", {}).get("predicted_per_second", math.nan)),
-                             wall_s=wall, finish_reason=choice.get("finish_reason") or "")
+                             wall_s=wall, finish_reason=choice.get("finish_reason") or "",
+                             logprobs=parsed_logprobs)
         except (ValueError, KeyError, IndexError, TypeError) as e:
             return GenResult(status="http_error", error=f"unreadable reply ({e!r}): {r.text[:300]}", wall_s=wall)
 

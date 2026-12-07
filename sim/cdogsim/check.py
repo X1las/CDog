@@ -109,7 +109,9 @@ def check(name_or_path: str | Path, sets: list[str] | None, profile_name: str) -
         rep.rows = sweep.expand(r, gmap, sweep.seen_rows(r, gmap))
     except sweep.SweepError as e:
         rep.add("refuse", str(e))
-    variants = {}   # each distinct attack + measures setting the plan uses (arms differ), for the block checks below
+    variants = {}   # each distinct attack + measures setting the plan uses (arms differ), for block checks below
+    resolved_conditions = []
+    factors = {}    # condition -> how many times its method costs one plain condition (arms differ)
     for row in {row["condition"]: row for row in rep.rows}.values():
         try:
             rc = r.for_condition(row)
@@ -117,7 +119,9 @@ def check(name_or_path: str | Path, sets: list[str] | None, profile_name: str) -
             for msg in e.problems:
                 rep.add("refuse", f"sweep {row['condition']}: {msg}")
         else:
+            resolved_conditions.append(rc)
             variants.setdefault(repr([(b.name, b.params) for b in [rc.attack, *rc.measures]]), rc)
+            factors[row["condition"]] = rc.method.cls().estimate_factor(rc.method.params)
 
     if not r.model.loads:
         rep.add("refuse", f"model {r.sim.model}: the pinned llama.cpp can't load it (`loads: false` in models.yaml)")
@@ -126,10 +130,21 @@ def check(name_or_path: str | Path, sets: list[str] | None, profile_name: str) -
 
     backend_caps = r.backend.cls.capabilities
     needs: set[str] = set()
-    for m in r.measures:
-        needs |= m.cls.needs
-        if missing := m.cls.needs - backend_caps:
-            rep.add("refuse", f"measure {m.name} needs {', '.join(sorted(missing))}, which backend {r.backend.name} can't do")
+    for rc in resolved_conditions or [r]:
+        variant_needs = set()
+        for m in rc.measures:
+            variant_needs |= m.cls.needs
+            if missing := m.cls.needs - backend_caps:
+                rep.add("refuse", f"measure {m.name} needs {', '.join(sorted(missing))}, "
+                                  f"which backend {rc.backend.name} can't do")
+        needs |= variant_needs
+        if rc.where.live and (blind := variant_needs & {"perplexity", "hellaswag"}):
+            rep.add("refuse", f"where: live flips the running llama-server, but a measure needing "
+                              f"{', '.join(sorted(blind))} runs a separate llama-perplexity process on the "
+                              "unflipped file, so it would measure a clean model: use measures that only generate")
+        if rc.where.live and not rc.method.cls.live_aware:
+            rep.add("refuse", f"where: live is incompatible with method {rc.method.name}: it must manage "
+                              "the running process without reloading it; use live_before_after or target_search")
     flags = r.backend.params.flags
     no_repack = "--no-repack" in flags
     if r.where.live and ("pid" not in backend_caps or not no_repack):
@@ -151,10 +166,13 @@ def check(name_or_path: str | Path, sets: list[str] | None, profile_name: str) -
         rep.add("refuse", msg + ". Use a bigger --profile, fewer workers, or a smaller model")
     if not r.where.live:
         disk = disk_need_gb(r.model, gmap.n_vocab if gmap else None, needs, p.workers, tokens)
+        if r.method.name == "encrypted_flip_compare":
+            disk += 2 * p.workers * r.model.size / GiB
         free = _free_gb(config.home())
         if disk > free:
+            extra = "plus one ciphertext and one decrypted model per worker" if r.method.name == "encrypted_flip_compare" else "plus the clean logits"
             rep.add("refuse", f"needs ~{disk:.1f} GB of disk in {config.home()} (one scratch copy per worker, "
-                              f"plus the clean logits), {free:.1f} GB free")
+                              f"{extra}), {free:.1f} GB free")
     if p.smoke_only:
         rep.add("warn", f"profile {profile_name} is smoke-only: results are labelled smoke-only")
 
@@ -170,5 +188,7 @@ def check(name_or_path: str | Path, sets: list[str] | None, profile_name: str) -
 
     per = [m.cls().estimate_s(m.params, r.model, p.threads) for m in r.measures]
     if per and None not in per:
-        rep.estimate_s = sum(per) * (len(rep.rows) / p.workers + 1)   # + the clean reference, measured first
+        factor = (sum(factors.get(row["condition"], 1.0) for row in rep.rows) / len(rep.rows)
+                  if rep.rows and factors else r.method.cls().estimate_factor(r.method.params))
+        rep.estimate_s = sum(per) * factor * (len(rep.rows) / p.workers + 1)   # + the clean reference, measured first
     return rep

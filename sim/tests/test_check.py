@@ -31,9 +31,31 @@ def test_live_flips_need_a_pid_and_no_repack(fakes, sim_file):
     assert any("flips the running process" in t for t in findings(rep, "refuse"))
 
 
-def test_where_live_is_unknown_until_p8a(fakes, sim_file):
+def test_where_live_is_a_real_block(fakes, sim_file):
+    """`live` was planned (P8a); it is a real registered `where` now, resolved and checked like any
+    other - refused here only because the fake `noop` backend lacks a pid, the same rule `fake_live`
+    is checked against above."""
     rep = check.check(sim_file(attack={"type": "fake_bits", "where": "live"}), [], "standard")
-    assert any("no where named 'live'" in t for t in findings(rep, "refuse"))
+    assert any("flips the running process" in t for t in findings(rep, "refuse"))
+
+
+def test_live_flips_refuse_measures_that_run_on_the_file(fakes, sim_file):
+    """llama-perplexity is a separate process on the unflipped file: kld/perplexity/hellaswag under
+    `where: live` would measure a clean model."""
+    rep = check.check(sim_file(attack={"type": "fake_bits", "where": "fake_live"}, measures={"kld": {}}), [], "standard")
+    assert any("separate llama-perplexity process" in t for t in findings(rep, "refuse"))
+
+
+def test_swept_live_measure_capabilities_are_checked(fakes, sim_file):
+    rep = check.check(sim_file(method="live_before_after",
+                               attack={"type": "fake_bits", "where": "fake_live"},
+                               sweep={"measures.kld.ctx": [512], "seeds": 1}), [], "standard")
+    assert any("separate llama-perplexity process" in t for t in findings(rep, "refuse"))
+
+
+def test_live_refuses_the_default_non_live_aware_method(fakes, sim_file):
+    rep = check.check(sim_file(attack={"type": "fake_bits", "where": "fake_live"}), [], "standard")
+    assert any("incompatible with method fake_method" in t for t in findings(rep, "refuse"))
 
 
 def test_removing_the_runtime_flags_warns(fakes, sim_file):
@@ -95,6 +117,54 @@ def test_disk_rule_counts_scratch_copies_and_clean_logits(fakes, sim_file, monke
     assert any("needs ~1.1 GB of disk" in t and "0.5 GB free" in t for t in findings(rep, "refuse"))
 
 
+def test_encrypted_method_refuses_non_file_where(fakes, sim_file):
+    rep = check.check(
+        sim_file(
+            method="encrypted_flip_compare",
+            attack={"type": "fake_bits", "where": "fake"},
+        ),
+        [],
+        "standard",
+    )
+    assert any("attack.where: file" in f for f in findings(rep, "refuse"))
+
+
+def test_encrypted_method_disk_estimate_adds_two_models_per_worker(fakes, sim_file, monkeypatch):
+    model = config.load_models()["qwen2.5-1.5b-q4km"]
+    profile = config.load_profile("standard")
+    ordinary = check.disk_need_gb(model, None, set(), profile.workers)
+    encrypted_extra = 2 * profile.workers * model.size / check.GiB
+    monkeypatch.setattr(check, "_free_gb", lambda path: ordinary + encrypted_extra / 2)
+
+    ordinary_rep = check.check(
+        sim_file(
+            model="qwen2.5-1.5b-q4km",
+            attack={"type": "fake_bits", "where": "file"},
+            measures={"fake_score": {}},
+            sweep={"seeds": 1},
+        ),
+        [],
+        "standard",
+    )
+    encrypted_rep = check.check(
+        sim_file(
+            model="qwen2.5-1.5b-q4km",
+            method="encrypted_flip_compare",
+            attack={"type": "fake_bits", "where": "file"},
+            measures={"fake_score": {}},
+            sweep={"seeds": 1},
+        ),
+        [],
+        "standard",
+    )
+
+    assert ordinary_rep.ok
+    assert any(
+        "plus one ciphertext and one decrypted model per worker" in text
+        for text in findings(encrypted_rep, "refuse")
+    )
+
+
 def test_ram_and_disk_rules_follow_the_scored_text(fakes, sim_file):
     """kld at ctx 2048 x 4 chunks keeps 16 times the logits of the default 512 tokens, also when a sweep sets it."""
     m = config.load_models()["qwen2.5-1.5b-q4km"]
@@ -107,6 +177,21 @@ def test_ram_and_disk_rules_follow_the_scored_text(fakes, sim_file):
     swept = check.check(sim_file(model="qwen3.5-0.8b", measures={"kld": {}}, sweep={"measures.kld.ctx": [512, 2048]}),
                         [], "standard")
     assert any("the logits of 2,048 tokens" in f.text for f in swept.findings)
+
+
+@pytest.mark.parametrize("method", ["fake_method", "encrypted_flip_compare"])
+def test_disk_check_counts_swept_logits_and_encrypted_copies(fakes, sim_file, monkeypatch, method):
+    model = config.load_models()["qwen2.5-1.5b-q4km"]
+    workers = config.load_profile("standard").workers
+    extra = 2 * workers * model.size / check.GiB if method == "encrypted_flip_compare" else 0
+    small = check.disk_need_gb(model, None, {"perplexity"}, workers, 512) + extra
+    big = check.disk_need_gb(model, None, {"perplexity"}, workers, 8192) + extra
+    monkeypatch.setattr(check, "_free_gb", lambda path: (small + big) / 2)
+    rep = check.check(sim_file(model="qwen2.5-1.5b-q4km", method=method,
+                               attack={"type": "fake_bits", "where": "file"},
+                               measures={"kld": {"chunks": 4}},
+                               sweep={"measures.kld.ctx": [128, 2048]}), [], "standard")
+    assert any(f"needs ~{big:.1f} GB of disk" in t for t in findings(rep, "refuse"))
 
 
 def test_a_bit_outside_its_field_is_refused_not_raised(fakes, sim_file):

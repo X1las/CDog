@@ -4,8 +4,8 @@ Question banks for the `prompt_bank` measure: `measures: {prompt_bank: {bank: sh
 
 | bank | questions | from |
 |---|---|---|
-| `short` | 5: capital, math, colors, code, translate | CDog's severity sweep (`code/prompts_short.json`) |
-| `long` | 27: facts, arithmetic, logic, language, translation, code, format, summary | CDog's deep probe (`code/prompts_long.json`) |
+| `short` | 5: capital, math, colors, code, translate | CDog's severity sweep (`archive/code-v1/code/prompts_short.json`) |
+| `long` | 27: facts, arithmetic, logic, language, translation, code, format, summary | CDog's deep probe (`archive/code-v1/code/prompts_long.json`) |
 
 Both are copied unchanged, so results stay comparable with CDog's.
 

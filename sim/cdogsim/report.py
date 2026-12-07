@@ -428,13 +428,35 @@ def section_v1(rows: pd.DataFrame, cfg: dict, run_dir: Path) -> list[str]:
 
 
 def section_cdog(rows: pd.DataFrame, cfg: dict, run_dir: Path, plan: pd.DataFrame) -> list[str]:
-    ok = rows[(rows.status == "ok") & rows.n_total.notna()].copy()
-    if ok.empty:
+    prompt_rows = []
+    if "n_total" in rows:
+        ordinary = rows[(rows.status == "ok") & rows.n_total.notna()].copy()
+        if not ordinary.empty:
+            prompt_rows.append(ordinary)
+    for mode in ("gcm", "ctr"):
+        prefix = f"{mode}_prompt_bank_"
+        total_col = f"{prefix}n_total"
+        if total_col not in rows:
+            continue
+        measured = rows[(rows.status == "ok") & rows[total_col].notna()].copy()
+        if measured.empty:
+            continue
+        measured["condition"] = measured.condition.astype(str) + f" [{mode}]"
+        for column in ("n_correct", "n_total", "n_same_as_clean", "n_errors", "mean_tokens_per_s", "gibberish"):
+            prefixed = f"{prefix}{column}"
+            if prefixed in measured:
+                measured[column] = measured[prefixed]
+        measured["arm"] = measured["arm"].astype(str) + f" [{mode}]" if "arm" in measured else mode
+        prompt_rows.append(measured)
+    if not prompt_rows:
         return []
+    ok = pd.concat(prompt_rows, ignore_index=True, sort=False)
     flips = "attack.num_flips" if "attack.num_flips" in ok else None
     tps = "tokens_per_s" if "tokens_per_s" in ok else "mean_tokens_per_s"
     ok["accuracy"] = ok.n_correct / ok.n_total
     ok["arm"] = ok["arm"] if "arm" in ok else cfg["attack"]["type"]
+    if "baseline" not in ok:
+        ok["baseline"] = False
     clean = ok[ok.baseline]
     ref = reference(run_dir)
     if len(clean):
@@ -464,10 +486,23 @@ def section_cdog(rows: pd.DataFrame, cfg: dict, run_dir: Path, plan: pd.DataFram
         with gzip.open(answers, "rt", encoding="utf-8") as f:
             a = pd.read_csv(f, keep_default_na=False, na_values=NA).drop_duplicates(["sample_key", "prompt"], keep="last")
         cond = dict(zip(rows.sample_key, rows.condition)) | {"clean": "clean"}
+        mode_conditions = []
+        for mode in ("gcm", "ctr"):
+            key_col = f"{mode}_answer_sample_key"
+            if key_col not in rows:
+                continue
+            for key, condition in zip(rows[key_col], rows.condition):
+                if pd.isna(key) or not str(key).strip() or pd.isna(condition):
+                    continue
+                label = f"{condition} [{mode}]"
+                cond[str(key)] = label
+                if label not in mode_conditions:
+                    mode_conditions.append(label)
         a["condition"] = a.sample_key.map(cond)
         a = a[a.condition.notna()]
         a["correct"] = as_bool(a.correct).astype(float)
-        order = ["clean"] + [c for c in dict.fromkeys(plan.condition) if c in set(a.condition)]
+        order = (["clean"] + [c for c in dict.fromkeys(plan.condition) if c in set(a.condition)]
+                 + [c for c in mode_conditions if c in set(a.condition)])
         pivot = a.pivot_table(index="condition", columns="prompt", values="correct", aggfunc="mean", sort=False)
         pivot = pivot.reindex(index=[c for c in order if c in pivot.index])
         _figure(lines, run_dir, "answers_heatmap.png", fig_answers, pivot)
@@ -490,7 +525,7 @@ def section_hellaswag(rows: pd.DataFrame, run_dir: Path) -> list[str]:
 
 def section_clean(rows: pd.DataFrame, plan: pd.DataFrame) -> list[str]:
     """Conditions with no flips must match the clean reference exactly: drift and determinism."""
-    if "n_flips" not in rows:
+    if "n_flips" not in rows or any(f"{mode}_decrypt_status" in rows for mode in ("gcm", "ctr")):
         return []
     c = rows[(rows.status == "ok") & (rows.n_flips == 0)]
     if c.empty:
@@ -509,6 +544,50 @@ def section_clean(rows: pd.DataFrame, plan: pd.DataFrame) -> list[str]:
     return ["", "## Conditions with no flips", "",
             f"{int(same.sum())} of {len(c)} identical to the clean reference (|mean KLD| <= {ZERO_KLD:g} and top-1 100 %, "
             "the same text, the same answers, where measured).", "", md_table(t)]
+
+def section_encryption(rows: pd.DataFrame) -> list[str]:
+    """Summarise prefixed encryption outcomes and any prompt-bank measurements."""
+    modes = [
+        mode for mode in ("gcm", "ctr")
+        if any(column.startswith(f"{mode}_") for column in rows.columns)
+    ]
+    if not modes:
+        return []
+
+    lines = ["", "## Encryption Results", ""]
+    for mode in modes:
+        prefix = f"{mode}_"
+        status_col = f"{prefix}decrypt_status"
+        measure_status_col = f"{prefix}measure_status"
+        lines.append(f"### {mode.upper()}")
+        if status_col in rows:
+            counts = rows[status_col].fillna("not recorded").value_counts(dropna=False)
+            lines.append("Decryption outcomes: " + ", ".join(f"{key}: {value}" for key, value in counts.items()) + ".")
+        if measure_status_col in rows:
+            counts = rows[measure_status_col].fillna("not recorded").value_counts(dropna=False)
+            lines.append("Measurement outcomes: " + ", ".join(f"{key}: {value}" for key, value in counts.items()) + ".")
+
+        columns = ["sample_key"]
+        for suffix in ("decrypt_status", "changed_bytes", "changed_bits"):
+            column = f"{prefix}{suffix}"
+            if column in rows:
+                columns.append(column)
+        correct, total = f"{prefix}prompt_bank_n_correct", f"{prefix}prompt_bank_n_total"
+        if correct in rows and total in rows:
+            columns.extend([correct, total])
+        if len(columns) > 1:
+            table = rows[columns].copy()
+            if correct in table and total in table:
+                table[f"{prefix}prompt_bank_accuracy"] = [
+                    f"{int(c)}/{int(t)}" if pd.notna(c) and pd.notna(t) and t else "not run"
+                    for c, t in zip(table[correct], table[total])
+                ]
+                table = table.drop(columns=[correct, total])
+            lines.extend(["", md_table(table)])
+        if not (correct in rows and total in rows):
+            lines.append("Prompt-bank measurements: not present.")
+        lines.append("")
+    return lines
 
 
 def summarise(run_dir: Path) -> str:
@@ -544,10 +623,11 @@ def summarise(run_dir: Path) -> str:
     lines += section_conditions(rows, plan)
     if "kld_status" in rows and {"attack.field", "layer"} <= set(rows.columns):
         lines += section_v1(rows, cfg, run_dir)
-    if "n_total" in rows:
+    if "n_total" in rows or any(f"{mode}_prompt_bank_n_total" in rows for mode in ("gcm", "ctr")):
         lines += section_cdog(rows, cfg, run_dir, plan)
     if "hellaswag_status" in rows:
         lines += section_hellaswag(rows, run_dir)
+    lines += section_encryption(rows)
     lines += section_clean(rows, plan)
     return "\n".join(lines) + "\n"
 

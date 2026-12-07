@@ -13,7 +13,8 @@ import pytest
 
 from cdogsim import config
 from cdogsim.backends import llamacpp
-from cdogsim.backends.llamacpp import parse_hellaswag, parse_kld, parse_ppl, perplexity_status
+from cdogsim.backends.llamacpp import (LlamacppBackend, parse_completion_logprobs, parse_hellaswag, parse_kld,
+                                      parse_logprobs, parse_ppl, perplexity_status)
 
 FIX = Path(__file__).parent / "fixtures" / "llamacpp"
 
@@ -102,3 +103,83 @@ def test_lost_output_is_run_again(monkeypatch, tmp_path, lost, status, attempts)
         assert r["mean_kld"] == pytest.approx(16.986820) and "error" not in r
     else:
         assert r["error"].startswith("rc=0 | stderr: kl_divergence") and "stdout: chunk" in r["error"]
+
+
+def test_parse_logprobs_sorts_and_keeps_the_generated_token():
+    content = [
+        {"token": "The", "logprob": -0.11, "top_logprobs": [
+            {"token": "The", "logprob": -0.11}, {"token": "Paris", "logprob": -2.39}]},
+        {"token": " capital", "logprob": -0.0009, "top_logprobs": [
+            {"token": " capital", "logprob": -0.0009}, {"token": " current", "logprob": -5.4}]},
+    ]
+    out = parse_logprobs(content)
+    assert out == [[{"token": "The", "logprob": -0.11}, {"token": "Paris", "logprob": -2.39}],
+                   [{"token": " capital", "logprob": -0.0009}, {"token": " current", "logprob": -5.4}]]
+
+
+def test_parse_logprobs_adds_the_generated_token_if_missing_from_top_logprobs():
+    """Greedy decoding makes this rare (the generated token is usually the most likely one, so top_logprobs
+    already includes it) but not impossible, e.g. after a repetition penalty."""
+    content = [{"token": "bagel", "logprob": -3.0, "top_logprobs": [{"token": "Paris", "logprob": -0.1}]}]
+    assert parse_logprobs(content) == [[{"token": "Paris", "logprob": -0.1}, {"token": "bagel", "logprob": -3.0}]]
+
+
+def test_parse_logprobs_keeps_the_best_duplicate_token_text():
+    content = [{"token": "ba", "logprob": -0.5,
+                "top_logprobs": [{"token": "ba", "logprob": -0.5}, {"token": "ba", "logprob": -6.0}]}]
+    assert parse_logprobs(content) == [[{"token": "ba", "logprob": -0.5}]]
+
+
+def test_parse_completion_logprobs_normalizes_the_plain_completion_shape():
+    data = {"tokens": ["bag", "el"], "token_logprobs": [-0.2, -0.1],
+            "top_logprobs": [{"bag": -0.2, "Paris": -2.0}, {"el": -0.1, "ed": -1.5}]}
+    assert parse_completion_logprobs(data) == [
+        [{"token": "bag", "logprob": -0.2}, {"token": "Paris", "logprob": -2.0}],
+        [{"token": "el", "logprob": -0.1}, {"token": "ed", "logprob": -1.5}],
+    ]
+
+
+def test_plain_completion_requests_and_parses_completion_logprobs(tmp_path, monkeypatch):
+    backend = LlamacppBackend(config.load_backends()["llamacpp"], 1, tmp_path)
+    backend._url = "http://localhost"
+    monkeypatch.setattr(backend, "_ensure_server", lambda: "")
+    calls = []
+
+    class Response:
+        status_code = 200
+        text = ""
+
+        def json(self):
+            return {"choices": [{"text": "bagel", "logprobs": {
+                "tokens": ["bagel"], "token_logprobs": [-0.1],
+                "top_logprobs": [{"bagel": -0.1, "Paris": -2.0}],
+            }}]}
+
+    def post(url, *, json, timeout):
+        calls.append((url, json))
+        return Response()
+
+    monkeypatch.setattr(backend.http, "post", post)
+    result = backend.generate("prompt", chat=False, logprobs=True, top_logprobs=3)
+    assert calls[0][0].endswith("/v1/completions")
+    assert calls[0][1]["logprobs"] == 3 and "top_logprobs" not in calls[0][1]
+    assert result.logprobs == [[{"token": "bagel", "logprob": -0.1}, {"token": "Paris", "logprob": -2.0}]]
+
+
+def test_live_phase_can_prevent_server_respawn(tmp_path, monkeypatch):
+    backend = LlamacppBackend(config.load_backends()["llamacpp"], 1, tmp_path)
+
+    class DeadProcess:
+        def poll(self):
+            return 1
+
+    backend._server = DeadProcess()
+    backend._server_started = True
+    backend.prevent_respawn = True
+    monkeypatch.setattr(backend, "_ensure_server", lambda: pytest.fail("server respawn was attempted"))
+    result = backend.generate("prompt")
+    assert result.status == "crash" and "respawn is disabled" in result.error
+
+
+def test_parse_logprobs_of_nothing_is_empty():
+    assert parse_logprobs(None) == [] and parse_logprobs([]) == []

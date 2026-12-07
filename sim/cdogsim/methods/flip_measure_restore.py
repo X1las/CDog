@@ -34,12 +34,18 @@ def reference_key(rc) -> str:
     return hashlib.sha1(json.dumps(settings, sort_keys=True).encode()).hexdigest()[:10]
 
 
-def measure_all(ctx: RunContext, condition: dict, clean: dict | None, columns: dict, bits) -> dict:
+def measure_all(ctx: RunContext, condition: dict, clean: dict | None, columns: dict, bits, *,
+                measures=None, after_measure=None) -> dict:
     """Run the condition's measures in order; each sees the columns returned so far."""
     out = dict(columns)
-    for m in ctx.resolved.measures:
+    for m in (ctx.resolved.measures if measures is None else measures):
         mc = MeasureContext(condition, clean, dict(out), ctx.files, ctx.cache, list(bits), ctx.gmap)
-        out.update(m.cls().run(ctx.backend, mc, m.params))
+        try:
+            result = m.cls().run(ctx.backend, mc, m.params)
+        finally:
+            if after_measure is not None:
+                after_measure()
+        out.update(result)
     return out
 
 
@@ -66,11 +72,18 @@ def reference(ctx: RunContext) -> dict:
 
 def manifest(bits, patch) -> list[dict]:
     """One record per flip: where it is, the byte before and after (all flips in that byte applied), what it hit."""
-    old = {int(off): int(b) for off, b in (patch or [])}
+    extra = ("field", "bit", "block", "coords")
+    if patch and isinstance(patch[0], dict):
+        return [{"tensor": b.tensor, "byte_offset": b.byte_offset, "bit_in_byte": b.bit_in_byte,
+                 "old_byte": p["old_byte"], "new_byte": p["new_byte"], "role": b.role,
+                 "exercised": b.exercised, **{k: getattr(b, k) for k in extra if getattr(b, k) is not None}}
+                for b, p in zip(bits, patch)]
+    old = ({int(off): int(byte) for off, byte in patch}
+           if patch and isinstance(patch[0], tuple) else {})
     new = dict(old)
     for b in bits:
-        new[b.byte_offset] ^= 1 << b.bit_in_byte
-    extra = ("field", "bit", "block", "coords")
+        if b.byte_offset in new:
+            new[b.byte_offset] ^= 1 << b.bit_in_byte
     return [{"tensor": b.tensor, "byte_offset": b.byte_offset, "bit_in_byte": b.bit_in_byte,
              "old_byte": old.get(b.byte_offset), "new_byte": new.get(b.byte_offset), "role": b.role,
              "exercised": b.exercised, **{k: getattr(b, k) for k in extra if getattr(b, k) is not None}} for b in bits]

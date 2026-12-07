@@ -1,7 +1,7 @@
 """`random_bits`: flip raw bits anywhere in the selected tensors, whatever their type.
 
 The draw is uniform over every candidate bit of every selected tensor, so a tensor's share is
-proportional to its size, like a real memory fault. This is the bit-picking of CDog's `code/lib/`,
+proportional to its size, like a real memory fault. This is the bit-picking of CDog's `archive/code-v1/code/lib/`,
 kept as the default attack.
 """
 from __future__ import annotations

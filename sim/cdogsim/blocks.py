@@ -74,6 +74,8 @@ class RunContext:
     files: Any                         # runner.RunFiles
     cache: Path
     worker: int
+    stop: Any = None                   # runner's shared stop event
+    deadline: float | None = None      # monotonic time, shared --max-minutes budget
 
 
 class Block:
@@ -110,7 +112,7 @@ class Where(Block):
     """A flip session on one worker's copy of the model."""
     live: ClassVar[bool] = False       # flips a running process: needs the backend's pid
 
-    def __init__(self, pristine: Path, scratch: Path, backend):
+    def __init__(self, pristine: Path, scratch: Path, backend, gmap=None):
         self.pristine, self.scratch, self.backend = pristine, scratch, backend
 
     @property
@@ -150,8 +152,16 @@ class Measure(Block):
 
 
 class Method(Block):
+    live_aware: ClassVar[bool] = False
+
     def run(self, ctx: RunContext, p: BaseModel) -> Iterator[dict]:
         """Yield the condition's row (usually one). Its `status` is `ok` unless the condition couldn't be
         measured at all. A model that crashes or talks gibberish is a result, recorded in the measures'
         own columns, and its row is still `ok`."""
         raise NotImplementedError
+
+    def estimate_factor(self, p: BaseModel) -> float:
+        """How many times one condition of this method costs a plain `flip_measure_restore` condition
+        (which calls every measure once): 1.0 by default. A method that calls the measures many times
+        per condition, such as a search, overrides this so `cdogsim check`'s time estimate stays honest."""
+        return 1.0

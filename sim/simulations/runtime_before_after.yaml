@@ -1,0 +1,18 @@
+# The control/before/during/after runtime harness of CDog's archive/code-v1/code/lib/runtime_experiment.py
+# (bitflip_runtime_short.py), ported to `method: live_before_after` and `where: live` - flips an
+# already-running backend's own memory and measures it before the flip, right after, and once the flip
+# is undone (`restored`), without ever reloading it. "control" and "during" are dropped: see the method's
+# module docstring for why. `prompt_bank` on the 5-question canary set shows what a given severity of
+# live corruption does to answers; `perf` shows whether it costs any speed (it shouldn't - CDog's own
+# runtime results never found a flip that did).
+description: Does a live bit-flip change the model's answers, and does undoing it really bring them back - without a reload?
+model: qwen3.5-0.8b
+method: live_before_after
+attack: {type: random_bits, where: live}
+measures:
+  prompt_bank: {bank: short}
+  perf: {}
+sweep:
+  attack.num_flips: [1, 8, 64, 512]
+  seeds: 5
+  baseline_every: round

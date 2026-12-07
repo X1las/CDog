@@ -1,0 +1,13 @@
+sample_key,condition,seed,baseline,attack.num_flips
+num_flips=0#00,num_flips=0,0,False,0
+num_flips=1#00,num_flips=1,0,False,1
+num_flips=8#00,num_flips=8,0,False,8
+num_flips=64#00,num_flips=64,0,False,64
+num_flips=0#01,num_flips=0,1,False,0
+num_flips=1#01,num_flips=1,1,False,1
+num_flips=8#01,num_flips=8,1,False,8
+num_flips=64#01,num_flips=64,1,False,64
+num_flips=0#02,num_flips=0,2,False,0
+num_flips=1#02,num_flips=1,2,False,1
+num_flips=8#02,num_flips=8,2,False,8
+num_flips=64#02,num_flips=64,2,False,64

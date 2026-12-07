@@ -1,5 +1,5 @@
 """`prompt_bank`: ask a fixed bank of questions; an answer is correct if it passes the question's check.
-The banks are `prompts/<bank>.yaml`: `short` (5 questions) and `long` (27), both from CDog's `code/`.
+The banks are `prompts/<bank>.yaml`: `short` (5 questions) and `long` (27), both from CDog's `archive/code-v1/code/`.
 
 Each answer is also compared with the clean model's answer to the same question, so a flip that changes an
 answer the clean model already got wrong still shows (`n_same_as_clean`). Every answer goes to
@@ -24,7 +24,7 @@ PROMPTS = config.SIM_DIR / "prompts"
 
 
 class Check(BaseModel):
-    """How an answer is judged, as in CDog's code/lib/prompts.py (prompts/README.md)."""
+    """How an answer is judged, as in CDog's archive/code-v1/code/lib/prompts.py (prompts/README.md)."""
     model_config = ConfigDict(extra="forbid")
     type: Literal["regex", "all_regex", "all_substring_groups"]
     pattern: str | None = None               # regex: it must match somewhere

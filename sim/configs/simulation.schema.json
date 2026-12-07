@@ -10,7 +10,7 @@
         },
         "where": {
           "default": "file",
-          "description": "file = flip a scratch copy on disk; live = flip the running process's RAM (planned)",
+          "description": "file = flip a scratch copy on disk; live = flip the running process's RAM",
           "title": "Where",
           "type": "string"
         },
