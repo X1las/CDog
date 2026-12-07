@@ -74,6 +74,14 @@ def test_network_error_is_swallowed(monkeypatch):
     assert logged and "ping dropped" in logged[0]
 
 
+def test_malformed_url_is_swallowed(monkeypatch):
+    sent, logged = [], []
+    monkeypatch.setattr(notify.urllib.request, "urlopen", lambda *a, **k: sent.append(a))
+    Notifier("not-a-url", log=logged.append).send("still fine")   # Request() raises ValueError: must not escape
+    assert sent == []
+    assert logged and "ValueError" in logged[0] and "ping dropped" in logged[0]
+
+
 def test_non_2xx_status_logged(monkeypatch):
     logged = []
     monkeypatch.setattr(notify.urllib.request, "urlopen", lambda req, timeout=None: _Resp(500))

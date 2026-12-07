@@ -48,12 +48,14 @@ class Notifier:
         if not self.enabled:
             return
         body = json.dumps({"content": content[:MAX_CONTENT]}).encode("utf-8")
-        # Discord sits behind Cloudflare, which 403s urllib's default `Python-urllib/x.y`
-        # agent, so send a plain generic User-Agent (no personal or project identity).
-        req = urllib.request.Request(self.url, data=body, method="POST",
-                                     headers={"Content-Type": "application/json",
-                                              "User-Agent": "cdogsim/1.0"})
         try:
+            # Built inside the try: a malformed URL (`not-a-url`) raises ValueError here, and
+            # that too must drop the ping instead of aborting the run.
+            # Discord sits behind Cloudflare, which 403s urllib's default `Python-urllib/x.y`
+            # agent, so send a plain generic User-Agent (no personal or project identity).
+            req = urllib.request.Request(self.url, data=body, method="POST",
+                                         headers={"Content-Type": "application/json",
+                                                  "User-Agent": "cdogsim/1.0"})
             with urllib.request.urlopen(req, timeout=TIMEOUT_S) as resp:
                 if resp.status >= 300:   # 2xx (usually 204) is success; urllib raises for 4xx/5xx
                     self.log(f"discord webhook: HTTP {resp.status}, ping dropped")
