@@ -1,0 +1,44 @@
+\section{The Simulation Framework in Detail}
+\label{app:framework}
+
+% Drafted with Claude from Matthieu's 2 Nov "Simulation Framework" text (reference parts moved out of
+% Section 6 to keep it short), updated to the code at the freeze, 7 Dec 2026.
+
+This appendix collects reference material on \texttt{cdogsim} that Section~\ref{HowWeTest} only summarizes.
+
+\subsection{Run Folders}
+\label{app:run-folder}
+
+Every run of a simulation gets its own folder, \texttt{results/<simulation>/<date>\_<time>/}, whose content is listed in Table~\ref{tab:sim-run-folder}. Results are plain CSV and Markdown files kept in the project repository, so they can be reviewed like code; models, llama.cpp and the scratch copies of the model stay outside it.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabular}{@{}L{0.25\textwidth}L{0.69\textwidth}@{}}
+        \toprule
+        File & Content \\
+        \midrule
+        \texttt{config.yaml} & the simulation, with every default value filled in \\
+        \texttt{environment.json} & one record per session: the machine, the software versions, the model's hash and quantization mix, and the git commit of the code \\
+        \texttt{plan.csv} & every condition, in the order it runs \\
+        \texttt{reference.json} & the measures of the clean model \\
+        \texttt{rows.csv} & one row per finished condition \\
+        \texttt{answers.csv.gz} & every answer, one row per condition and question \\
+        \texttt{manifests/} & each condition's complete list of flips: tensor, offset, bit, and the byte before and after \\
+        \texttt{summary.md}, \texttt{figures/} & the report written by \texttt{cdogsim report} \\
+        \texttt{cells.csv} & for experiments on quantized blocks, one row per (field, bit) cell, written by \texttt{cdogsim report} \\
+        \bottomrule
+    \end{tabular}
+    \caption{The content of a run folder.}
+    \label{tab:sim-run-folder}
+\end{table}
+
+\subsection{Libraries}
+\label{app:libraries}
+
+The framework is written in Python. It uses pydantic and PyYAML to read and validate configuration files, Typer and rich for the command line, the \texttt{gguf} package to parse and decode GGUF files, \texttt{huggingface\_hub} to download models, psutil to monitor CPU and memory use, pandas, SciPy and Matplotlib for the report, the \texttt{cryptography} package for the encryption experiment, and pytest for the tests. Some common tools were considered and left out. Experiment trackers such as MLflow need a server or an account, while CSV and Markdown files in git can be reviewed like code. The lm-evaluation-harness depends on PyTorch, which is too heavy for small virtual machines, and \texttt{llama-perplexity} already runs HellaSwag. Fault-injection libraries such as PyTorchFI target PyTorch models rather than GGUF files, so the bit flipping is built on the \texttt{gguf} package and NumPy instead.
+
+\subsection{Extending the Framework}
+\label{app:extending}
+
+Each attack, where block, measure, method and backend is one class in one file, registered under the name that simulation files use. Adding a building block therefore means adding one file, without changing any other. Every parameter of a block is declared with a description, and these descriptions generate the reference tables of the documentation, as well as a schema that lets editors check and complete simulation files. The first version of the framework flipped files only; the \texttt{live} where block, the \texttt{live\_before\_after} and \texttt{target\_search} methods, and the encryption method were later added this way.

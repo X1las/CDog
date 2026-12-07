@@ -17,6 +17,11 @@
 \captionsetup{font=small, margin=0.1\textwidth}
 \usepackage{float}
 \usepackage{longtable}
+\usepackage{booktabs} % \toprule, \midrule, \bottomrule in tables
+\usepackage{array} % the L{width} column type below
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\usepackage{tikz} % the simulation pipeline figure in How We Test
+\usetikzlibrary{arrows.meta, positioning, fit}
 \usepackage{titling} % For customizing the title page
 
 % ---- Document-wide variables ----
