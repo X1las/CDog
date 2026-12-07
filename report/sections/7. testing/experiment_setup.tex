@@ -39,14 +39,17 @@ The runs were made on three host computers, listed in Table~\ref{tab:setup-hosts
         \toprule
         Host processor & Virtualization & Simulations run there \\
         \midrule
-        Intel Core i7-9750H & VirtualBox & \texttt{determinism}, \texttt{noise\_floor}, \texttt{q4k\_field\_sensitivity}, \texttt{q4k\_headline}, \texttt{dmin\_b13\_by\_role}, \texttt{hellaswag\_panel}, \texttt{random\_vs\_targeted} \\
-        AMD Ryzen 5 7600X & VirtualBox; two sessions without a VM & \texttt{runtime\_before\_after}, \texttt{target\_search}, \texttt{target\_search\_live}, \texttt{encrypted\_model} \\
+        Intel Core i7-9750H & VirtualBox & \texttt{determinism}, \texttt{noise\_floor}, \texttt{q4k\_field\_sensitivity}, \texttt{q4k\_headline}, \texttt{dmin\_b13\_by\_role}, \texttt{hellaswag\_panel}, \texttt{random\_vs\_targeted}, \texttt{runtime\_before\_after} \\
+        AMD Ryzen 5 7600X & VirtualBox; two sessions without a VM & \texttt{target\_search}, \texttt{target\_search\_live}, \texttt{encrypted\_model} \\
         Intel Core i5-12600H & KVM & \texttt{target\_search}, \texttt{target\_search\_live}, \texttt{target\_oneflip\_live}, \texttt{conditional\_swap\_live} and the \texttt{target\_swap} simulations \\
         \bottomrule
     \end{tabular}
     \caption{The host computers, from the \texttt{environment.json} record of every run.}
     \label{tab:setup-hosts}
 \end{table}
+% REVIEW: runtime_before_after moved to the i7-9750H row: its rerun on the fixed live method (2026-12-07_2054)
+% ran there. Its 22 Oct runs on the Ryzen host are kept in the repo; one of them (2026-10-22_1744) is one of the
+% "two sessions without a VM" above. If they stay unmentioned, only target_search/2026-10-22_1744 ran without a VM.
 
 Under VirtualBox on a Windows host with Hyper-V turned on, the whole virtual machine froze once in about 15 hours of runs and had to be restarted, and on a busy host every call ran about 2.5 times slower. Runs resume cleanly after such an interruption, but speed measurements depend on how busy the host is. In about 2\,\% of runs under VirtualBox, \texttt{llama-perplexity} exited normally without printing its result; the report leaves these rows out rather than counting them as harmless or as catastrophic.
 
