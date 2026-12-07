@@ -96,3 +96,19 @@ def test_an_encryption_run_manifest_is_refused_and_writes_nothing(home, tmp_path
     with pytest.raises(runner.RunError, match="encryption run"):
         export.export(run_dir, out)
     assert not out.exists() and not list(tmp_path.glob("*.part"))
+
+
+def test_each_export_stages_in_its_own_file(home, tmp_path, monkeypatch):
+    # two exports to the same --out must not share a staging file: one could publish the other's half-written copy
+    staged, copy = [], export.shutil.copyfile
+    monkeypatch.setattr(export.shutil, "copyfile", lambda src, dst: (staged.append(dst), copy(src, dst))[1])
+    run_dir, out = make_run(tmp_path, {"only": [(10, 1)]}), tmp_path / "f.gguf"
+    export.export(run_dir, out)
+    export.export(run_dir, out, force=True)
+    assert len(set(staged)) == 2 and all(p.parent == tmp_path and p.name.endswith(".part") for p in staged)
+    assert not list(tmp_path.glob("*.part"))
+
+
+def test_the_export_gets_a_plain_new_file_s_permissions(home, tmp_path):
+    out, _ = export.export(make_run(tmp_path, {"only": [(10, 1)]}), tmp_path / "f.gguf")
+    assert out.stat().st_mode & 0o777 == 0o666 & ~export._umask()

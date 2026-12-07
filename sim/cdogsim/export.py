@@ -9,7 +9,9 @@ from __future__ import annotations
 
 import gzip
 import json
+import os
 import shutil
+import tempfile
 from pathlib import Path
 
 import yaml
@@ -17,6 +19,13 @@ import yaml
 from . import config, sweep
 from .fetch import sha256
 from .runner import RunError, resolve_run_dir
+
+
+def _umask() -> int:
+    """The process umask. Reading it means setting it, so it is set back at once (`export` is single-threaded)."""
+    mask = os.umask(0)
+    os.umask(mask)
+    return mask
 
 
 def _manifests(run_dir: Path) -> dict[str, Path]:
@@ -74,7 +83,11 @@ def export(run: str | Path, out: Path | None = None, condition: str | None = Non
                            f"({size} bytes): the run used another file?")
 
     out.parent.mkdir(parents=True, exist_ok=True)
-    tmp = out.with_name(out.name + ".part")   # a half-written copy never carries the final name
+    # A half-written copy never carries the final name, and each export owns its own staging file: two exports
+    # to the same --out can't patch, replace or unlink each other's copy (mkstemp creates the name atomically).
+    fd, name = tempfile.mkstemp(dir=out.parent, prefix=out.name + ".", suffix=".part")
+    os.close(fd)
+    tmp = Path(name)
     try:
         shutil.copyfile(pristine, tmp)
         with open(tmp, "r+b") as f:
@@ -83,6 +96,7 @@ def export(run: str | Path, out: Path | None = None, condition: str | None = Non
                 b = f.read(1)[0]
                 f.seek(fl["byte_offset"])
                 f.write(bytes([b ^ (1 << fl["bit_in_byte"])]))
+        os.chmod(tmp, 0o666 & ~_umask())   # mkstemp makes it 0600: give it a plain new file's permissions
         tmp.replace(out)
     finally:
         tmp.unlink(missing_ok=True)
