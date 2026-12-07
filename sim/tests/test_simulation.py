@@ -2,7 +2,7 @@
 import pytest
 import yaml
 
-from cdogsim import simulation
+from cdogsim import config, simulation
 from cdogsim.simulation import SimulationError
 
 
@@ -64,6 +64,18 @@ def test_a_condition_applies_its_swept_values(fakes, sim_file):
     r = simulation.load(sim_file())
     assert r.for_condition({"attack.num_flips": 4}).attack.params.num_flips == 4
     assert r.for_condition({"attack.num_flips": None}).attack.params.num_flips == 1  # a baseline row
+
+
+def test_conditions_resolve_against_the_configs_read_at_load(fakes, sim_file, monkeypatch):
+    """An edit of configs/backends.yaml during a run must not reach the conditions after it."""
+    r = simulation.load(sim_file())
+
+    def read_again():
+        raise AssertionError("configs/ read again")
+    monkeypatch.setattr(config, "load_models", read_again)
+    monkeypatch.setattr(config, "load_backends", read_again)
+    rc = r.for_condition({"attack.num_flips": 4})
+    assert rc.attack.params.num_flips == 4 and rc.backend.params == r.backend.params
 
 
 def test_a_simulation_is_found_by_name(fakes, sim_file, monkeypatch):

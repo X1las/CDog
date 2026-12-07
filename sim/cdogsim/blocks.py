@@ -74,6 +74,8 @@ class RunContext:
     files: Any                         # runner.RunFiles
     cache: Path
     worker: int
+    stop: Any = None                   # runner's shared stop event
+    deadline: float | None = None      # monotonic time, shared --max-minutes budget
     notify: Any = None                 # notify.Notifier for progress pings; None = no notifications
 
 
@@ -111,7 +113,7 @@ class Where(Block):
     """A flip session on one worker's copy of the model."""
     live: ClassVar[bool] = False       # flips a running process: needs the backend's pid
 
-    def __init__(self, pristine: Path, scratch: Path, backend):
+    def __init__(self, pristine: Path, scratch: Path, backend, gmap=None):
         self.pristine, self.scratch, self.backend = pristine, scratch, backend
 
     @property
@@ -152,6 +154,8 @@ class Measure(Block):
 
 
 class Method(Block):
+    live_aware: ClassVar[bool] = False
+
     def run(self, ctx: RunContext, p: BaseModel) -> Iterator[dict]:
         """Yield the condition's row (usually one). Its `status` is `ok` unless the condition couldn't be
         measured at all. A model that crashes or talks gibberish is a result, recorded in the measures'

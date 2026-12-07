@@ -119,6 +119,8 @@ class Resolved:
     attack: Block                 # params: the attack's own; where/tensors/exercised_only are on sim.attack
     where: type
     measures: list[Block]
+    models: dict | None = None    # models.yaml and backends.yaml as read once by load(), so every condition of a
+    backends: dict | None = None  # run resolves against the same files, even if one is edited during the run
 
     def dump(self) -> dict:
         """The resolved simulation with every default filled in: the run's config.yaml."""
@@ -143,7 +145,7 @@ class Resolved:
         for path in paths:
             if row.get(path) is not None:
                 set_path(raw, path, row[path])
-        return resolve(raw, self.name)
+        return resolve(raw, self.name, self.models, self.backends)
 
 
 def _block(kind: str, name: str, params: dict, problems: list[str]) -> Block | None:
@@ -159,18 +161,18 @@ def _block(kind: str, name: str, params: dict, problems: list[str]) -> Block | N
         return None
 
 
-def resolve(raw: dict, name: str) -> Resolved:
+def resolve(raw: dict, name: str, models: dict | None = None, backends: dict | None = None) -> Resolved:
     try:
         sim = config.Simulation.model_validate(raw)
     except ValidationError as e:
         raise SimulationError(_errors(name, e)) from None
     problems: list[str] = []
-    models = config.load_models()
+    models = config.load_models() if models is None else models
     model = models.get(sim.model)
     if model is None:
         problems.append(f"model {sim.model!r} is not in configs/models.yaml; known: {', '.join(models)}")
 
-    backends = config.load_backends()
+    backends = config.load_backends() if backends is None else backends
     backend = None
     if sim.backend.type not in backends:
         problems.append(f"backend {sim.backend.type!r} is not in configs/backends.yaml; known: {', '.join(backends)}")
@@ -188,7 +190,7 @@ def resolve(raw: dict, name: str) -> Resolved:
     measures = [_block("measure", m, p, problems) for m, p in sim.measures.items()]
     if problems:
         raise SimulationError(problems)
-    return Resolved(name, raw, sim, model, backend, method, attack, where, measures)
+    return Resolved(name, raw, sim, model, backend, method, attack, where, measures, models, backends)
 
 
 def load(name_or_path: str | Path, sets: list[str] | None = None) -> Resolved:

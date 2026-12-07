@@ -31,7 +31,7 @@ from .gguf import offsets
 from .simulation import Resolved
 
 FIXED = ["sample_key", "condition", "seed", "baseline"]
-SAMPLED_META = ["location", "role", "layer", "abs_offset", "bit_in_byte", "direction"]
+SAMPLED_META = ["location", "role", "layer", "abs_offset", "bit_in_byte", "direction", "qtype"]   # qtype: as resolved, even when inferred
 DEPTH = ["early", "mid", "late"]
 # Cell keys spell fields as sim v1 did (sc/m/qs). The key seeds a cell's draws and sorts the run order,
 # so with v1's spelling a sampled plan reproduces v1's plan flip for flip, and the two can be compared row by row.
@@ -45,6 +45,14 @@ def cell_key(field: str, bit: int) -> str:
 
 class SweepError(ValueError):
     pass
+
+
+def _control_cell(cell: str) -> tuple[str, int]:
+    """`sc.b5` or `scales.b5` -> ("scales", 5)."""
+    field, sep, bit = cell.partition(".b")
+    if not sep or not bit.isdigit():
+        raise SweepError(f"control cell {cell!r}: write it as field.bNN, e.g. d.b14")
+    return FROM_V1.get(field, field), int(bit)
 
 
 def _text(v) -> str:
@@ -140,7 +148,7 @@ def _sampled_row(raw, qtype, field, bit, loc, t, blk, coords, cellkey, draw) -> 
     orig = (int(raw[off]) >> bib) & 1
     return {"sample_key": f"{cellkey}#{draw:03d}", "condition": cellkey, "seed": draw, "baseline": False,
             "location": loc, "role": t.role, "layer": -1 if t.layer is None else t.layer,
-            "abs_offset": off, "bit_in_byte": bib, "direction": "1to0" if orig else "0to1",
+            "abs_offset": off, "bit_in_byte": bib, "direction": "1to0" if orig else "0to1", "qtype": qtype,
             "attack.field": field, "attack.bit": bit, "attack.block": blk, "attack.tensor": t.name,
             "attack.j": coords.get("j"), "attack.qs_byte": coords.get("qs_byte"), "attack.qs_hi": coords.get("qs_hi")}
 
@@ -155,8 +163,8 @@ def _expand_sampled(r: Resolved, gmap, seen_rows) -> list[dict]:
         raise SweepError("sampled `strata` as a list isn't supported yet; use `location` or `role`")
     spec = r.sim.attack
     cands = gmap.select(spec.tensors, spec.exercised_only)
-    control_fields = [c.split(".b")[0] for c in (sw.controls.cells if sw.controls else [])]
-    fields_used = list(sw.cells.field) + [FROM_V1.get(f, f) for f in control_fields]
+    controls = [_control_cell(c) for c in sw.controls.cells] if sw.controls else []
+    fields_used = list(sw.cells.field) + [f for f, _ in controls]
     qtype = resolve_qtype(r.attack.params.qtype if hasattr(r.attack.params, "qtype") else None, fields_used, cands)
     if qtype is None:
         raise SweepError(f"can't tell which quant type to sample for fields {sorted(set(fields_used))}; "
@@ -164,11 +172,25 @@ def _expand_sampled(r: Resolved, gmap, seen_rows) -> list[dict]:
     for f in set(fields_used):
         if f not in offsets.SPECS[qtype]["fields"]:
             raise SweepError(f"{qtype} has no field {f!r}; fields: {', '.join(offsets.fields(qtype))}")
+    listed_bits = [] if sw.cells.bit == "all" else [(f, b) for f in sw.cells.field for b in sw.cells.bit]
+    for field, bit in listed_bits + controls:
+        if not 0 <= bit < offsets.field_bits(qtype, field):
+            raise SweepError(f"{qtype} {field} has bits 0..{offsets.field_bits(qtype, field) - 1}, not {bit}")
 
     tensors = [t for t in cands if t.qtype == qtype]
     buckets = build_buckets(gmap, qtype, sw.strata, tensors, seen_rows)
     control_bucket = sw.controls.bucket if sw.controls else None
-    locs = [l for l in (sw.locations or sorted(b for b in buckets if b != control_bucket)) if l in buckets]
+    sample_controls = bool(controls and sw.controls.k)
+    # a location the file names must be sampled: dropping it would quietly change the experiment
+    named = (sw.locations or []) + ([control_bucket] if sample_controls else [])
+    if missing := [l for l in named if l not in buckets]:
+        why = ""
+        if seen_rows is None and any(l.startswith("emb_") for l in missing):
+            why = ("; emb_seen/emb_unseen need the eval text's token ids, which `llama-tokenize` didn't give "
+                   "(are llama.cpp and the dataset fetched?)")
+        raise SweepError(f"no {qtype} blocks to sample in {', '.join(missing)}{why}; "
+                         f"buckets with {qtype} blocks: {', '.join(sorted(buckets)) or 'none'}")
+    locs = sw.locations or sorted(b for b in buckets if b != control_bucket)
     if not locs:
         raise SweepError("no location buckets to sample from" +
                          ("; emb_seen/emb_unseen need the eval tokens (seen_rows)" if seen_rows is None else ""))
@@ -196,10 +218,8 @@ def _expand_sampled(r: Resolved, gmap, seen_rows) -> list[dict]:
                             t, blk = _draw_block(buckets[loc], rng)
                             rows.append(_sampled_row(raw, qtype, field, bit, loc, t, blk,
                                                      _coords(field, qtype, rng), f"{cell}|{loc}", i))
-        if sw.controls and sw.controls.k and control_bucket in buckets:
-            for cstr in sw.controls.cells:
-                field, _, bstr = cstr.partition(".b")
-                field, bit = FROM_V1.get(field, field), int(bstr)   # `sc.b5` and `scales.b5` both work
+        if sample_controls:
+            for field, bit in controls:
                 cell = cell_key(field, bit)
                 rng = _cell_rng(sw.seed, f"control|{cell}")
                 for i in range(sw.controls.k):

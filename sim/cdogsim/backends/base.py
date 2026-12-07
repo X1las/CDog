@@ -27,13 +27,17 @@ class GenResult:
 
 
 class Backend(Block):
-    """One per worker. `start` names the model file; the program loads it lazily, on first use."""
+    """One per worker. `start` names the model file; the program loads it lazily, on first use.
+
+    Live measurement methods set `prevent_respawn` while process identity must remain stable.
+    """
     capabilities: ClassVar[frozenset[str]] = frozenset()   # generate, perplexity, hellaswag, pid (live flips), logprob
 
     def __init__(self, cfg, threads: int, log_dir: Path, worker: int = 0):
         self.cfg, self.threads, self.log_dir, self.worker = cfg, threads, Path(log_dir), worker
         self.model: Path | None = None
         self.load_s: float | None = None   # seconds the last load of the model took (perf)
+        self.prevent_respawn = False
 
     def start(self, gguf: Path) -> None:
         """Use this model file from now on. Anything still running on the previous file is stopped."""

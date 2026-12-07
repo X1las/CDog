@@ -14,25 +14,32 @@ Requires `attack.where: live`. Runs every configured measure, in order, three ti
 running process - `before` the flip, `after` it, and `restored` (once it is undone) - columns prefixed
 accordingly (`before_n_correct`, `after_n_correct`, `restored_n_correct`, ...). A crash at any point (the
 backend's pid changes, or a flip/undo can no longer reach it - `ProcessGone`) is recorded as `crashed`;
-the remaining phase(s) are skipped rather than measured against a different, respawned process.
+the remaining phase(s) are skipped rather than measured against a different, respawned process. The clean
+reference is measured once separately and passed to every phase; live phases disable automatic respawn and
+verify the PID after each measure. An unlocatable tensor is reported as `not_locatable`, not a crash.
 """
 from __future__ import annotations
 
-from ..blocks import Finding, MeasureContext, Method, NoParams, RunContext
+from ..blocks import Finding, Method, NoParams, RunContext
+from ..methods.flip_measure_restore import manifest, measure_all, reference
 from ..registry import register
-from ..where.live import ProcessGone
+from ..where.live import ProcessGone, TensorNotLocated
 
 PHASES = ("before", "after", "restored")
 
 
-def _measure_all(ctx: RunContext, bits, phase: str) -> dict:
-    """Every configured measure, in order, each seeing the columns the ones before it in this phase
-    returned - the same rule `flip_measure_restore` uses - with its columns prefixed by the phase."""
-    out = {}
-    for m in ctx.resolved.measures:
-        mc = MeasureContext(ctx.condition, None, dict(out), ctx.files, ctx.cache, bits, ctx.gmap)
-        out.update(m.cls().run(ctx.backend, mc, m.params))
-    return {f"{phase}_{k}": v for k, v in out.items()}
+def _check_pid(backend, expected_pid: int) -> None:
+    if backend.pid() != expected_pid:
+        raise ProcessGone("the backend restarted or exited during a live measurement phase")
+
+
+def _measure_all(ctx: RunContext, clean: dict, bits, phase: str, expected_pid: int | None = None) -> dict:
+    """Run the shared ordered measures against the clean reference, preserving process identity per measure."""
+    check = None if expected_pid is None else lambda: _check_pid(ctx.backend, expected_pid)
+    columns = measure_all(ctx, ctx.condition, clean, {}, bits, after_measure=check)
+    if expected_pid is not None:
+        _check_pid(ctx.backend, expected_pid)
+    return {f"{phase}_{k}": v for k, v in columns.items()}
 
 
 @register("method", "live_before_after")
@@ -40,6 +47,7 @@ class LiveBeforeAfter(Method):
     """Measure an already-running process before, after and once restored from, a live flip (see the
     module docstring)."""
     Params = NoParams
+    live_aware = True
 
     def run(self, ctx: RunContext, p):
         backend, rc = ctx.backend, ctx.resolved
@@ -53,10 +61,12 @@ class LiveBeforeAfter(Method):
     def _run(self, ctx: RunContext):
         rc, backend, session = ctx.resolved, ctx.backend, ctx.session
         a = rc.attack
-        result = {"crashed": False, "n_flips": 0, "n_exercised": 0, "n_tensors": 0}
+        result = {"crashed": False, "not_locatable": False,
+                  "n_flips": 0, "n_exercised": 0, "n_tensors": 0}
         manifest_bits = []
+        clean = reference(ctx)
         backend.start(session.path)   # the pristine model: a fresh, known load for "before"
-        result.update(_measure_all(ctx, [], "before"))
+        result.update(_measure_all(ctx, clean, [], "before"))
 
         bits = ([] if ctx.condition.get("baseline") else
                a.cls().for_spec(rc.sim.attack).choose(ctx.gmap, a.params, getattr(a.params, "num_flips", 1), ctx.rng))
@@ -64,14 +74,16 @@ class LiveBeforeAfter(Method):
 
         pid0 = backend.pid()
         patch = None
+        respawn0 = backend.prevent_respawn
+        backend.prevent_respawn = True
         try:
+            if pid0 is None:
+                raise ProcessGone("the backend had no running process after the before phase")
             patch = session.apply(bits)
             manifest_bits = bits
-            if backend.pid() != pid0:
-                raise ProcessGone("the backend restarted the instant the flip landed")
-            result.update(_measure_all(ctx, bits, "after"))
-            if backend.pid() != pid0:
-                raise ProcessGone("the backend restarted while being measured after the flip")
+            result.update(_measure_all(ctx, clean, bits, "after", pid0))
+        except TensorNotLocated:
+            result["not_locatable"] = True
         except ProcessGone:
             result["crashed"] = True
         finally:
@@ -79,14 +91,13 @@ class LiveBeforeAfter(Method):
                 try:
                     session.restore(patch)
                     if not result["crashed"]:
-                        result.update(_measure_all(ctx, [], "restored"))
+                        result.update(_measure_all(ctx, clean, [], "restored", pid0))
                 except ProcessGone:
                     result["crashed"] = True
+            backend.prevent_respawn = respawn0
 
         if manifest_bits:
-            ctx.files.save_manifest(ctx.condition["sample_key"], [
-                {"tensor": b.tensor, "byte_offset": b.byte_offset, "bit_in_byte": b.bit_in_byte,
-                 "role": b.role, "exercised": b.exercised} for b in manifest_bits])
+            ctx.files.save_manifest(ctx.condition["sample_key"], manifest(manifest_bits, patch))
         yield result
 
     def estimate_factor(self, p) -> float:

@@ -33,6 +33,18 @@ sweep:
   baseline_every: round
 ```
 
+### Encrypted-model comparison
+
+[`simulations/encrypted_model.yaml`](simulations/encrypted_model.yaml) compares the same ciphertext
+bit flips under AES-GCM and AES-CTR before inference. GCM authenticates its ciphertext and rejects
+modified data; CTR does not authenticate, so a corruption that passes byte verification is measured
+as modified plaintext. This experiment illustrates those integrity differences, not a guarantee of
+any particular model answer: encryption does not promise that an inference will be correct or
+predictable.
+
+After installing the project dependencies and fetching the configured model, validate and run it
+with `cdogsim check encrypted_model` and `cdogsim run encrypted_model`.
+
 ## Quick start
 
 In the VM (setup in the [repository README](../README.md)), from `/cdog`:

@@ -181,6 +181,46 @@ def test_sampled_row_params_match_the_offset_maths(fakes, sim_file):
     assert r.dump()["sweep"]["cells"] == {"field": ["d", "dmin"], "bit": "all"}   # config.yaml serialises
 
 
+def test_sampled_refuses_a_named_location_it_cant_sample(fakes, sim_file):
+    """emb_seen needs the eval text's tokens; without them it used to vanish from the plan without a word."""
+    r, g = sampled(sim_file, locations=["attn_early", "emb_seen"])
+    with pytest.raises(sweep.SweepError, match="no Q4_K blocks to sample in emb_seen; emb_seen/emb_unseen need"):
+        sweep.expand(r, g, seen_rows=None)
+    assert {row["location"] for row in sweep.expand(r, g, seen_rows={0, 1})} == {"attn_early", "emb_seen"}
+
+
+def test_sampled_refuses_a_control_bucket_it_cant_sample(fakes, sim_file):
+    r, g = sampled(sim_file, controls={"bucket": "emb_unseen", "cells": ["d.b14"], "k": 2})
+    with pytest.raises(sweep.SweepError, match="no Q4_K blocks to sample in emb_unseen"):
+        sweep.expand(r, g, seen_rows=None)
+
+
+@pytest.mark.parametrize("cells, controls, msg", [
+    ({"field": ["d"], "bit": [16]}, None, "Q4_K d has bits 0..15, not 16"),
+    ({"field": ["scales"], "bit": [6]}, None, "Q4_K scales has bits 0..5, not 6"),
+    ({"field": ["d"], "bit": [14]}, {"bucket": "emb_unseen", "cells": ["sc.b6"], "k": 1}, "Q4_K scales has bits 0..5, not 6"),
+    ({"field": ["d"], "bit": [14]}, {"bucket": "emb_unseen", "cells": ["d.14"], "k": 1}, "write it as field.bNN"),
+])
+def test_sampled_refuses_bits_outside_the_field(fakes, sim_file, cells, controls, msg):
+    """These used to escape `check` as an AssertionError or a ValueError: a traceback instead of a refusal."""
+    r, g = sampled(sim_file, cells=cells, controls=controls)
+    with pytest.raises(sweep.SweepError, match=msg):
+        sweep.expand(r, g, seen_rows={0, 1, 2, 3})
+
+
+def test_cells_bit_is_all_or_a_list_of_bits(fakes, sim_file):
+    with pytest.raises(simulation.SimulationError, match="cells.bit"):
+        sampled(sim_file, cells={"field": ["d"], "bit": "12-14"})
+
+
+def test_sampled_records_the_inferred_qtype(fakes, sim_file):
+    """Without `attack.qtype`, the plan still says which block type it sampled; the report needs it."""
+    r = simulation.load(sim_file(model="tiny-q4k", attack={"type": "block_field", "where": "file"},
+                                 sweep={"design": "sampled", "cells": {"field": ["d", "dmin"], "bit": [14]}, "k": 6}))
+    rows = sweep.expand(r, GGUFMap.load(config.model_path("tiny-q4k")))
+    assert r.dump()["attack"]["qtype"] is None and {row["qtype"] for row in rows} == {"Q4_K"}
+
+
 def test_sampled_needs_the_model(fakes, sim_file):
     r, _ = sampled(sim_file)
     with pytest.raises(sweep.SweepError, match="fetch the model"):
