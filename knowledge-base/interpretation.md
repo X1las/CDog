@@ -23,7 +23,7 @@
 | Mean KLD | Change in next-token distributions relative to clean on the specified text, in nats. Higher indicates a larger distribution shift, not directly an error rate. Small negative printed values can be numerical noise. |
 | `same_top_p` | Percentage of evaluation positions whose highest-probability token agrees with the clean reference. It is not answer accuracy. |
 | Perplexity (`ppl_q`) | Prediction difficulty on the evaluation text; compare with the matching clean reference. Very large or infinite values indicate severe numerical/prediction degradation, not a meaningful bounded score. |
-| `dw_rel` | Relative weight change for the selected block, computed without inference; it is a proxy, not a detector evaluation. |
+| `dw_rel` | Relative L2 weight change (`dw_l2 / ‖w_clean‖₂`) pooled over all touched, dequantizable blocks/elements, computed without inference; it is a proxy, not a detector evaluation. Check `dw_skipped` for excluded types. |
 | Gibberish | A heuristic applied to generated text, not a human assessment. In Q4_K sweeps, generation is conditional on KLD > 0.02 or a subthreshold audit; unmeasured text must not be interpreted as fluent. |
 | Catastrophic | For KLD reports: KLD failure/non-finite, crash/timeout/model load failure, mean KLD > 1 nat, or gibberish. This is a project-specific composite, not necessarily a crash. |
 | Above floor | Mean KLD > `max(3 * floor(layer), 1e-4)`; the floor is estimated from minimal flips in or near that layer, supplemented by a same-model noise-floor run. Only applicable when a layer/floor is available. |
