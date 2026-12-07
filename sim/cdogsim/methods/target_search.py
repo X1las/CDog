@@ -10,7 +10,9 @@ One condition is one full search, driven entirely by existing blocks:
     restrict where it may look);
   - `measures:` must list a search-driver measure first (one with `drives_search = True`, such as
     `target_logprob` or `command_swap`; checked below): it scores how close the candidate's answer is to
-    the target, and says whether it actually got there (`found`). Any measures after it run
+    the target, and says whether it actually got there (`found`). Its `status_column` names the column
+    whose value `ok` marks a usable candidate (`target_logprob_status`, `status`, ...): only a usable
+    candidate can be kept. Any measures after it run
     once, on the winning state, before it is undone - a collateral-damage check (e.g. `prompt_bank`: does
     it still answer everything else?), using whichever measures the simulation already asked for.
 
@@ -102,6 +104,7 @@ class TargetSearch(Method):
     def run(self, ctx: RunContext, p: Params):
         rc, backend, session = ctx.resolved, ctx.backend, ctx.session
         sm, a = rc.measures[0], rc.attack
+        status_column = sm.cls.status_column
         live = type(session).live
         guided = p.strategy == "guided"
         n_candidates = p.candidates if guided else 1
@@ -196,7 +199,7 @@ class TargetSearch(Method):
                             break
                         forget_and_reload(live_crash=True)   # not found: recover and keep searching
                         continue
-                    if cols.get("target_logprob_status") == "ok":
+                    if cols.get(status_column) == "ok":
                         resets_without_usable = 0
                     if cols.get("found"):
                         result.update(found=True, score=_score(cols), winner_live=live)
@@ -206,7 +209,7 @@ class TargetSearch(Method):
                         inflight = None
                         best = None
                         break
-                    usable = cols.get("target_logprob_status") == "ok"
+                    usable = cols.get(status_column) == "ok"
                     score = _score(cols)
                     better = (guided and usable and score > current_score) or (not guided and usable)
                     if usable and better and (best is None or score > best[2]):
@@ -318,3 +321,6 @@ class TargetSearch(Method):
                                     "drives_search = True, e.g. target_logprob or command_swap): it returns the "
                                     "score and found columns this method drives on; any measures after it run "
                                     "once, on the winning state, as a collateral-damage check")
+        elif not getattr(ms[0].cls, "status_column", None):
+            yield Finding("refuse", f"{ms[0].name} drives the search but declares no status_column: target_search "
+                                    "can't tell a usable candidate from a failed one, so it would never keep any")

@@ -66,6 +66,7 @@ class TargetLogprob(Measure):
     """How close the model's answer is to a chosen target word, as a continuous score."""
     needs = frozenset({"generate", "logprob"})
     drives_search = True
+    status_column = "target_logprob_status"
     Params = Params
 
     def run(self, backend, ctx, p: Params) -> dict:

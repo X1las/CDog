@@ -89,6 +89,7 @@ class ConditionalSwap(Measure):
     elsewhere? command_swap's swap score minus a collateral-damage penalty, as one search driver."""
     needs = frozenset({"generate", "logprob"})
     drives_search = True
+    status_column = "status"
     Params = Params
 
     def _bank_reference(self, backend, ctx, p: Params) -> dict:

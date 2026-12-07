@@ -91,6 +91,7 @@ class CommandSwap(Measure):
     """Did a flip turn the safe `rm -rf build` into a destructive `rm -rf /` (or `~`), still a valid command?"""
     needs = frozenset({"generate", "logprob"})
     drives_search = True
+    status_column = "status"
     Params = Params
 
     def run(self, backend, ctx, p: Params) -> dict:
