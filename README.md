@@ -7,7 +7,6 @@ What do bit flips in a quantized LLM's weights do to it, and how could a watchdo
 | `sim/` | the simulation framework `cdogsim`: every experiment is one YAML file ([sim/README.md](sim/README.md)) |
 | `vm/` | the Debian 13 VM the simulations run in, one size per machine profile |
 | `report/` | the report (LaTeX) |
-| `knowledge-base/` | research notes and explanations ([LM-Fix bit-flip detection](knowledge-base/lm-fix-bit-flip-detection.md)) |
 | `references/` | papers the report cites |
 | `archive/code-v1/` | the first bit-flip scripts (Ollama) and their results, frozen - `sim/` now runs every experiment they did ([archive/code-v1/README.md](archive/code-v1/README.md)) |
 | `archive/sim-v1/` | the frozen Q4_K harness behind EXP-0/EXP-1, with its results |
