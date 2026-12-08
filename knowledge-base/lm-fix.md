@@ -18,6 +18,14 @@ The paper uses **test vector** for a fixed, known audit input, not something the
 
 As with a normal input, token IDs are represented numerically inside the model. LM-Fix runs the test input to generate one output token and uses a hook to capture an internal output tensor before sampling. It compares that tensor with a reference recorded from the clean model. A mismatch flags a fault. It checks numeric internal results, not whether a generated answer looks correct. With unchanged weights and a sufficiently repeatable inference setup, the same test should produce the same checked tensor; checking before sampling avoids sampling randomness, but does not by itself guarantee bitwise deterministic computation.
 
+The operational sequence is:
+
+1. **Enroll a clean model.** Run the fixed test vector through the known-healthy model and store the resulting hooked tensor as the reference.
+2. **Generate a user response.** Process the user's prompt with the current model. In per-prompt mode, the paper describes verification after response generation but before delivery, and also says detection can run in batch alongside generation. It separately allows periodic checks; periodic mode alone does not mean every response has passed a fresh audit.
+3. **Run the audit probe.** Run the same fixed test vector through the current model and capture the corresponding tensor at the same hook point.
+4. **Compare with the reference.** A matching tensor passes this check. A mismatch indicates that the probe's internal computation changed and flags possible corruption; it does not, by itself, prove the cause is a bit flip or identify the changed parameter.
+5. **Gate delivery and recover if needed.** In per-prompt mode, deliver the response after a passing audit. If that audit fails, do not deliver it as verified; enter the separate recovery procedure, then regenerate the user's response using the restored model and verify it.
+
 **Test-vector length (TVL)** is the number of input tokens in the detection test sequence, not the number of audits, model layers or injected flips (p. 5). TVL 200 means a 200-token input for one audit generating one output token. In the reported experiments, a longer test generally improves detection coverage at additional computational cost. Detection may run per prompt or periodically; periodic checks can leave an interval in which corruption is not yet detected.
 
 ## Reference data
