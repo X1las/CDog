@@ -42,7 +42,7 @@ The framework is written in Python. It uses pydantic and PyYAML to read and vali
 \label{app:parity}
 
 % Drafted with Claude on 9 Dec 2026 from the local notes on the parity runs of 20 and 21 Oct 2026. Every number
-% was checked against the committed file that the table names; the one claim that could not be is marked Unconfirmed.
+% was checked against the committed file that the table names; the one claim that could not be (check 1) says so in its row.
 
 Before the framework was used for new experiments, it re-ran the experiments of the two earlier sets of scripts (Section~\ref{SimValidation}): the harness for experiments on Q4\_K blocks, kept in \texttt{archive/sim-v1/}, and our first scripts, kept in \texttt{archive/code-v1/}. Table~\ref{tab:parity} lists the ten checks. A check passes when it reaches the same verdict as the earlier result, not necessarily the same numbers: the harness ran a llama.cpp build of its own directly on Windows, our first scripts ran the model with Ollama, and \texttt{cdogsim} ran llama.cpp release b11516 in the virtual machine on the Intel Core i7-9750H host (Table~\ref{tab:setup-hosts}), on 20 and 21 October 2026.
 
@@ -67,12 +67,12 @@ The harness measured two samples of Q4\_K flips in Qwen2.5-1.5B-Instruct: a smal
     \endfoot
     \bottomrule
     \endlastfoot
-    % Unconfirmed: no committed log of the test run of 20-21 Oct 2026. The test passed when re-run on
+    % Note: no committed log of the test run of 20-21 Oct 2026. The test passed when re-run on
     % 9 Dec 2026 (commit 59d37eb, in WSL: 3 passed).
     1 & Bit addressing in quantized blocks
       & All 1,152 addressable bits of 4 Q4\_K blocks of Qwen2.5-1.5B-Instruct, 4,608 flips: 0 failures against the \texttt{gguf} decoder. A deliberately broken map fails.
         \newline \nolinkurl{sim-v1/exp0_harness/results/test_flip_semantics.json}, \nolinkurl{sim-v1/exp0_harness/README.md}
-      & Every addressable bit of 3 Q4\_K blocks of random bytes and 3 Q8\_0 blocks, in a small generated GGUF file, against the same decoder; a deliberately broken map fails. Passes. \textbf{[Unconfirmed: no committed record of the test run.]}
+      & Every addressable bit of 3 Q4\_K blocks of random bytes and 3 Q8\_0 blocks, in a small generated GGUF file, against the same decoder; a deliberately broken map fails. Passes when re-run on 9 Dec 2026; the October run left no committed record.
       & none: a unit test, \nolinkurl{sim/tests/test_gguf_offsets.py} \\
     \addlinespace
     2 & Smoke flip: bit~14 of \texttt{d} in a block of \texttt{blk.14.ffn\_up}
