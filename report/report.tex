@@ -20,6 +20,8 @@
 \usepackage{booktabs} % \toprule, \midrule, \bottomrule in tables
 \usepackage{array} % the L{width} column type below
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+% \run{q4k\_field\_sensitivity}: a simulation's name in typewriter type that may break after an underscore
+\DeclareRobustCommand{\run}[1]{\texttt{\begingroup\def\_{\textunderscore\allowbreak}#1\endgroup}}
 \usepackage{tikz} % the simulation pipeline figure in How We Test
 \usetikzlibrary{arrows.meta, positioning, fit}
 \usepackage{titling} % For customizing the title page
