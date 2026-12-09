@@ -38,6 +38,98 @@ Every run of a simulation gets its own folder, \texttt{results/<simulation>/<dat
 
 The framework is written in Python. It uses pydantic and PyYAML to read and validate configuration files, Typer and rich for the command line, the \texttt{gguf} package to parse and decode GGUF files, \texttt{huggingface\_hub} to download models, psutil to monitor CPU and memory use, pandas, SciPy and Matplotlib for the report, the \texttt{cryptography} package for the encryption experiment, and pytest for the tests. Some common tools were considered and left out. Experiment trackers such as MLflow need a server or an account, while CSV and Markdown files in git can be reviewed like code. The lm-evaluation-harness depends on PyTorch, which is too heavy for small virtual machines, and \texttt{llama-perplexity} already runs HellaSwag. Fault-injection libraries such as PyTorchFI target PyTorch models rather than GGUF files, so the bit flipping is built on the \texttt{gguf} package and NumPy instead.
 
+\subsection{Checks Against the Earlier Scripts}
+\label{app:parity}
+
+% Drafted with Claude on 9 Dec 2026 from the local notes on the parity runs of 20 and 21 Oct 2026. Every number
+% was checked against the committed file that the table names; the one claim that could not be is marked Unconfirmed.
+
+Before the framework was used for new experiments, it re-ran the experiments of the two earlier sets of scripts (Section~\ref{SimValidation}): the harness for experiments on Q4\_K blocks, kept in \texttt{archive/sim-v1/}, and our first scripts, kept in \texttt{archive/code-v1/}. Table~\ref{tab:parity} lists the ten checks. A check passes when it reaches the same verdict as the earlier result, not necessarily the same numbers: the harness ran a llama.cpp build of its own directly on Windows, our first scripts ran the model with Ollama, and \texttt{cdogsim} ran llama.cpp release b11516 in the virtual machine on the Intel Core i7-9750H host (Table~\ref{tab:setup-hosts}), on 20 and 21 October 2026.
+
+The harness measured two samples of Q4\_K flips in Qwen2.5-1.5B-Instruct: a smaller one, with 30 flips in each of the 48 (field, bit) cells of a block and 25 control flips, 1,465 in all, and a larger one, with 140 flips in each of six cells, 840 in all. \texttt{cdogsim} re-ran both, as \texttt{q4k\_field\_sensitivity} and \texttt{q4k\_headline}, with the same flips: all 1,465 and all 840 are at the same byte and bit as the harness's.
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}rL{0.15\textwidth}L{0.28\textwidth}L{0.28\textwidth}L{0.18\textwidth}@{}}
+    \caption{The ten checks of \texttt{cdogsim} against the earlier scripts. Earlier results are files under \texttt{archive/}, and run folders are under \texttt{sim/results/}. KL divergences are means over 512 tokens, rounded to three significant figures; \emph{top-1} is the share of tokens whose most likely prediction is unchanged, and \emph{catastrophic} is defined in Section~\ref{SimVerdicts}.}
+    \label{tab:parity} \\
+    \toprule
+    & Check & Earlier result & \texttt{cdogsim} result & Run folder \\
+    \midrule
+    \endfirsthead
+    \toprule
+    & Check & Earlier result & \texttt{cdogsim} result & Run folder \\
+    \midrule
+    \endhead
+    \midrule
+    \multicolumn{5}{r@{}}{\emph{Continued on the next page.}} \\
+    \endfoot
+    \bottomrule
+    \endlastfoot
+    % Unconfirmed: no committed log of the test run of 20-21 Oct 2026. The test passed when re-run on
+    % 9 Dec 2026 (commit 59d37eb, in WSL: 3 passed).
+    1 & Bit addressing in quantized blocks
+      & All 1,152 addressable bits of 4 Q4\_K blocks of Qwen2.5-1.5B-Instruct, 4,608 flips: 0 failures against the \texttt{gguf} decoder. A deliberately broken map fails.
+        \newline \nolinkurl{sim-v1/exp0_harness/results/test_flip_semantics.json}, \nolinkurl{sim-v1/exp0_harness/README.md}
+      & Every addressable bit of 3 Q4\_K blocks of random bytes and 3 Q8\_0 blocks, in a small generated GGUF file, against the same decoder; a deliberately broken map fails. Passes. \textbf{[Unconfirmed: no committed record of the test run.]}
+      & none: a unit test, \nolinkurl{sim/tests/test_gguf_offsets.py} \\
+    \addlinespace
+    2 & Smoke flip: bit~14 of \texttt{d} in a block of \texttt{blk.14.ffn\_up}
+      & Exactly one bit changed, byte 520,668,705, bit~6, the same on every repeat. Mean KLD 14.8, top-1 0\,\%, gibberish.
+        \newline \nolinkurl{sim-v1/exp0_harness/results/smoke_flip.json}
+      & The same byte and bit in all 3 runs. Mean KLD 15.0 in each, top-1 0\,\%, gibberish.
+      & \nolinkurl{v1_smoke_flip/2026-10-20_1839} \\
+    \addlinespace
+    3 & The clean model repeats exactly
+      & 5 repeats identical, generated text included. The same perplexity (7.041442), KLD 0 and top-1 100\,\% at 1, 4, 6 and 12 threads.
+        \newline \nolinkurl{sim-v1/exp0_harness/results/noise_floor.json}
+      & 15 of 15 runs, 5 each at 1, 2 and 4 threads, identical to the clean reference: KLD 0, top-1 100\,\%, the same text.
+      & \nolinkurl{determinism/2026-10-20_1830} \\
+    \addlinespace
+    4 & Flips that cannot matter give exactly 0
+      & 3 flips in the embedding row of a token absent from the text, and the smallest possible change of 3 norm weights: KLD 0, top-1 100\,\%. The same for the 25 control flips of the smaller Q4\_K sample, also in such rows.
+        \newline \nolinkurl{sim-v1/exp0_harness/results/noise_floor.json}, \nolinkurl{sim-v1/exp1_sensitivity/results/analysis_standard/table_control_emb_unseen.csv}
+      & KLD 0 and top-1 100\,\% for the 3 embedding flips of \texttt{noise\_floor} and the 25 control flips of \texttt{q4k\_field\_sensitivity}.
+      & \nolinkurl{noise_floor/2026-10-20_1840}, \nolinkurl{q4k_field_sensitivity/2026-10-20_1848} \\
+    \addlinespace
+    5 & Noise floor: the mean KLD of the smallest flips
+      & Median in early layers 0.00529, in late layers 0.00185, in the last layer 0. The largest sample, 0.00679, is under half the 0.02 trigger for text generation.
+        \newline \nolinkurl{sim-v1/exp0_harness/results/noise_floor.json}
+      & 0.00487, 0.00149 and 0, over 45 samples. The largest, 0.00565, is also under half the trigger.
+      & \nolinkurl{noise_floor/2026-10-20_1840} \\
+    \addlinespace
+    6 & The fields, bits and roles where Q4\_K flips are catastrophic
+      & Catastrophic in 20, 19, 10 and 2 of 30 flips of \texttt{d} bit~14, \texttt{dmin} bit~14, \texttt{d} bit~13 and \texttt{dmin} bit~13, in none of the other 44 cells, and only in bytes 1 and 3 of the block. By role, for these four cells together, on the larger sample: \texttt{attn\_q} 0\,\% $<$ \texttt{token\_embd} 3\,\% $<$ \texttt{ffn\_up} 52\,\% $<$ \texttt{ffn\_down} 63\,\% $<$ \texttt{ffn\_gate} 67\,\% $<$ \texttt{attn\_output} 89\,\%; on the smaller one, \texttt{ffn\_gate} 58\,\% $<$ \texttt{ffn\_down} 75\,\%.
+        \newline \nolinkurl{sim-v1/exp1_sensitivity/results/analysis_standard/} (\nolinkurl{table_cells.csv}, \nolinkurl{table_bytes.csv}, \nolinkurl{table_role_top2.csv}), \nolinkurl{sim-v1/exp1_sensitivity/results/analysis_headline/table_role_top2.csv}
+      & The same: 20, 19, 10 and 2 of 30, none elsewhere, only in bytes 1 and 3, and on the smaller sample the same count for every role. On the larger sample, the same role order, except that \texttt{ffn\_gate} (66\,\%) and \texttt{ffn\_down} (71\,\%) swap, within their 95\,\% intervals (56--75\,\% and 57--81\,\%); the other roles 0, 1, 50 and 89\,\%.
+      & \nolinkurl{q4k_field_sensitivity/2026-10-20_1848}, \nolinkurl{q4k_headline/2026-10-21_0944} \\
+    \addlinespace
+    7 & HellaSwag: the clean accuracy, and loud flips at chance
+      & Clean 63\,\% on 100 tasks. The two loud flips, bit~14 of \texttt{d} and of \texttt{dmin} (mean KLD 14.0 and 12.4), 28 and 23\,\%; chance is 25\,\%.
+        \newline \nolinkurl{sim-v1/exp1_sensitivity/results/acc_panel_standard.csv}
+      & Clean 62\,\%. Four loud flips (mean KLD 14.0 to 20.0) 17 to 29\,\%; two quiet ones (mean KLD 0.121 and 0.393) 62\,\%.
+      & \nolinkurl{hellaswag_panel/2026-10-21_1700} \\
+    \addlinespace
+    8 & A stopped run resumes
+      & Raising the smaller Q4\_K sample from 10 to 30 flips per cell skipped the 505 flips already done and ran the other 960.
+        \newline \nolinkurl{sim-v1/exp1_sensitivity/results/run_standard_k30.log}
+      & \texttt{q4k\_field\_sensitivity} ran 756 conditions in its first session and the other 709 in a second; \texttt{q4k\_headline} was interrupted after 117 and resumed with the other 723. No condition is missing or ran twice, except 29 whose KL measurement failed and that were deliberately measured again.
+      & \nolinkurl{q4k_field_sensitivity/2026-10-20_1848}, \nolinkurl{q4k_headline/2026-10-21_0944} \\
+    \addlinespace
+    9 & Random flips in Qwen3.5-0.8B, from our first scripts
+      & Correct answers out of 50 (5 questions, 10 seeds), with Ollama and a model file that also holds a vision encoder: 50 at 8 flips, 46 at 64, 19 at 512, 0 at 4,096 and 32,768.
+        \newline \nolinkurl{code-v1/results/2026-10-11/conditions.csv}
+      & 50, 35, 3, 0 and 0, with llama.cpp and the text-only file, since llama.cpp does not load the earlier one: the same verdicts, with damage from fewer flips, as every flip now lands in a tensor that the text measures run.
+      & \nolinkurl{random_vs_targeted/2026-10-21_1222} \\
+    \addlinespace
+    10 & Targeted flips of Q8\_0 scales land in tensors the text runs
+      & None: the attack is new.
+      & Bit~14 of the scale \texttt{d} of Q8\_0 blocks, 1, 3 and 8 flips, 10 seeds each: in all 30 conditions, every flip lands in a tensor that the text measures run. Correct answers out of 50: 22, 2 and 0.
+      & \nolinkurl{random_vs_targeted/2026-10-21_1222} \\
+\end{longtable}
+\endgroup
+
 \subsection{Extending the Framework}
 \label{app:extending}
 

@@ -216,9 +216,7 @@ The clean model is exactly repeatable. On the CPU backend with greedy decoding, 
 
 The framework is covered by automated tests, which run on every push and pull request to the repository. The most important one checks the bit addressing inside quantized blocks. For real Q4\_K and Q8\_0 blocks, it flips every addressable bit, and an independent decoder, the \texttt{gguf} Python package that comes with llama.cpp, confirms that exactly one bit changed, that only the expected weights were affected, and that their new values match the flipped field. A deliberately broken address map must fail the same test. Further tests run the real llama.cpp programs on a small model; they are skipped where llama.cpp is not installed.
 
-The framework replaced two earlier sets of scripts: our first scripts, which ran the model with Ollama \parencite{Ollama} and could already flip the memory of a running model, and a harness for experiments on Q4\_K blocks. Many simulations port an experiment from one of them. Before relying on the framework, we re-ran the earlier experiments with it and compared the outcomes with the earlier scripts' own results: all ten checks reached the same verdict, though not always the same numbers.
-% REVIEW: the evidence is docs/merge/06-parity.md (20-21 Oct), which is kept local and not in the repo.
-% Decide whether to commit it or summarise it in an appendix, so the claim can be checked.
+The framework replaced two earlier sets of scripts: our first scripts, which ran the model with Ollama \parencite{Ollama} and could already flip the memory of a running model, and a harness for experiments on Q4\_K blocks. Many simulations port an experiment from one of them. Before relying on the framework, we re-ran the earlier experiments with it and compared the outcomes with the earlier scripts' own results (Appendix~\ref{app:parity}). All nine checks that had an earlier result reached the same verdict, though not always the same numbers, and a tenth confirmed that every flip of the new targeted attack lands in a tensor that the text measures run.
 
 \subsubsection{Design Choices}
 \label{SimDesignChoices}
