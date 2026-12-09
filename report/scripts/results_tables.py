@@ -46,7 +46,7 @@ RUNS = {
     "noise_floor": "noise_floor/2026-10-20_1840",
     "determinism": "determinism/2026-10-20_1830",
     "hellaswag": "hellaswag_panel/2026-10-21_1700",
-    "runtime": "runtime_before_after/2026-10-22_1744",
+    "runtime": "runtime_before_after/2026-12-07_2054",   # the rerun after the live-method fix (ed0ce9a)
 }
 
 MINUS = "$-$"
@@ -326,12 +326,13 @@ def hellaswag() -> str:
 
 def runtime() -> str:
     phases = ("before", "after", "restored")
-    cols = [f"{p}_n_correct" for p in phases] + [f"{p}_tokens_per_s" for p in phases]
+    cols = [f"{p}_{c}" for c in ("n_correct", "n_same_as_clean", "tokens_per_s") for p in phases]
     t = by_condition("runtime", cols)
-    lines = [r"\begin{tabular}{@{}lrrrrrrr@{}}", r"        \toprule",
-             r"         &  & \multicolumn{3}{c}{correct answers (of 5)} & \multicolumn{3}{c}{tokens/s} \\",
-             r"        \cmidrule(lr){3-5}\cmidrule(lr){6-8}",
-             r"        condition & $n$ & before & after & restored & before & after & restored \\",
+    lines = [r"\begin{tabular}{@{}lrrrrrrrrrr@{}}", r"        \toprule",
+             r"         &  & \multicolumn{3}{c}{correct answers (of 5)} & \multicolumn{3}{c}{same as clean (of 5)}"
+             r" & \multicolumn{3}{c}{tokens/s} \\",
+             r"        \cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-11}",
+             r"        condition & $n$ & before & after & restored & before & after & restored & before & after & restored \\",
              r"        \midrule"]
     for cond, r in t.iterrows():
         lines.append(row(tt(cond), int(r.n), *(g4(r[c]) for c in cols)))

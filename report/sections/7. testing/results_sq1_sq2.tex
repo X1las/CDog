@@ -111,16 +111,14 @@ The six flips, three in \texttt{d} and three in \texttt{dmin}, were dealt over t
     \footnotesize
     \setlength{\tabcolsep}{3pt}
     \input{sections/7. testing/tables/res_runtime}
-    \caption{Answers and speed before a live flip, after it, and after undoing it, without reloading; Qwen3.5-0.8B, flips in the memory of the running model. Run \texttt{sim/\allowbreak results/\allowbreak runtime\_before\_after/\allowbreak 2026-10-22\_1744}. $n$ is the number of seeds; the values are means over the seeds. Tokens per second are those of the \texttt{perf} measure. Conditions are listed as in \texttt{summary.md}.}
+    \caption{Answers and speed before a live flip, after it, and after undoing it, without reloading; Qwen3.5-0.8B, flips in the memory of the running model. Run \texttt{sim/\allowbreak results/\allowbreak runtime\_before\_after/\allowbreak 2026-12-07\_2054}. $n$ is the number of seeds; the values are means over the seeds. \emph{Same as clean} counts the answers identical to the clean model's, which answers all five correctly. Tokens per second are those of the \texttt{perf} measure. Conditions are listed as in \texttt{summary.md}.}
     \label{tab:res-runtime}
 \end{table}
 
 The run flipped 1, 8, 64 or 512 random bits in the memory of the running model, 5 seeds each, plus 5 baselines without flips, and asked the five questions of the short bank before the flip, after it, and after undoing it without a reload.
 % TODO(Matthieu): interpretation of Table~\ref{tab:res-runtime}.
-% REVIEW: two runs exist, 2026-10-22_1714 (VirtualBox, no summary.md) and 2026-10-22_1744 (Linux host, no VM); Matthieu chose 1744.
-% REVIEW: summary.md gives no intervals for this run. The n_same_as_clean columns (before, after, restored) are left out: in answers.csv.gz
-% same_as_clean is True for all 375 answers of the run (125 per phase), including 26 answers after the flip with correct False, e.g. in
-% num_flips=64#02, and answers after the flip that are correct but worded differently from the clean answer. The summary's "5 of 5
-% identical to the clean reference" for the baselines rests on the same column, so it is not quoted either. Run 1714 shows the same pattern.
+% TODO(Matthieu): whether to mention the discarded 22 Oct runs, 2026-10-22_1714 and 2026-10-22_1744, kept in sim/results/. Both ran
+% before the live-method fix ed0ce9a (6 Dec), so their n_same_as_clean always equals n_total. They ran on the AMD Ryzen 5 7600X host,
+% this rerun on the Intel Core i7-9750H, so their tokens/s are not comparable with it.
 
 % TODO(Matthieu): interpretation for SQ2, whether the damage is measurable.
