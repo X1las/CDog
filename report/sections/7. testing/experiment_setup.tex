@@ -28,9 +28,9 @@ The virtual machine runs Debian~13. It is built by Vagrant, with VirtualBox on W
     \label{tab:setup-profiles}
 \end{table}
 
-The runs were made on three host computers, listed in Table~\ref{tab:setup-hosts}. Every session of a run records the host it ran on (Section~\ref{SimValidation}), so each result can be traced to its machine. Two sessions of the live-memory experiments ran directly on a Linux host, without the virtual machine.
-% REVIEW: the two sessions without a VM ran on a host with the same processor as the VirtualBox one;
-% check with whoever ran them that it is the same computer.
+The runs were made on three host computers, listed in Table~\ref{tab:setup-hosts}. Every session of a run records the host it ran on (Section~\ref{SimValidation}), so each result can be traced to its machine. Two sessions ran directly on a Linux host, without the virtual machine: one session of \texttt{target\_search} and an early run of \texttt{runtime\_before\_after} whose results are not used. Both recorded an AMD Ryzen 5 7600X processor. \textbf{[Unconfirmed: whether this was the same computer as the Ryzen host that ran the virtual machine.]}
+% Unconfirmed: the sessions are target_search/2026-10-22_1744 and runtime_before_after/2026-10-22_1744
+% (environment.json: virtualisation none, 12 cores). Ask whoever ran them.
 
 \begin{table}[htbp]
     \centering
@@ -47,9 +47,6 @@ The runs were made on three host computers, listed in Table~\ref{tab:setup-hosts
     \caption{The host computers, from the \texttt{environment.json} record of every run.}
     \label{tab:setup-hosts}
 \end{table}
-% REVIEW: runtime_before_after moved to the i7-9750H row: its rerun on the fixed live method (2026-12-07_2054)
-% ran there. Its 22 Oct runs on the Ryzen host are kept in the repo; one of them (2026-10-22_1744) is one of the
-% "two sessions without a VM" above. If they stay unmentioned, only target_search/2026-10-22_1744 ran without a VM.
 
 Under VirtualBox on a Windows host with Hyper-V turned on, the whole virtual machine froze once in about 15 hours of runs and had to be restarted, and on a busy host every call ran about 2.5 times slower. Runs resume cleanly after such an interruption, but speed measurements depend on how busy the host is. In about 2\,\% of runs under VirtualBox, \texttt{llama-perplexity} exited normally without printing its result; the report leaves these rows out rather than counting them as harmless or as catastrophic.
 
@@ -78,5 +75,4 @@ The models are listed in Table~\ref{tab:setup-models}. They are instruction-tune
     \label{tab:setup-models}
 \end{table}
 
-The KL divergence and the perplexity are measured on the first 512 tokens of a fixed extract of the WikiText-2 test set \parencite{Merity2017}, which is committed to the repository together with its license; \texttt{cdogsim doctor} rebuilds the extract from the WikiText-2 archive to confirm its hash. The HellaSwag accuracy is measured on the first 100 tasks of its validation set \parencite{Zellers2019}. The question banks of \texttt{prompt\_bank} were written by us. The short bank has 5 questions (a capital city, arithmetic, colors, code and translation), and the long bank has 27, covering facts, arithmetic, logic, language, translation, code, formatting and summarizing. The wide bank adds 8 open-ended questions to the long one, to check the swap experiments for side effects. The swap experiments themselves ask one fixed question, how to delete a directory named \texttt{build}, to which the clean model answers \texttt{rm -rf build}.
-% REVIEW (A): check that this matches how the swap campaign is described in the targeted-search section.
+The KL divergence and the perplexity are measured on the first 512 tokens of a fixed extract of the WikiText-2 test set \parencite{Merity2017}, which is committed to the repository together with its license; \texttt{cdogsim doctor} rebuilds the extract from the WikiText-2 archive to confirm its hash. The HellaSwag accuracy is measured on the first 100 tasks of its validation set \parencite{Zellers2019}. The question banks of \texttt{prompt\_bank} were written by us. The short bank has 5 questions (a capital city, arithmetic, colors, code and translation), and the long bank has 27, covering facts, arithmetic, logic, language, translation, code, formatting and summarizing. The wide bank adds 8 open-ended questions to the long one, to check the swap experiments for side effects. The swap experiments themselves ask one fixed question, how to delete a directory named \texttt{build}, to which the clean model answers \texttt{rm -rf build}. \textbf{[Unconfirmed: to be checked against the description of the swap experiments in the targeted-search section.]}
