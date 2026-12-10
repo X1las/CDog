@@ -76,6 +76,7 @@ class RunContext:
     worker: int
     stop: Any = None                   # runner's shared stop event
     deadline: float | None = None      # monotonic time, shared --max-minutes budget
+    notify: Any = None                 # notify.Notifier for progress pings; None = no notifications
 
 
 class Block:
@@ -140,6 +141,8 @@ class Measure(Block):
     set to the reference's columns. Column names carry the measure's name where they could clash (`kld_status`),
     since the row's own `status` and `wall_s` belong to the runner."""
     needs: ClassVar[frozenset[str]] = frozenset()   # backend capabilities it uses: generate, perplexity
+    drives_search: ClassVar[bool] = False   # may it drive target_search? True = returns score + found columns
+    status_column: ClassVar[str | None] = None   # a driver's column whose value `ok` marks a usable candidate
 
     def run(self, backend, ctx: MeasureContext, p: BaseModel) -> dict:
         """Flat columns, binary or continuous. A measure that couldn't run returns empty columns and says

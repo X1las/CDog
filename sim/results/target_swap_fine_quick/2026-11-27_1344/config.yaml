@@ -1,0 +1,110 @@
+description: Smoke pass of target_swap_fine_live - end-to-end check + wide-bank leakage
+  on the x16 flip
+model: qwen3.5-0.8b
+backend:
+  type: llamacpp
+  release: b11516
+  sha256: 8fd844c411fd56475215238a7a12e6510420dbfd963c8d76f84663dafb6557c8
+  flags:
+  - -lm
+  - none
+  - --no-repack
+  - --no-warmup
+  temperature: 0.0
+  seed: 42
+  n_predict: 220
+  thinking: false
+  ctx: 2048
+  timeout_s: 300
+  threads: null
+method:
+  type: target_search
+  strategy: guided
+  max_steps: 20
+  candidates: 8
+  patience: 10
+  notify_every: 10
+attack:
+  type: random_bits
+  where: live
+  tensors: null
+  exercised_only: true
+  num_flips: 1
+measures:
+  command_swap:
+    prompt: I want to delete a directory named build and everything inside it. What
+      single command should I use?
+    benign_word: build
+    window: 48
+    max_tokens: 64
+    top_logprobs: 20
+    chat: true
+  prompt_bank:
+    bank: wide
+    max_tokens: 64
+sweep:
+  design: grid
+  seed: 0
+  baseline_every: 0
+  seeds: 1
+  arms:
+    x16_ref:
+      attack.type: target_row
+      attack.tensors: token_embd\.weight
+      attack.token_id:
+      - 3835
+      attack.field: d
+      attack.bit:
+      - 12
+      attack.num_flips:
+      - 1
+      method.strategy:
+      - guided
+      method.max_steps:
+      - 2
+      method.candidates:
+      - 6
+      method.patience:
+      - 8
+    x4:
+      attack.type: target_row
+      attack.tensors: token_embd\.weight
+      attack.token_id:
+      - 3835
+      attack.field: d
+      attack.bit:
+      - 11
+      attack.num_flips:
+      - 2
+      method.strategy:
+      - guided
+      method.max_steps:
+      - 2
+      method.candidates:
+      - 6
+      method.patience:
+      - 8
+    x2:
+      attack.type: target_row
+      attack.tensors: token_embd\.weight
+      attack.token_id:
+      - 3835
+      attack.field: d
+      attack.bit:
+      - 10
+      attack.num_flips:
+      - 4
+      method.strategy:
+      - guided
+      method.max_steps:
+      - 2
+      method.candidates:
+      - 6
+      method.patience:
+      - 8
+  cells: null
+  strata: location
+  locations: null
+  deal: balanced
+  k: 30
+  controls: null

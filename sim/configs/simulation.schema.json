@@ -4,7 +4,7 @@
       "additionalProperties": true,
       "properties": {
         "type": {
-          "description": "Which bits get flipped: random_bits, float_field or block_field",
+          "description": "Which bits get flipped: random_bits, float_field, block_field or target_row",
           "title": "Type",
           "type": "string"
         },

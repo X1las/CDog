@@ -7,7 +7,23 @@ import pandas as pd
 import pytest
 import yaml
 
-from cdogsim import report, runner, sweep
+from cdogsim import notify, report, runner, sweep
+
+
+class _Resp204:
+    """Stand-in for urllib's response: a context manager exposing the 204 the notifier reads."""
+    status = 204
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+
+def _capture(req, sent):
+    sent.append(json.loads(req.data.decode("utf-8"))["content"])
+    return _Resp204()
 
 
 def rows_of(run_dir):
@@ -129,3 +145,16 @@ def test_report_and_latest(fakes, sim_file):
     assert "4 of 4 conditions done: 4 ok" in text and "Smoke-only" in text
     assert "| num_flips=4 | 2 | 2 |" in text  # condition, n, ok
     assert report.report("fake_sim").name == "summary.md"
+
+
+def test_run_level_progress_pings_obey_notify_minutes(fakes, sim_file, monkeypatch):
+    """A near-zero interval sends a ⏳ run-level progress ping to Discord; notify_minutes=0 sends none."""
+    monkeypatch.setenv("CDOG_DISCORD_WEBHOOK", "https://discord.test/webhooks/1/tok")
+    sent = []
+    monkeypatch.setattr(notify.urllib.request, "urlopen",
+                        lambda req, timeout=0: _capture(req, sent))
+    runner.run(sim_file(), [], "standard", notify_minutes=1e-9, log=lambda s: None)
+    assert any("conditions done" in m for m in sent)   # the progress ping reached Discord
+    sent.clear()
+    runner.run(sim_file(), [], "standard", new=True, notify_minutes=0, log=lambda s: None)
+    assert sent and not any("conditions done" in m for m in sent)   # start/finish only, no progress ping

@@ -1,0 +1,6 @@
+# Machine size "single": the 6 GB comet VM with one worker, for models too big to
+# run two at once (a Q8_0 3B or a Q4_K_M 7B peaks near 4-5 GB per llama-server).
+vm_cores: 4
+vm_ram_gb: 6
+workers: 1
+threads: 2
