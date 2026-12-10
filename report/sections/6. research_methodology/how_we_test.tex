@@ -149,8 +149,6 @@ A corrupted model may hang, crash, fail to load or answer nothing. The backend t
 
 The measures are listed in Table~\ref{tab:sim-measures}. Each measure first runs once on the clean model and saves what the conditions are compared against, such as the clean model's next-token probabilities or its answers. Measures run in the order the simulation lists them, so a measure can depend on an earlier one: the text generation of \texttt{fluency}, the most expensive step, can be limited to the conditions where \texttt{kld} found a change, plus a fixed sample of the other conditions that checks that this trigger misses nothing. A measure that cannot run leaves its columns empty and records why; it never reports a result it did not measure.
 
-% REVIEW (A): check the last three rows (target_logprob, command_swap, conditional_swap) against the
-% targeted-search write-up.
 \begin{table}[htbp]
     \centering
     \small
