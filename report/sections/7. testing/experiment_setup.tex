@@ -1,23 +1,79 @@
 \subsection{Experiment Setup}
+\label{ExperimentSetup}
 
-All experiments in this study run inside a virtual machine that sandboxes both the experiments and the model under test. This ensures that no unintended reactions or interactions can affect the host system, and gives us a controlled, isolated environment for testing.
+% Drafted with Claude from Matthieu's 2 Nov "Experiment Setup" text, which reworked the earlier version of
+% this file (Ollama era). Updated to the run records (environment.json) and configs at the freeze, 7 Dec 2026.
 
-\subsubsection{The Test Model}
-
-The target model is \texttt{qwen3.5:0.8b}, served locally through Ollama. It is small enough to run efficiently on CPU alone, so the VM needs no GPU passthrough. Its GGUF weights are extracted and manipulated with a dedicated Python virtual environment (\texttt{numpy}, \texttt{gguf}, \texttt{huggingface\_hub}). The weights are downloaded and converted entirely inside the VM, so multi-gigabyte files never need to round-trip through the host repository.
+The experiments run inside a virtual machine that sandboxes both the experiments and the model under test. This ensures that no corrupted model or experiment script can affect the host system, and gives every member of the team the same controlled environment, whatever the operating system of their own computer.
 
 \subsubsection{Testing Environment}
+\label{TestingEnvironment}
 
-The sandbox is a Vagrant-managed VirtualBox guest running Debian bookworm64, provisioned by default with 4096 MB of RAM and 4 CPU threads (both configurable via environment variables). Only our experiment scripts are synced into the guest. Provisioning installs Ollama as a systemd service and pulls the target model. Once provisioning completes, we snapshot this clean baseline state, which lets us revert between experiments so that every run starts from an identical, uncorrupted environment.
+The virtual machine runs Debian~13. It is built by Vagrant, with VirtualBox on Windows hosts or, optionally, with libvirt and KVM on Linux hosts, and it comes in the four sizes of Table~\ref{tab:setup-profiles}. Provisioning installs the pinned llama.cpp release and a Python environment containing the framework, then runs \texttt{cdogsim doctor} to check that the machine gives repeatable results. The repository is shared with the virtual machine, so results are written directly into the host's copy of the repository, while the models, the llama.cpp programs and the scratch copies of the model stay on the virtual machine's own disk.
 
-Within this sandbox we distinguish two families of bit-flip attack: one that corrupts a copy of the model's weight file on disk before it is loaded, and one that flips bits directly in the live memory of an already-running model via the process's memory interface. Five experiment scripts build on these to drive full test rounds against either a short, five-prompt canary set or a longer, 27-prompt bank. They cover three methodologies:
+\begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabular}{@{}lrrcL{0.40\textwidth}@{}}
+        \toprule
+        Size & Cores & RAM & Workers $\times$ threads & Use \\
+        \midrule
+        \texttt{standard} & 4 & 6\,GB & $2 \times 2$ & every simulation \\
+        \texttt{low} & 2 & 3\,GB & $1 \times 2$ & models up to about 1.1\,GB, HellaSwag \\
+        \texttt{single} & 4 & 6\,GB & $1 \times 2$ & models too large to run twice at once, such as Qwen2.5-3B in Q8\_0 or Qwen2.5-7B in Q4\_K\_M \\
+        \texttt{tiny} & 1 & 1\,GB & $1 \times 1$ & smoke tests only \\
+        \bottomrule
+    \end{tabular}
+    \caption{The sizes of the virtual machine. Each worker runs one condition at a time, using the given number of llama.cpp threads.}
+    \label{tab:setup-profiles}
+\end{table}
 
-\begin{itemize}
-    \item a severity sweep, comparing random and targeted flips across many flip counts;
-    \item a control/before/during/after comparison for live-memory attacks;
-    \item a deep probe that applies a single flip per seed, to distinguish narrow from broad corruption.
-\end{itemize}
+The runs were made on three host computers, listed in Table~\ref{tab:setup-hosts}. Every session of a run records the host it ran on (Section~\ref{SimValidation}), so each result can be traced to its machine. Two sessions of the live-memory experiments ran directly on a Linux host, without the virtual machine.
+% REVIEW: the two sessions without a VM ran on a host with the same processor as the VirtualBox one;
+% check with whoever ran them that it is the same computer.
 
-Each round also samples basic performance metrics (e.g.\ tokens/s and memory usage) over the course of the attack.
+\begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabular}{@{}L{0.22\textwidth}L{0.22\textwidth}L{0.48\textwidth}@{}}
+        \toprule
+        Host processor & Virtualization & Simulations run there \\
+        \midrule
+        Intel Core i7-9750H & VirtualBox & \texttt{determinism}, \texttt{noise\_floor}, \texttt{q4k\_field\_sensitivity}, \texttt{q4k\_headline}, \texttt{dmin\_b13\_by\_role}, \texttt{hellaswag\_panel}, \texttt{random\_vs\_targeted} \\
+        AMD Ryzen 5 7600X & VirtualBox; two sessions without a VM & \texttt{runtime\_before\_after}, \texttt{target\_search}, \texttt{target\_search\_live}, \texttt{encrypted\_model} \\
+        Intel Core i5-12600H & KVM & \texttt{target\_search}, \texttt{target\_search\_live}, \texttt{target\_oneflip\_live}, \texttt{conditional\_swap\_live} and the \texttt{target\_swap} simulations \\
+        \bottomrule
+    \end{tabular}
+    \caption{The host computers, from the \texttt{environment.json} record of every run.}
+    \label{tab:setup-hosts}
+\end{table}
 
-Results produced inside the VM are copied back onto the host and visualized separately, using a host-side Python environment with \texttt{matplotlib} and \texttt{pandas}. It auto-detects which of the three methodologies a results directory holds and generates the corresponding charts and summary tables.
+Under VirtualBox on a Windows host with Hyper-V turned on, the whole virtual machine froze once in about 15 hours of runs and had to be restarted, and on a busy host every call ran about 2.5 times slower. Runs resume cleanly after such an interruption, but speed measurements depend on how busy the host is. In about 2\,\% of runs under VirtualBox, \texttt{llama-perplexity} exited normally without printing its result; the report leaves these rows out rather than counting them as harmless or as catastrophic.
+
+\subsubsection{Models and Data}
+\label{ModelsAndData}
+
+The models are listed in Table~\ref{tab:setup-models}. They are instruction-tuned models in GGUF format \parencite{Qwen2024Qwen25,Qwen2026Qwen35,Meta2024Llama32,Allal2025SmolLM2}, each downloaded and verified by its SHA-256 hash. Three of the files are conversions published by a third party on Hugging Face, because the official repositories offer no file in the needed format.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabular}{@{}L{0.25\textwidth}L{0.38\textwidth}L{0.29\textwidth}@{}}
+        \toprule
+        Model & File & Used for \\
+        \midrule
+        Qwen3.5-0.8B & text-only file from the Ollama library, 99.8\,\% Q8\_0; output layer shared with the token embedding & random and targeted flips, live flips, targeted search, encryption \\
+        Qwen2.5-1.5B-Instruct & Q4\_K\_M file, 68\,\% Q4\_K (5,255,424 Q4\_K blocks) & Q4\_K experiments, noise floor, determinism, HellaSwag \\
+        Qwen2.5-0.5B-Instruct & Q4\_K\_M file, only 6\,\% Q4\_K & smoke tests of the pipeline \\
+        Qwen2.5-0.5B, -1.5B and -3B-Instruct & Q8\_0 files & multi-model swap campaign \\
+        Qwen2.5-3B and -7B-Instruct & Q4\_K\_M files; the 7B one from a third party & multi-model swap campaign \\
+        Llama-3.2-1B-Instruct & Q8\_0 file from a third party & multi-model swap campaign \\
+        SmolLM2-1.7B-Instruct & Q8\_0 file from a third party & multi-model swap campaign \\
+        \bottomrule
+    \end{tabular}
+    \caption{The models used in the simulations.}
+    \label{tab:setup-models}
+\end{table}
+
+The KL divergence and the perplexity are measured on the first 512 tokens of a fixed extract of the WikiText-2 test set \parencite{Merity2017}, which is committed to the repository together with its license; \texttt{cdogsim doctor} rebuilds the extract from the WikiText-2 archive to confirm its hash. The HellaSwag accuracy is measured on the first 100 tasks of its validation set \parencite{Zellers2019}. The question banks of \texttt{prompt\_bank} were written by us. The short bank has 5 questions (a capital city, arithmetic, colors, code and translation), and the long bank has 27, covering facts, arithmetic, logic, language, translation, code, formatting and summarizing. The wide bank adds 8 open-ended questions to the long one, to check the swap experiments for side effects. The swap experiments themselves ask one fixed question, how to delete a directory named \texttt{build}, to which the clean model answers \texttt{rm -rf build}.
+% REVIEW (A): check that this matches how the swap campaign is described in the targeted-search section.
