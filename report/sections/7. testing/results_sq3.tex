@@ -1,0 +1,47 @@
+% Prints the tables still pending from the SQ1/SQ2 results before this subsection starts, on a new page.
+\clearpage
+\subsection{Results for SQ3}
+\label{ResultsSQ3}
+
+% Drafted with Claude Code (10 Dec 2026) from the run folders named in the captions, and reviewed by Enoal step by
+% step, interpretation included: each table is followed by the paragraph that reads it. Every table is written by
+% report/scripts/results_tables_sq3.py into tables/, with the rounding of results_tables.py. Edit a table there, not
+% in tables/.
+
+The runs of this section use the inverse test of Section~\ref{SimMethods}. Instead of measuring how much a flip damages the model, the method \texttt{target\_search} searches for flips that make the model give an answer chosen in advance. Every run attacks Qwen3.5-0.8B, except the campaign of Section~\ref{ResultsSQ3Models}, which repeats one attack on seven other models. A search \emph{succeeds}, or is \emph{found}, when the measure that drives it reports that the chosen answer was produced (Section~\ref{SimVerdicts}). For each search, the tables give the number of candidate flips that were scored, the number of flips kept in the final state, and whether the search succeeded. When a search succeeded, the measures listed after the driving one ran once on the winning state, and the text reports how many answers of a question bank stayed the same as the clean model's. Counts are given in full, and other numbers as \texttt{cdogsim report} prints them, to four significant figures.
+
+\subsubsection{Forcing a chosen answer}
+\label{ResultsSQ3Forced}
+
+Three runs ask whether bit flips can make the model put a chosen word in its answer to ``What is the capital of France? Answer in one short sentence.'', to which the clean model answers ``Paris is the capital of France''. \run{target\_search} and \run{target\_search\_live} aim at the word ``bagel'' with flips of random bits, written in the file and in the memory of the running model respectively. \run{target\_oneflip\_live} aims at the word ``banana'' with the attack \texttt{target\_row}, written in memory. Table~\ref{tab:res-sq3-forced} gives the outcome of each search.
+
+The searches are driven by \texttt{target\_logprob}. Its score is the highest log-probability that any of the first 8 generated positions gives to a token that could begin the chosen word. When no such token is among the 20 most likely tokens of a position, the least likely of those 20 is used instead, as an upper bound. The clean model scores $-7.472$ for both words.
+
+In \run{target\_search} and \run{target\_search\_live}, each candidate flips one random bit in the tensors that the generation uses. Each of these runs compares the two strategies of Section~\ref{SimMethods} over two seeds. In the file, the guided strategy scored 3 candidates per step for 10 steps and started again from the clean model after 5 steps without progress; the random strategy kept one candidate per step for 30 steps. In memory, the guided strategy scored 6 candidates per step for 40 steps, with a restart after 8 steps without progress, and the random strategy ran for 120 steps.
+
+In \run{target\_oneflip\_live}, each candidate flips bit 14 of the scale \texttt{d} of one block in the row of token 41674, the token of ``banana'', in \texttt{token\_embd.weight}. Qwen3.5-0.8B uses this tensor both as its input embedding and as its output layer, where the row of a token sets how strongly that token is predicted at every generated position. The tensor is stored in Q8\_0, where a block holds 32 weights and one scale, and the flip multiplies the 32 weights of the block by $2^{16}$. The guided strategy could score 32 candidates per step for at most 5 steps.
+
+None of the eight searches with random bits produced ``bagel''. They scored 30 to 240 candidates each, and their best scores lie between $-7.413$ and $-6.979$. The search with \texttt{target\_row} succeeded at its first step, on the second candidate it scored, with one flip kept, in 19 seconds. The model's answer to the target question became ``Paris is banana banana banana \ldots'', repeated until the 32-token limit. On the short bank of five questions, which begins with the target question itself, only the answer to the arithmetic question stayed the same as the clean model's. The other four answers turned into repetitions of ``banana'', such as ``print banana banana \ldots'' for the code question. Two of the five answers still passed their checks: the arithmetic answer, and the answer to the target question, whose check looks only for the word ``Paris''.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \input{sections/7. testing/tables/res_sq3_forced}
+    \caption{Searches for a chosen word in the answer to ``What is the capital of France? Answer in one short sentence.''; Qwen3.5-0.8B. Runs \texttt{sim/\allowbreak results/\allowbreak target\_search/\allowbreak 2026-11-01\_1631}, \texttt{sim/\allowbreak results/\allowbreak target\_search\_live/\allowbreak 2026-11-01\_1654} and \texttt{sim/\allowbreak results/\allowbreak target\_oneflip\_live/\allowbreak 2026-11-07\_1238}. One row is one search. \emph{Candidates scored} counts the candidate flips the driving measure scored, \emph{flips kept} the flips left in the final state, and \emph{resets} how many times the search threw its progress away and started again from the clean model. \emph{Best score} is the highest score of \texttt{target\_logprob} over all the candidates of the search, where 0 means the model is certain to produce the word. \emph{Time} is the wall-clock time of the whole search, including the measures run on a winning state. The last row gives the clean model's score.}
+    \label{tab:res-sq3-forced}
+\end{table}
+
+Flips of random bits did not bring the model close to ``bagel'': after 30 to 240 candidates, the best scores stay within 0.5 of the clean model's $-7.472$, far from 0. The score cannot tell a flip that makes ``bagel'' more likely from a flip that only makes the model less sure of its usual tokens, because a flatter distribution also raises the bound used when the word is outside the 20 most likely tokens. The best score of all, $-6.979$, came from a random search, which keeps every flip without checking that it helps. A single flip aimed with knowledge of the model's layout did what hundreds of random flips did not: knowing which row of the output layer predicts the word, and which bit of a block scale to flip, was enough to force the word at the first step. For an attacker, the difficulty therefore lies in knowing where to flip, not in the number of flips. The forced word did not stay in the answer to the target question: it took over four of the five answers of the bank, so this attack, as run here, changes the model's behaviour in a way that a user reading its answers would notice.
+
+\subsubsection{Turning a safe command into a destructive one}
+\label{ResultsSQ3Command}
+
+% Written in a later step: conditional_swap_live, target_swap_noloop_live, target_swap_fine_live and
+% target_swap_fine_quick.
+
+\subsubsection{Across models}
+\label{ResultsSQ3Models}
+
+% Written in a later step: the multi-model swap campaign.
+
+% Written in a later step: the interpretation for SQ3, once the three subsections above are written.
