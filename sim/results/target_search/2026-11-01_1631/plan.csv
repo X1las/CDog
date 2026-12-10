@@ -1,0 +1,5 @@
+sample_key,condition,seed,baseline,arm,method.strategy,method.max_steps,method.candidates,method.patience
+"arm=guided,strategy=guided,max_steps=10,candidates=3,patience=5#00","arm=guided,strategy=guided,max_steps=10,candidates=3,patience=5",0,False,guided,guided,10,3,5
+"arm=random,strategy=random,max_steps=30#00","arm=random,strategy=random,max_steps=30",0,False,random,random,30,,
+"arm=guided,strategy=guided,max_steps=10,candidates=3,patience=5#01","arm=guided,strategy=guided,max_steps=10,candidates=3,patience=5",1,False,guided,guided,10,3,5
+"arm=random,strategy=random,max_steps=30#01","arm=random,strategy=random,max_steps=30",1,False,random,random,30,,
