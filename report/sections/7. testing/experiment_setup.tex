@@ -28,7 +28,7 @@ The virtual machine runs Debian~13. It is built by Vagrant, with VirtualBox on W
     \label{tab:setup-profiles}
 \end{table}
 
-The runs were made on three host computers, listed in Table~\ref{tab:setup-hosts}. Every session of a run records the host it ran on (Section~\ref{SimValidation}), so each result can be traced to its machine. Two sessions ran directly on a Linux host, without the virtual machine: an early run of \texttt{target\_search} and an early run of \texttt{runtime\_before\_after}, neither of which is used in this report. Both recorded an AMD Ryzen 5 7600X processor.
+The runs in virtual machines were made on three host computers, listed in Table~\ref{tab:setup-hosts}. Every session of a run records the host it ran on (Section~\ref{SimValidation}), so each result can be traced to its machine. Two sessions ran directly on a Linux host, without the virtual machine: an early run of \texttt{target\_search} and an early run of \texttt{runtime\_before\_after}, neither of which is used in this report. Both recorded an AMD Ryzen 5 7600X processor.
 
 \begin{table}[htbp]
     \centering
@@ -38,11 +38,11 @@ The runs were made on three host computers, listed in Table~\ref{tab:setup-hosts
         Host processor & Virtualization & Simulations run there \\
         \midrule
         Intel Core i7-9750H & VirtualBox & \texttt{determinism}, \texttt{noise\_floor}, \texttt{q4k\_field\_sensitivity}, \texttt{q4k\_headline}, \texttt{dmin\_b13\_by\_role}, \texttt{hellaswag\_panel}, \texttt{random\_vs\_targeted}, \texttt{runtime\_before\_after} \\
-        AMD Ryzen 5 7600X & VirtualBox; two sessions without a VM & \texttt{target\_search}, \texttt{target\_search\_live}, \texttt{encrypted\_model} \\
+        AMD Ryzen 5 7600X & VirtualBox &\texttt{target\_search}, \texttt{target\_search\_live}, \texttt{encrypted\_model} \\
         Intel Core i5-12600H & KVM & \texttt{target\_search}, \texttt{target\_search\_live}, \texttt{target\_oneflip\_live}, \texttt{conditional\_swap\_live} and the \texttt{target\_swap} simulations \\
         \bottomrule
     \end{tabular}
-    \caption{The host computers, from the \texttt{environment.json} record of every run.}
+    \caption{The host computers of the runs in virtual machines, from the \texttt{environment.json} record of every run.}
     \label{tab:setup-hosts}
 \end{table}
 
