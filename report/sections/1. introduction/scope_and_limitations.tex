@@ -1,7 +1,7 @@
 \subsection{Scope and Limitations}
 \label{scope_and_limitations}
 
-This report is limited in scope to attacks that target AI models at runtime. Specifically, we examine bit-flip attacks against model-weight data and, where applicable, DRAM memory.
+This report is limited in scope to attacks that target AI models at runtime. Specifically, we examine BFAs against model-weight data and, where applicable, dynamic random-access memory (DRAM).
 
 The quantitative experiments use \texttt{qwen3.5:0.8b} in quantized GGUF form inside an isolated Debian-based Linux virtual machine. They establish how selected corruptions affect one local model; they do not establish the same success rates or output effects for every architecture, quantization format or deployment environment.
 

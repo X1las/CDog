@@ -6,10 +6,13 @@ Use this guide for report prose and knowledge-base articles. Keep the writing di
 
 ## Prose
 
-- Use short, direct sentences. Split sentences that carry several separate claims.
+- Use direct sentences and split them when they carry too many separate claims.
+- In the bit-flip attack section, prefer longer, connected sentences. Develop a short standalone point or use it to lead into the next sentence, without adding filler or sacrificing clarity.
 - Do not use semicolons in prose. Use a period, a comma with a conjunction, or rewrite the sentence.
 - Do not use em dashes. Use a period, comma, colon, or parentheses instead.
 - Prefer precise verbs and plain language. Define specialist terms on first use.
+- Spell out an abbreviation at its first mention in prose, followed by the abbreviation in parentheses, then use the shortened form where appropriate. For example, use "bit-flip attack (BFA)" and "dynamic random-access memory (DRAM)".
+- For the bit-flip attack section, use the full name without its abbreviation in the title and introduce the abbreviation in the opening prose.
 - In report prose, refer to "our test suite", "the project's testing utilities", or another appropriate description instead of the project or repository name.
 - Distinguish a software operation from an attack mechanism and from the effect on hardware. For example, XOR is an operation that toggles bits. Rowhammer is a software-triggered hardware fault in DRAM.
 - Avoid overstating results. State the tested model, format, method, workload, hardware, and limits when they affect interpretation.
