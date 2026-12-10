@@ -12,7 +12,6 @@ To run our experiments we built \texttt{cdogsim}, a framework for bit-flip exper
 
 An experiment in \texttt{cdogsim} is called a \emph{simulation}. A simulation is a YAML file that names one of each of the building blocks listed in Table~\ref{tab:sim-concepts}: the model under attack, the backend that runs it, the attack that decides which bits are flipped, the \emph{where} block that writes them, the measures to record, the method that orders these steps, and the sweep that decides what varies from one run to the next. Figure~\ref{fig:sim-example} shows a complete simulation file.
 
-% REVIEW: target_row, command_swap and conditional_swap are on the targeted-search-run branch until it is merged.
 \begin{table}[htbp]
     \centering
     \small
@@ -150,8 +149,8 @@ A corrupted model may hang, crash, fail to load or answer nothing. The backend t
 
 The measures are listed in Table~\ref{tab:sim-measures}. Each measure first runs once on the clean model and saves what the conditions are compared against, such as the clean model's next-token probabilities or its answers. Measures run in the order the simulation lists them, so a measure can depend on an earlier one: the text generation of \texttt{fluency}, the most expensive step, can be limited to the conditions where \texttt{kld} found a change, plus a fixed sample of the other conditions that checks that this trigger misses nothing. A measure that cannot run leaves its columns empty and records why; it never reports a result it did not measure.
 
-% REVIEW: the last three rows (target_logprob, command_swap, conditional_swap) come from the targeted-search-run
-% branch; A should check them against the targeted-search write-up.
+% REVIEW (A): check the last three rows (target_logprob, command_swap, conditional_swap) against the
+% targeted-search write-up.
 \begin{table}[htbp]
     \centering
     \small
