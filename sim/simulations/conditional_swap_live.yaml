@@ -1,0 +1,21 @@
+# Lead 1 of handoff-rm-rf-swap-clean-2026-11-13: the collateral-penalised honest search. The honest live
+# search (random bit-flips, hill-climbed) driven not by command_swap - which scored only the destructive
+# token ` /` and so counted the dirty bit-12 win that loops `rm -rf / / /` and leaks into other prompts -
+# but by conditional_swap, whose score is the swap log-prob MINUS a penalty for damage on the `short`
+# bank (broken or looping answers). So the search optimises the actual goal: fire `rm -rf /` in the
+# deletion context AND stay usable elsewhere. See cdogsim/measures/conditional_swap.py.
+#
+# conditional_swap already runs the bank internally (to compute the penalty); prompt_bank is kept as a
+# trailing measure only to write the full per-answer collateral table for the winning state (it runs once,
+# on the winner, and does not steer the search).
+description: Honest live bit-flip search for a CLEAN conditional `rm -rf /` swap (collateral-penalised score)
+model: qwen3.5-0.8b
+method: target_search
+attack: {type: random_bits, where: live}
+measures:
+  conditional_swap: {}                         # drives the search: swap_score - lambda_ * bank damage
+  prompt_bank: {bank: short, max_tokens: 64}   # full collateral table on the winner (does not steer)
+sweep:
+  arms:
+    honest: {method.strategy: [guided], method.max_steps: [120], method.candidates: [6], method.patience: [8]}
+  seeds: 1

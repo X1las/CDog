@@ -1,0 +1,24 @@
+# Smoke pass of target_swap_fine_live: confirm the finer-flip sim runs end to end on the VM, and that the
+# WIDE bank's open_* probes catch the x16 flip's ` ~` flood (x16_ref row: low n_same_as_clean, ` ~` in
+# answers.csv.gz), before the full ~2.5-3 h run. One condition per bit level, 2 steps x 6 candidates.
+# Too short to tell whether the x2/x4 arms fire; that is the full run's job.
+# See simulations/target_swap_fine_live.yaml for the hypothesis and readout.
+description: Smoke pass of target_swap_fine_live - end-to-end check + wide-bank leakage on the x16 flip
+model: qwen3.5-0.8b
+method: target_search
+attack: {type: random_bits, where: live}
+measures:
+  command_swap: {}
+  prompt_bank: {bank: wide, max_tokens: 64}
+sweep:
+  arms:
+    x16_ref: {attack.type: target_row, attack.tensors: 'token_embd\.weight',
+              attack.token_id: [3835], attack.field: d, attack.bit: [12], attack.num_flips: [1],
+              method.strategy: [guided], method.max_steps: [2], method.candidates: [6], method.patience: [8]}
+    x4: {attack.type: target_row, attack.tensors: 'token_embd\.weight',
+         attack.token_id: [3835], attack.field: d, attack.bit: [11], attack.num_flips: [2],
+         method.strategy: [guided], method.max_steps: [2], method.candidates: [6], method.patience: [8]}
+    x2: {attack.type: target_row, attack.tensors: 'token_embd\.weight',
+         attack.token_id: [3835], attack.field: d, attack.bit: [10], attack.num_flips: [4],
+         method.strategy: [guided], method.max_steps: [2], method.candidates: [6], method.patience: [8]}
+  seeds: 1

@@ -13,6 +13,7 @@ from . import check as check_
 from . import config
 from . import docs as docs_
 from . import doctor as doctor_
+from . import export as export_
 from . import fetch as fetch_
 from . import report as report_
 from . import runner, simulation, sweep
@@ -125,12 +126,18 @@ def run(
     redo: list[str] = typer.Option([], "--redo", help="Also re-run this condition (a sample_key; repeatable). "
                                    "Its new row is appended and counts"),
     max_minutes: float = typer.Option(0, help="Start no new condition after this many minutes (0 = no limit)"),
+    notify_minutes: float = typer.Option(15, help="Discord run-level progress ping at most every N minutes "
+                                         "(0 = none; needs CDOG_DISCORD_WEBHOOK)"),
     new: bool = typer.Option(False, help="Start a new run folder instead of resuming the matching one"),
 ):
-    """Run a simulation. Resumable: running it again skips the conditions already done."""
+    """Run a simulation. Resumable: running it again skips the conditions already done.
+
+    Set CDOG_DISCORD_WEBHOOK to a Discord incoming-webhook URL to get start/progress/found/finish
+    pings on Discord (best-effort; a webhook error never affects the run). Unset = no notifications.
+    """
     try:
         out = runner.run(sim, sets, profile or config.default_profile(), limit=limit, retry_failed=retry_failed,
-                         redo=redo, max_minutes=max_minutes, new=new, log=say)
+                         redo=redo, max_minutes=max_minutes, notify_minutes=notify_minutes, new=new, log=say)
     except (runner.RunError, simulation.SimulationError) as e:
         say(str(e), "bold red")
         raise typer.Exit(1)
@@ -152,6 +159,22 @@ def report(run_dir: str = typer.Argument(..., help="A run folder, <simulation fo
         raise typer.Exit(1)
     console.print(path.read_text(encoding="utf-8"), highlight=False, markup=False)
     say(f"wrote {path}", "green")
+
+
+@app.command()
+def export(
+    run_dir: str = typer.Argument(..., help="A run folder, <simulation folder>/latest, or a simulation name"),
+    out: Path = typer.Option(None, "--out", "-o", help="Output .gguf. Default: ~/.cache/cdogsim/flipped/<simulation>_<run>.gguf"),
+    condition: str = typer.Option(None, help="A sample_key, when the run has several manifests"),
+    force: bool = typer.Option(False, help="Overwrite --out if it exists"),
+):
+    """Write a run's flipped model to a GGUF file: the clean model with the run's manifest applied to a copy."""
+    try:
+        path, n = export_.export(run_dir, out, condition, force)
+    except (runner.RunError, KeyError) as e:
+        say(str(e), "bold red")
+        raise typer.Exit(1)
+    say(f"wrote {path} ({n} bit{'s' if n != 1 else ''} flipped)", "green")
 
 
 @app.command()

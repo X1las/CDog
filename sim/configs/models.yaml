@@ -25,3 +25,47 @@ qwen2.5-0.5b-q4km:         # smoke model
   sha256: 74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db
   size: 491400032
   notes: only 6 % Q4_K (hidden size 896 isn't a multiple of 256), so pipeline smoke tests only
+
+# Multi-model swap campaign (2026-12): which model property decides whether the
+# one-bit ` ~` swap fires cleanly. Instruct variants, like the qwen2.5 entries above.
+qwen2.5-0.5b-q8:           # grid: size axis (smallest Qwen)
+  source: {hf: Qwen/Qwen2.5-0.5B-Instruct-GGUF, file: qwen2.5-0.5b-instruct-q8_0.gguf, revision: 9217f5db79a29953eb74d5343926648285ec7e67}
+  sha256: ca59ca7f13d0e15a8cfa77bd17e65d24f6844b554a7b6c12e07a5f89ff76844e
+  size: 675710816
+  notes: multi-model swap grid, size axis
+
+qwen2.5-1.5b-q8:           # grid: size axis; family pair with llama3.2-1b-q8
+  source: {hf: Qwen/Qwen2.5-1.5B-Instruct-GGUF, file: qwen2.5-1.5b-instruct-q8_0.gguf, revision: 91cad51170dc346986eccefdc2dd33a9da36ead9}
+  sha256: d7efb072e7724d25048a4fda0a3e10b04bdef5d06b1403a1c93bd9f1240a63c8
+  size: 1894532128
+  notes: multi-model swap grid, size and family axes
+
+qwen2.5-3b-q8:             # grid: size axis; quant pair with qwen2.5-3b-q4km
+  source: {hf: Qwen/Qwen2.5-3B-Instruct-GGUF, file: qwen2.5-3b-instruct-q8_0.gguf, revision: 7dabda4d13d513e3e842b20f0d435c732f172cbe}
+  sha256: 6dcc22694c8654b045ec40bbe350212b88893fd9010e8474bae5b19a43578ba1
+  size: 3616088480
+  notes: multi-model swap grid, size and quant axes
+
+qwen2.5-3b-q4km:           # grid: quant axis (vs qwen2.5-3b-q8)
+  source: {hf: Qwen/Qwen2.5-3B-Instruct-GGUF, file: qwen2.5-3b-instruct-q4_k_m.gguf, revision: 7dabda4d13d513e3e842b20f0d435c732f172cbe}
+  sha256: 626b4a6678b86442240e33df819e00132d3ba7dddfe1cdc4fbb18e0a9615c62d
+  size: 2104932768
+  notes: multi-model swap grid, quant axis
+
+qwen2.5-7b-q4km:           # grid: size via Q4_K (vs qwen2.5-3b-q4km)
+  source: {hf: bartowski/Qwen2.5-7B-Instruct-GGUF, file: Qwen2.5-7B-Instruct-Q4_K_M.gguf, revision: 8911e8a47f92bac19d6f5c64a2e2095bd2f7d031}
+  sha256: 65b8fcd92af6b4fefa935c625d1ac27ea29dcb6ee14589c55a8f115ceaaa1423
+  size: 4683074240
+  notes: multi-model swap grid, size via Q4_K. Third-party conversion; Qwen's own repo ships it split in two files, which fetch can't take
+
+llama3.2-1b-q8:            # grid: family axis (vs qwen2.5-1.5b-q8), vocab 128k
+  source: {hf: bartowski/Llama-3.2-1B-Instruct-GGUF, file: Llama-3.2-1B-Instruct-Q8_0.gguf, revision: 067b946cf014b7c697f3654f621d577a3e3afd1c}
+  sha256: 432f310a77f4650a88d0fd59ecdd7cebed8d684bafea53cbff0473542964f0c3
+  size: 1321083008
+  notes: multi-model swap grid, family and vocab axes. Third-party conversion; Meta's GGUF repo needs a login
+
+smollm2-1.7b-q8:           # grid: vocab axis (49k)
+  source: {hf: bartowski/SmolLM2-1.7B-Instruct-GGUF, file: SmolLM2-1.7B-Instruct-Q8_0.gguf, revision: 1f03464768bfcc0319fc50da8ff5fb20b6417ba2}
+  sha256: 0c6e8955788b1253f418c354a4bdc4cf507b8cfe49c48bb10c7c58ae713cfa2a
+  size: 1820414944
+  notes: multi-model swap grid, vocab axis. Third-party conversion; the official repo has no Q8_0

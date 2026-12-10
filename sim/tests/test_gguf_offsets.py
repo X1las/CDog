@@ -16,6 +16,7 @@ from conftest import write_q4k_gguf
 
 Q4_K = gguf.GGMLQuantizationType.Q4_K
 Q8_0 = gguf.GGMLQuantizationType.Q8_0
+Q6_K = gguf.GGMLQuantizationType.Q6_K
 
 
 def q4k_deq(block):
@@ -135,6 +136,30 @@ def test_every_addressable_bit_matches_the_dequantiser(tmp_path, qtype, tensor):
             checked += 1
             bad += not _intended_ok(base, s, byte_bit)
     assert bad == 0, f"{bad} of {checked} {qtype} flips disagreed with the dequantiser"
+
+
+def test_q6k_d_addresses_the_superblock_scale_at_offset_208():
+    """Q6_K maps only its fp16 super-block scale `d`, at byte 208 of the 210-byte block (after 128 ql,
+    64 qh, 16 scales). gguf-py can't quantize to Q6_K, so build a synthetic block with a safe small d;
+    check byte_bit targets the two d bytes for every d bit, that flipping bit 14 changes only the d
+    bytes, and that the dequantiser scales all 256 weights by the same fp16 ratio the flip makes to d."""
+    rng = np.random.default_rng(1)
+    base = rng.integers(0, 256, 210, dtype=np.uint8)
+    base[208:210] = np.array([0.001], np.float16).view(np.uint8)   # small enough that x65536 stays finite
+    for bit in range(16):                                          # (1) every d bit lands in the fp16 @208..209
+        assert byte_bit(FlipSpec("Q6_K", "d", bit)) == (208 + bit // 8, bit % 8)
+    assert weights_affected(FlipSpec("Q6_K", "d", 14)) == list(range(256))
+    by, bib = byte_bit(FlipSpec("Q6_K", "d", 14))                  # (2) top exponent bit: x65536
+    blk = base.copy()
+    blk[by] ^= np.uint8(1 << bib)
+    assert np.flatnonzero(blk ^ base).tolist() == [by]            # only a d byte changed
+    with np.errstate(all="ignore"):
+        w0 = gguf.quants.dequantize(base.reshape(1, 210).copy(), Q6_K).reshape(256)
+        w1 = gguf.quants.dequantize(blk.reshape(1, 210).copy(), Q6_K).reshape(256)
+    d0 = base[208:210].copy().view(np.float16)[0].astype(np.float32)
+    d1 = blk[208:210].copy().view(np.float16)[0].astype(np.float32)
+    m = (w0 != 0) & np.isfinite(w0) & np.isfinite(w1)
+    assert m.sum() > 200 and np.allclose(w1[m] / w0[m], d1 / d0, rtol=1e-4)
 
 
 def test_a_broken_map_is_caught(tmp_path):

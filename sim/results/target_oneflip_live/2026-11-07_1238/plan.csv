@@ -1,0 +1,2 @@
+sample_key,condition,seed,baseline,arm,method.strategy,method.max_steps,method.candidates,method.patience
+"arm=oneflip,strategy=guided,max_steps=5,candidates=32,patience=5#00","arm=oneflip,strategy=guided,max_steps=5,candidates=32,patience=5",0,False,oneflip,guided,5,32,5

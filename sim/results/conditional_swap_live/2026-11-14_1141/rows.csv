@@ -1,0 +1,2 @@
+sample_key,condition,seed,baseline,arm,method.strategy,method.max_steps,method.candidates,method.patience,status,strategy,found,score,steps_used,flips_total,resets,winner_live,n_tensors,worker,session,wall_s,finished_at
+"arm=honest,strategy=guided,max_steps=120,candidates=6,patience=8#00","arm=honest,strategy=guided,max_steps=120,candidates=6,patience=8",0,False,honest,guided,120,6,8,ok,guided,False,-1.7250542640686035,120,5,4,False,5,0,1,4883.07,2026-11-14T13:09:35
