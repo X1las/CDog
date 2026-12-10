@@ -50,9 +50,31 @@ SWAP = [
 # sim/docs/target-swap-rm-rf-experiment.md give the ids). Each one begins with a space.
 SWAP_TOKENS = {3835: r"\char126", 1343: "/*"}   # \char126 is the tilde of the typewriter font
 
+# The multi-model campaign of 2026-12-02: the same one-bit ` ~` swap tried on seven models, one per row of the
+# table, in the grid order of ~/.claude/exports/cdog/docs/campagne-swap-multimodele-2026-12-02.md section 3. Each
+# run is a single target_row arm that sweeps bit 11 (x4), 12 (x16) and 13 (x256) of the scale d, num_flips 1,
+# guided, max_steps 8, candidates 32, patience 8. Qwen3.5-0.8B is the reference, reused from target_swap_fine_live
+# (its x16_ref arm fired at bit 12); that run never tried bit 13, so its x256 cell is left empty.
+MODELS = [
+    # (display name, run key, token id of ` ~`, output-head tensor, head quantization)
+    ("Qwen3.5-0.8B (ref.)", "target_swap_fine_live/2026-11-27_1352", 3835, r"token\_embd (tied)", tt("Q8_0")),
+    ("Qwen2.5-0.5B",        "target_swap_qwen05_q8/2026-12-02_1413",  3968, "output",               tt("Q8_0")),
+    ("Qwen2.5-1.5B",        "target_swap_qwen15_q8/2026-12-02_1436",  3968, "output",               tt("Q8_0")),
+    ("Qwen2.5-3B",          "target_swap_qwen3_q8/2026-12-02_1744",   3968, "output",               tt("Q8_0")),
+    ("Qwen2.5-3B",          "target_swap_qwen3_q4km/2026-12-02_1548", 3968, "output",               tt("Q6_K")),
+    ("Qwen2.5-7B",          "target_swap_qwen7_q4km/2026-12-02_1949", 3968, "output",               tt("Q6_K")),
+    ("Llama-3.2-1B",        "target_swap_llama1_q8/2026-12-02_1632",  4056, r"token\_embd (tied)", tt("Q8_0")),
+    ("SmolLM2-1.7B",        "target_swap_smollm17_q8/2026-12-02_1706", 11417, r"token\_embd (tied)", tt("Q8_0")),
+]
+
+# The three scale-d exponent bits the campaign sweeps, with the factor each one multiplies the block by when the
+# clean bit is 0 (bit n adds 2**(n-10) to the exponent of the fp16 scale; see results_sq3.tex).
+CAMPAIGN_BITS = [(11, "x4"), (12, "x16"), (13, "x256")]
+
 RUNS = {
     "forced": FORCED,
     "swap": SWAP,
+    "models": [m[1] for m in MODELS],
 }
 
 
@@ -143,9 +165,55 @@ def swap() -> str:
     return "\n".join(lines)
 
 
+def _bit_cells(d: Path) -> dict:
+    """For a run, map each campaign bit to (found, flips_total, n_same_as_clean, n_total), aggregated over the
+    run's rows for that bit; a bit the run never tried maps to None. When several rows share a bit (the reference
+    run sweeps several block counts), a firing row wins, else the first row stands in for the shared no."""
+    rows = rt.rp.load_rows(d)
+    out = {}
+    for bit, _ in CAMPAIGN_BITS:
+        sub = rows[rows["attack.bit"] == bit]
+        if sub.empty:
+            out[bit] = None
+            continue
+        fired = sub[sub["found"].astype(bool)]
+        if len(fired):
+            r = fired.iloc[0]
+            out[bit] = (True, int(r["flips_total"]), int(r["n_same_as_clean"]), int(r["n_total"]))
+        else:
+            out[bit] = (False, None, None, None)
+    return out
+
+
+def models() -> str:
+    """The 2026-12-02 campaign: the one-bit ` ~` swap tried on seven models (one per row) plus the reference,
+    showing for each the output head attacked and whether the swap fired at x4, x16 or x256."""
+    lines = [r"\begin{tabular}{@{}lllcccl@{}}", r"        \toprule",
+             r"        model & head & format & $\times 4$ & $\times 16$ & $\times 256$"
+             r" & \shortstack[l]{answers same\\as clean} \\",
+             r"        & & & {\footnotesize bit 11} & {\footnotesize bit 12} & {\footnotesize bit 13} & \\",
+             r"        \midrule"]
+    for disp, key, _tok, head, fmt in MODELS:
+        cells = _bit_cells(RESULTS / key)
+        cols, same = [], ""
+        for bit, _ in CAMPAIGN_BITS:
+            c = cells[bit]
+            if c is None:
+                cols.append("--")
+            elif c[0]:
+                cols.append(f"yes ({c[1]})")
+                same = f"{c[2]}/{c[3]}"
+            else:
+                cols.append("no")
+        lines.append(row(disp, head, fmt, *cols, same or "--"))
+    lines += [r"        \bottomrule", r"\end{tabular}"]
+    return "\n".join(lines)
+
+
 TABLES = {
     "res_sq3_forced": forced,
     "res_sq3_swap": swap,
+    "res_sq3_models": models,
 }
 
 
