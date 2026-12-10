@@ -8,8 +8,11 @@ One condition is one full search, driven entirely by existing blocks:
   - the simulation's own `attack` draws each candidate's bits (so any attack - `random_bits`,
     `block_field`, `float_field` - can be the search's move, and its own `tensors`/`exercised_only`
     restrict where it may look);
-  - `measures:` must list `target_logprob` first (checked below): it scores how close the candidate's
-    answer is to the target, and says whether it actually got there (`found`). Any measures after it run
+  - `measures:` must list a search-driver measure first (one with `drives_search = True`, such as
+    `target_logprob` or `command_swap`; checked below): it scores how close the candidate's answer is to
+    the target, and says whether it actually got there (`found`). Its `status_column` names the column
+    whose value `ok` marks a usable candidate (`target_logprob_status`, `status`, ...): only a usable
+    candidate can be kept. Any measures after it run
     once, on the winning state, before it is undone - a collateral-damage check (e.g. `prompt_bank`: does
     it still answer everything else?), using whichever measures the simulation already asked for.
 
@@ -55,6 +58,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from ..blocks import Finding, MeasureContext, Method, RunContext
 from ..methods.flip_measure_restore import manifest, measure_all
+from ..notify import fmt_minutes
 from ..registry import register
 from ..where.live import ProcessGone, TensorNotLocated
 from .flip_measure_restore import reference
@@ -75,6 +79,9 @@ class Params(BaseModel):
     patience: int = Field(10, ge=0, description="guided only: after this many consecutive steps with no "
                                                 "improving candidate, undo every accepted flip and start over "
                                                 "from the clean model; 0 = never reset")
+    notify_every: int = Field(10, ge=0, description="send a Discord progress ping every this many steps when a "
+                                                    "webhook is set (CDOG_DISCORD_WEBHOOK); start, found and finish "
+                                                    "pings fire regardless; 0 = no periodic progress ping")
 
 
 def _score(cols: dict) -> float:
@@ -97,6 +104,7 @@ class TargetSearch(Method):
     def run(self, ctx: RunContext, p: Params):
         rc, backend, session = ctx.resolved, ctx.backend, ctx.session
         sm, a = rc.measures[0], rc.attack
+        status_column = sm.cls.status_column
         live = type(session).live
         guided = p.strategy == "guided"
         n_candidates = p.candidates if guided else 1
@@ -153,6 +161,10 @@ class TargetSearch(Method):
         best = None
         cfg0, threads0 = backend.cfg, backend.threads   # this condition's swept backend settings, as flip_measure_restore
         backend.cfg, backend.threads = rc.backend.params, rc.backend.params.threads or threads0
+        notify = ctx.notify if (ctx.notify and ctx.notify.enabled) else None
+        clean_score = _score(clean)
+        max_label = p.max_steps if p.max_steps > 0 else "∞"   # ∞ when there is no step limit
+        t_loop0 = time.time()
         try:
             reload_backend()   # one fresh, known load before the search begins
             while p.max_steps <= 0 or step < p.max_steps:
@@ -187,7 +199,7 @@ class TargetSearch(Method):
                             break
                         forget_and_reload(live_crash=True)   # not found: recover and keep searching
                         continue
-                    if cols.get("target_logprob_status") == "ok":
+                    if cols.get(status_column) == "ok":
                         resets_without_usable = 0
                     if cols.get("found"):
                         result.update(found=True, score=_score(cols), winner_live=live)
@@ -197,7 +209,7 @@ class TargetSearch(Method):
                         inflight = None
                         best = None
                         break
-                    usable = cols.get("target_logprob_status") == "ok"
+                    usable = cols.get(status_column) == "ok"
                     score = _score(cols)
                     better = (guided and usable and score > current_score) or (not guided and usable)
                     if usable and better and (best is None or score > best[2]):
@@ -212,6 +224,10 @@ class TargetSearch(Method):
                 result["steps_used"] = step
                 result["flips_total"] = sum(len(bits) for _, bits in accepted_bits)
                 if result["found"]:
+                    if notify:
+                        notify.send(f"🚨 CDog — {rc.name}: FLIP FOUND at step {step}/{max_label} · "
+                                    f"score {result['score']:.3f} · {result['flips_total']} flip(s) · "
+                                    f"run continues (collateral check) then stops")
                     break
                 if should_stop():
                     result["status"] = "stopped"
@@ -241,6 +257,15 @@ class TargetSearch(Method):
                             pass   # forget_and_reload() below still leaves everything clean either way
                         forget_and_reload()
                 result["flips_total"] = sum(len(bits) for _, bits in accepted_bits)
+
+                if notify and p.notify_every and step % p.notify_every == 0 and not result["found"]:
+                    eta = ""
+                    if p.max_steps > 0:
+                        remaining = (p.max_steps - step) * (time.time() - t_loop0) / step
+                        eta = f" · ETA {fmt_minutes(remaining)}"
+                    notify.send(f"⏳ CDog — {rc.name} · step {step}/{max_label} · "
+                                f"best score {current_score:.3f} (clean {clean_score:.3f}) · "
+                                f"{result['flips_total']} flips · found: no{eta}")
 
             if result["found"] and (not live or result["winner_live"]):
                 # the winning state is still there (file: the scratch copy; live: the running process) -
@@ -291,7 +316,11 @@ class TargetSearch(Method):
     @classmethod
     def check(cls, cc, p):
         ms = cc.resolved.measures
-        if not ms or ms[0].name != "target_logprob":
-            yield Finding("refuse", "target_search needs target_logprob listed first in measures: it returns "
-                                    "the score and found columns this method drives on; any measures after "
-                                    "it run once, on the winning state, as a collateral-damage check")
+        if not ms or not getattr(ms[0].cls, "drives_search", False):
+            yield Finding("refuse", "target_search needs a search-driver measure listed first (one with "
+                                    "drives_search = True, e.g. target_logprob or command_swap): it returns the "
+                                    "score and found columns this method drives on; any measures after it run "
+                                    "once, on the winning state, as a collateral-damage check")
+        elif not getattr(ms[0].cls, "status_column", None):
+            yield Finding("refuse", f"{ms[0].name} drives the search but declares no status_column: target_search "
+                                    "can't tell a usable candidate from a failed one, so it would never keep any")

@@ -14,6 +14,7 @@ How to check, run, resume and supervise a simulation, and on which machine size.
 | `cdogsim plan SIM [--set ...] [--out F]` | prints every condition in run order |
 | `cdogsim run SIM [--profile P] [--set ...] [--limit N] [--retry-failed] [--redo KEY] [--max-minutes M] [--new]` | runs the simulation; running it again resumes the same run folder |
 | `cdogsim report RUN` | writes `summary.md` and `figures/`; `RUN` is a run folder, `results/<sim>/latest`, or a simulation name |
+| `cdogsim export RUN [--condition KEY] [--out F] [--force]` | writes a run's flipped model to a GGUF file (the clean model with the run's manifest applied to a copy), to serve and chat with; a run itself always restores the model. `--condition` is needed when the run has several manifests |
 | `cdogsim tensors MODEL [-p REGEX] [--exercised-only]` | lists a model's tensors, to try an `attack.tensors` filter |
 | `cdogsim docs` | regenerates the reference sections of the READMEs and `configs/simulation.schema.json` |
 

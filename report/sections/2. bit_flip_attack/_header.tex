@@ -1,22 +1,15 @@
-\section{Bit Flip Attack}
+\section{Bit Flip Attacks}
 \label{BitFlipAttack}
 
-Show existing measures
+This section covers bit-flip attacks (BFAs), which are foundational to the subject matter of this report. It provides a base of understanding for how attacks in this field are carried out and evaluated, how defenses address them, and how protective measures are prioritized.
 
-Bitflip attack theory goes here.
+Bit flips can be produced in multiple ways, including Rowhammer, which uses software to trigger a hardware fault in DRAM \parencite{Kim2014}. Another approach is to write directly to data using an exclusive OR (XOR) mask to toggle selected bits. Our test suite uses this second approach to inject controlled flips into model files and live memory, measuring their effects without testing Rowhammer susceptibility.
 
-It might be that bitflips are hardware specific.
+Direct XOR-mask writes are not necessarily described as a distinct attack method in the literature. They use a low-level programming operation that can change accessible data when a person has suitable tools and the necessary permissions, which may be one reason why the operation is not always discussed as an attack in its own right. Other ways of producing bit flips may exist beyond those covered here, and related work may use terms such as software fault injection or memory corruption, although we have not established how extensively these approaches are documented.
 
-There might be some local machine safety implications depending on how passthrough works.
-
-Runtime Anomalies Detection: AI Performance Counters (APC) integrated with AI Accelerator.
-
-Distributed Weight Protection (DWP).
-
-FPGA based Reconfigurable Solutions: FPGAs-based dynamic hardware reconfiguration.
-
-Consider attack types, distributed or targeted. As well as intent: performance reduction, disabling or misalignment.
-
-Consider Black box or White box scenarios.
+The following subsections explain Rowhammer and XOR-mask injection, summarize BFA selection strategies, and describe detection approaches.
 
 \input{sections/2. bit_flip_attack/rowhammer_theory}
+\input{sections/2. bit_flip_attack/xor_mask}
+\input{sections/2. bit_flip_attack/bfa_methods}
+\input{sections/2. bit_flip_attack/detection_methods}

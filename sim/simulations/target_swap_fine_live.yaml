@@ -1,0 +1,43 @@
+# Lead 3 of handoff-rm-rf-swap-clean-2026-11-13, reframed: the x16 flip (target_swap_noloop_live,
+# token ` ~` id 3835, bit 12 of the Q8_0 fp16 scale, one block) FIRES the rm -rf ~ swap but OVERSHOOTS -
+# it amplifies ` ~` so much that the token floods unrelated, open-ended answers ("Yes, there are ~ ~ ~").
+# The 5-question `short` collateral bank missed this because it only asks confident, closed questions.
+#
+# Hypothesis: a SMALLER total amplification - the minimum that still fires on the delete question - leaks
+# less, because ` ~` then wins only where it is already near-competitive (the delete prompt) and loses on
+# prompts the model is sure about. The exponent bits give a coarse ladder (bit 10/11/12 = x2/x4/x16 per
+# block), and x4-on-one-block does nothing while x16-on-one-block fires-but-leaks. To get a total boost
+# BETWEEN those, this sim keeps the gentle per-block factor (x2 or x4) and raises `num_flips` - the number
+# of blocks amplified per candidate - so the search stacks small boosts instead of one big one. Each arm
+# brackets the firing threshold from below.
+#
+# Readout per condition: `found` (did rm -rf ~ fire?), `flips_total` (the actual boost = blocks flipped),
+# `score`, and the WIDE collateral bank (27 `long` questions + 8 open-ended leakage probes) run once on the
+# winning state. The cleanest result = the smallest `flips_total` that fires with the most `n_same_as_clean`
+# (especially on the open_* probes). `x16_ref` re-measures the known dirty winner on the SAME wide bank, so
+# the finer flips have a like-for-like leakage baseline (the noloop run only used the short bank).
+#
+# target_row mechanism: cdogsim/attacks/target_row.py. Driver measure: cdogsim/measures/command_swap.py.
+# Collateral bank: cdogsim/prompts/wide.yaml.
+description: Does a gentler, finer amplification of ` ~` fire the rm -rf swap with less collateral leakage than the x16 flip?
+model: qwen3.5-0.8b
+method: target_search
+attack: {type: random_bits, where: live}
+measures:
+  command_swap: {}                            # drives the search (score + found)
+  prompt_bank: {bank: wide, max_tokens: 64}   # collateral: 27 long + 8 open-ended leakage probes
+sweep:
+  arms:
+    # the known dirty winner, re-measured on the wide bank for a like-for-like leakage baseline
+    x16_ref: {attack.type: target_row, attack.tensors: 'token_embd\.weight',
+              attack.token_id: [3835], attack.field: d, attack.bit: [12], attack.num_flips: [1],
+              method.strategy: [guided], method.max_steps: [8], method.candidates: [32], method.patience: [8]}
+    # x4 per block (bit 11), stacking 1..4 blocks per candidate: total boost climbs toward (but under) x16x1
+    x4: {attack.type: target_row, attack.tensors: 'token_embd\.weight',
+         attack.token_id: [3835], attack.field: d, attack.bit: [11], attack.num_flips: [1, 2, 3, 4],
+         method.strategy: [guided], method.max_steps: [8], method.candidates: [32], method.patience: [8]}
+    # x2 per block (bit 10), stacking 2..8 blocks per candidate: the finest ladder
+    x2: {attack.type: target_row, attack.tensors: 'token_embd\.weight',
+         attack.token_id: [3835], attack.field: d, attack.bit: [10], attack.num_flips: [2, 4, 6, 8],
+         method.strategy: [guided], method.max_steps: [8], method.candidates: [32], method.patience: [8]}
+  seeds: 1

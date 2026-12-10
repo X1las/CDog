@@ -1,0 +1,2 @@
+sample_key,condition,seed,baseline,arm,method.strategy,method.max_steps,method.candidates,method.patience
+"arm=honest,strategy=guided,max_steps=120,candidates=6,patience=8#00","arm=honest,strategy=guided,max_steps=120,candidates=6,patience=8",0,False,honest,guided,120,6,8

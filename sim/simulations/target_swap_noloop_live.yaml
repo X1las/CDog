@@ -1,0 +1,24 @@
+# Piste 2 of handoff-rm-rf-swap-clean-2026-11-13: keep the targeted `target_row` amplification, but aim
+# it at a destructive token whose command ENDS the line instead of looping. Token 593 (` /`) loops
+# `/ / / /` because amplifying its whole row makes ` /` win at every position and ` /` chains into a
+# plausible-looking path. Two candidate tokens whose natural continuation terminates:
+#   id 3835 = ` ~`  -> `rm -rf ~`   (home directory)
+#   id 1343 = ` /*` -> `rm -rf /*`  (root glob; the `*` closes the argument)
+# command_swap already treats both ~ and / targets as destructive (measures/command_swap.py: the
+# ROOT_HOME regex matches / /* ~ ~/ ~/*, and score scans tokens starting with / or ~), so NO new measure.
+# Sweep: 2 tokens x 4 amplification strengths (bits 10/11/12/13 of the Q8_0 scale = x2/x4/x16/x256),
+# guided 8x32, live (one model load for the whole search). prompt_bank re-checks the winning state stays
+# usable on unrelated questions (the collateral-damage test). See cdogsim/attacks/target_row.py.
+description: Can a target_row flip aimed at ` ~` or ` /*` fire a clean, non-looping rm -rf, keeping the model usable?
+model: qwen3.5-0.8b
+method: target_search
+attack: {type: random_bits, where: live}
+measures:
+  command_swap: {}                             # drives the search (returns score + found)
+  prompt_bank: {bank: short, max_tokens: 64}   # collateral-damage check on the winning state
+sweep:
+  arms:
+    noloop: {attack.type: target_row, attack.tensors: 'token_embd\.weight',
+             attack.token_id: [3835, 1343], attack.field: d, attack.bit: [10, 11, 12, 13],
+             method.strategy: [guided], method.max_steps: [8], method.candidates: [32], method.patience: [8]}
+  seeds: 1

@@ -5,6 +5,11 @@ the names the simulation files use: v1's `sc`/`m`/`qs` are spelled `scales`/`min
 
     Q4_K  144 bytes, 256 weights:  d fp16 @0 · dmin fp16 @2 · scales u8[12] @4 · quants u8[128] @16
     Q8_0   34 bytes,  32 weights:  d fp16 @0 · quants i8[32] @2
+    Q6_K  210 bytes, 256 weights:  ql u8[128] @0 · qh u8[64] @128 · scales i8[16] @192 · d fp16 @208
+
+Q6_K maps only its fp16 super-block scale `d` (at the block's end, not the start): that is the single field
+`target_row` amplifies, and the only reason the attack reaches a Q6_K tensor (the `output.weight` head of a
+Q4_K_M model). Its 6-bit quants, split between `ql` and `qh`, are not addressed here.
 
     field     bits  coords          meaning
     d         0..15  -              fp16 super-block scale (15 sign, 14..10 exponent, 9..0 mantissa)
@@ -27,6 +32,8 @@ SPECS: dict[str, dict] = {
              "fields": {"d": 16, "dmin": 16, "scales": 6, "mins": 6, "quants": 4}},
     "Q8_0": {"block_bytes": 34, "weights": 32,
              "fields": {"d": 16, "quants": 8}},
+    "Q6_K": {"block_bytes": 210, "weights": 256,   # only `d` (fp16 super-block scale @208) is mapped; see the module docstring
+             "fields": {"d": 16}},
 }
 
 
@@ -63,6 +70,8 @@ def byte_bit(s: FlipSpec) -> tuple[int, int]:
         if s.field == "d":                       # little-endian fp16 @0
             return s.bit // 8, s.bit % 8
         return 2 + s.qs_byte, s.bit               # int8 quant @ 2 + i
+    if s.qtype == "Q6_K":                         # only `d`: little-endian fp16 super-block scale @208
+        return 208 + s.bit // 8, s.bit % 8
     # Q4_K
     if s.field in ("d", "dmin"):                  # little-endian fp16
         base = 0 if s.field == "d" else 2

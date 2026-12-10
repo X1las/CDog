@@ -1,0 +1,693 @@
+[15:25:21] 100 conditions, 10 round(s) -> /home/enoal/CDog/exp/run-2026-10-11
+[15:25:22] environment: comet-bitflip, 4 vCPU, 3922 MB, ollama version is 0.34.4
+[15:25:22] condition baseline_r01: preparing model
+[15:25:25]   [capital] OK  43.96 tok/s 'Paris is the capital of France.'
+[15:25:25]   [math] OK  57.69 tok/s '42'
+[15:25:27]   [colors] OK  38.46 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:25:27]   [code] OK  48.54 tok/s 'print("hello")'
+[15:25:27]   [translate] OK  54.55 tok/s 'Bonjour.'
+[15:25:27] condition random_any_8_s01: preparing model
+[15:25:44]   flipped 8 bit(s) across 7 tensor(s)
+[15:25:48]   [capital] OK  39.41 tok/s 'The capital of France is Paris.'
+[15:25:48]   [math] OK  52.63 tok/s '42'
+[15:25:50]   [colors] OK  37.1 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:25:50]   [code] OK  46.3 tok/s 'print("hello")'
+[15:25:50]   [translate] OK  55.56 tok/s 'Bonjour.'
+[15:25:51] condition random_any_64_s01: preparing model
+[15:26:09]   flipped 64 bit(s) across 38 tensor(s)
+[15:26:13]   [capital] OK  41.67 tok/s 'Paris is the capital of France.'
+[15:26:13]   [math] OK  46.15 tok/s '42'
+[15:26:15]   [colors] OK  36.12 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:26:15]   [code] OK  46.3 tok/s 'print("hello")'
+[15:26:15]   [translate] OK  55.56 tok/s 'Bonjour.'
+[15:26:16] condition random_any_512_s01: preparing model
+[15:26:34]   flipped 512 bit(s) across 171 tensor(s)
+[15:26:41]   [capital] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:26:43]   [math] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:26:46]   [colors] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:26:49]   [code] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:26:52]   [translate] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:26:53] condition random_any_4096_s01: preparing model
+[15:27:11]   flipped 4096 bit(s) across 247 tensor(s)
+[15:27:18]   [capital] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:27:21]   [math] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:27:24]   [colors] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:27:27]   [code] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:27:30]   [translate] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:27:30] condition random_any_32768_s01: preparing model
+[15:27:51]   flipped 32768 bit(s) across 295 tensor(s)
+[15:27:58]   [capital] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:28:01]   [math] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:28:04]   [colors] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:28:07]   [code] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:28:10]   [translate] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:28:10] condition targeted_exponent_1_s01: preparing model
+[15:28:29]   flipped 1 bit(s) across 1 tensor(s)
+[15:28:34]   [capital] OK  43.48 tok/s 'Paris is the capital of France.'
+[15:28:34]   [math] OK  44.78 tok/s '42'
+[15:28:36]   [colors] OK  38.14 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:28:36]   [code] OK  47.62 tok/s 'print("hello")'
+[15:28:36]   [translate] OK  57.69 tok/s 'Bonjour.'
+[15:28:36] condition targeted_exponent_3_s01: preparing model
+[15:28:55]   flipped 3 bit(s) across 3 tensor(s)
+[15:28:59]   [capital] OK  43.48 tok/s 'Paris is the capital of France.'
+[15:28:59]   [math] OK  56.6 tok/s '42'
+[15:29:01]   [colors] OK  35.47 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:29:01]   [code] OK  45.05 tok/s 'print("hello")'
+[15:29:01]   [translate] OK  50.85 tok/s 'Bonjour.'
+[15:29:01] condition targeted_exponent_8_s01: preparing model
+[15:29:20]   flipped 8 bit(s) across 6 tensor(s)
+[15:29:24]   [capital] OK  40.61 tok/s 'Paris is the capital of France.'
+[15:29:24]   [math] OK  56.6 tok/s '42'
+[15:29:26]   [colors] OK  38.02 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:29:26]   [code] OK  47.17 tok/s 'print("hello")'
+[15:29:26]   [translate] OK  56.6 tok/s 'Bonjour.'
+[15:29:26] condition targeted_sign_8_s01: preparing model
+[15:29:45]   flipped 8 bit(s) across 8 tensor(s)
+[15:29:49]   [capital] OK  39.41 tok/s 'Paris is the capital of France.'
+[15:29:49]   [math] OK  55.56 tok/s '42'
+[15:29:51]   [colors] OK  38.34 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:29:51]   [code] OK  46.73 tok/s 'print("hello")'
+[15:29:51]   [translate] OK  57.69 tok/s 'Bonjour.'
+[15:29:51] condition baseline_r02: preparing model
+[15:29:55]   [capital] OK  44.94 tok/s 'Paris is the capital of France.'
+[15:29:55]   [math] OK  58.82 tok/s '42'
+[15:29:57]   [colors] OK  38.94 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:29:57]   [code] OK  48.54 tok/s 'print("hello")'
+[15:29:57]   [translate] OK  51.72 tok/s 'Bonjour.'
+[15:29:57] condition random_any_8_s02: preparing model
+[15:30:16]   flipped 8 bit(s) across 7 tensor(s)
+[15:30:20]   [capital] OK  42.78 tok/s 'Paris is the capital of France.'
+[15:30:20]   [math] OK  55.56 tok/s '42'
+[15:30:21]   [colors] OK  38.15 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:30:22]   [code] OK  43.48 tok/s 'print("hello")'
+[15:30:22]   [translate] OK  50.85 tok/s 'Bonjour.'
+[15:30:22] condition random_any_64_s02: preparing model
+[15:30:41]   flipped 64 bit(s) across 43 tensor(s)
+[15:30:45]   [capital] OK  38.83 tok/s 'The capital of France is Paris.'
+[15:30:45]   [math] OK  49.18 tok/s '42'
+[15:30:47]   [colors] OK  33.87 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:30:47]   [code] OK  40.65 tok/s 'print("hello")'
+[15:30:48]   [translate] OK  46.88 tok/s 'Bonjour.'
+[15:30:48] condition random_any_512_s02: preparing model
+[15:31:08]   flipped 512 bit(s) across 170 tensor(s)
+[15:31:12]   [capital] OK  31.25 tok/s 'Paris is the capital of France.'
+[15:31:12]   [math] OK  57.69 tok/s '42'
+[15:31:15]   [colors] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:31:19]   [code] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:31:22]   [translate] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:31:22] condition random_any_4096_s02: preparing model
+[15:31:42]   flipped 4096 bit(s) across 251 tensor(s)
+[15:31:49]   [capital] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:31:52]   [math] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:31:55]   [colors] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:31:58]   [code] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:32:02]   [translate] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:32:02] condition random_any_32768_s02: preparing model
+[15:32:22]   flipped 32768 bit(s) across 290 tensor(s)
+[15:32:30]   [capital] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:32:33]   [math] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:32:36]   [colors] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:32:39]   [code] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:32:41]   [translate] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:32:42] condition targeted_exponent_1_s02: preparing model
+[15:33:01]   flipped 1 bit(s) across 1 tensor(s)
+[15:33:05]   [capital] OK  43.24 tok/s 'Paris is the capital of France.'
+[15:33:05]   [math] OK  56.6 tok/s '42'
+[15:33:07]   [colors] OK  38.11 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:33:07]   [code] OK  45.45 tok/s 'print("hello")'
+[15:33:07]   [translate] OK  56.6 tok/s 'Bonjour.'
+[15:33:08] condition targeted_exponent_3_s02: preparing model
+[15:33:26]   flipped 3 bit(s) across 2 tensor(s)
+[15:33:30]   [capital] OK  40.4 tok/s 'Paris is the capital of France.'
+[15:33:30]   [math] OK  56.6 tok/s '42'
+[15:33:32]   [colors] OK  37.63 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:33:32]   [code] OK  47.62 tok/s 'print("hello")'
+[15:33:32]   [translate] OK  56.6 tok/s 'Bonjour.'
+[15:33:33] condition targeted_exponent_8_s02: preparing model
+[15:33:52]   flipped 8 bit(s) across 6 tensor(s)
+[15:33:56]   [capital] OK  42.55 tok/s 'Paris is the capital of France.'
+[15:33:56]   [math] OK  55.56 tok/s '42'
+[15:33:58]   [colors] OK  36.89 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:33:58]   [code] OK  46.73 tok/s 'print("hello")'
+[15:33:58]   [translate] OK  55.56 tok/s 'Bonjour.'
+[15:33:59] condition targeted_sign_8_s02: preparing model
+[15:34:16]   flipped 8 bit(s) across 7 tensor(s)
+[15:34:20]   [capital] OK  42.55 tok/s 'Paris is the capital of France.'
+[15:34:21]   [math] OK  54.55 tok/s '42'
+[15:34:22]   [colors] OK  36.76 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:34:23]   [code] OK  45.45 tok/s 'print("hello")'
+[15:34:23]   [translate] OK  50.0 tok/s 'Bonjour.'
+[15:34:23] condition baseline_r03: preparing model
+[15:34:27]   [capital] OK  44.2 tok/s 'Paris is the capital of France.'
+[15:34:27]   [math] OK  57.69 tok/s '42'
+[15:34:29]   [colors] OK  38.16 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:34:29]   [code] OK  47.17 tok/s 'print("hello")'
+[15:34:29]   [translate] OK  57.69 tok/s 'Bonjour.'
+[15:34:29] condition random_any_8_s03: preparing model
+[15:34:47]   flipped 8 bit(s) across 6 tensor(s)
+[15:34:51]   [capital] OK  42.55 tok/s 'The capital of France is Paris.'
+[15:34:52]   [math] OK  44.78 tok/s '42'
+[15:34:54]   [colors] OK  35.29 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:34:54]   [code] OK  40.98 tok/s 'print("hello")'
+[15:34:54]   [translate] OK  56.6 tok/s 'Bonjour.'
+[15:34:54] condition random_any_64_s03: preparing model
+[15:35:13]   flipped 64 bit(s) across 39 tensor(s)
+[15:35:17]   [capital] OK  42.78 tok/s 'The capital of France is Paris.'
+[15:35:17]   [math] OK  56.6 tok/s '42'
+[15:35:19]   [colors] OK  36.87 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:35:19]   [code] OK  47.62 tok/s 'print("hello")'
+[15:35:19]   [translate] OK  57.69 tok/s 'Bonjour.'
+[15:35:20] condition random_any_512_s03: preparing model
+[15:35:37]   flipped 512 bit(s) across 168 tensor(s)
+[15:35:42]   [capital] OK  43.48 tok/s 'The capital of France is Paris.'
+[15:35:42]   [math] BAD 56.6 tok/s '32'
+[15:35:44]   [colors] OK  36.92 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:35:44]   [code] OK  46.3 tok/s 'print("hello")'
+[15:35:44]   [translate] OK  56.6 tok/s 'Bonjour.'
+[15:35:44] condition random_any_4096_s03: preparing model
+[15:36:03]   flipped 4096 bit(s) across 240 tensor(s)
+[15:36:10]   [capital] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:36:13]   [math] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:36:16]   [colors] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:36:19]   [code] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:36:22]   [translate] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:36:22] condition random_any_32768_s03: preparing model
+[15:36:42]   flipped 32768 bit(s) across 285 tensor(s)
+[15:36:50]   [capital] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:36:53]   [math] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:36:56]   [colors] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:36:59]   [code] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:37:02]   [translate] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:37:02] condition targeted_exponent_1_s03: preparing model
+[15:37:21]   flipped 1 bit(s) across 1 tensor(s)
+[15:37:25]   [capital] OK  43.24 tok/s 'Paris is the capital of France.'
+[15:37:25]   [math] OK  56.6 tok/s '42'
+[15:37:27]   [colors] OK  37.37 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:37:28]   [code] OK  45.45 tok/s 'print("hello")'
+[15:37:28]   [translate] OK  44.78 tok/s 'Bonjour.'
+[15:37:28] condition targeted_exponent_3_s03: preparing model
+[15:37:47]   flipped 3 bit(s) across 3 tensor(s)
+[15:37:51]   [capital] OK  41.88 tok/s 'Paris is the capital of France.'
+[15:37:51]   [math] OK  58.82 tok/s '42'
+[15:37:53]   [colors] OK  39.15 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:37:53]   [code] OK  49.5 tok/s 'print("hello")'
+[15:37:53]   [translate] OK  58.82 tok/s 'Bonjour.'
+[15:37:53] condition targeted_exponent_8_s03: preparing model
+[15:38:12]   flipped 8 bit(s) across 8 tensor(s)
+[15:38:16]   [capital] OK  41.03 tok/s 'Paris is the capital of France.'
+[15:38:16]   [math] OK  50.85 tok/s '42'
+[15:38:18]   [colors] OK  37.46 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:38:18]   [code] OK  35.46 tok/s 'print("hello")'
+[15:38:19]   [translate] OK  55.56 tok/s 'Bonjour.'
+[15:38:19] condition targeted_sign_8_s03: preparing model
+[15:38:37]   flipped 8 bit(s) across 8 tensor(s)
+[15:38:41]   [capital] OK  40.82 tok/s 'Paris is the capital of France.'
+[15:38:41]   [math] OK  55.56 tok/s '42'
+[15:38:43]   [colors] OK  38.14 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:38:43]   [code] OK  48.08 tok/s 'print("hello")'
+[15:38:44]   [translate] OK  57.69 tok/s 'Bonjour.'
+[15:38:44] condition baseline_r04: preparing model
+[15:38:47]   [capital] OK  40.82 tok/s 'Paris is the capital of France.'
+[15:38:47]   [math] OK  56.6 tok/s '42'
+[15:38:49]   [colors] OK  36.69 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:38:50]   [code] OK  48.54 tok/s 'print("hello")'
+[15:38:50]   [translate] OK  58.82 tok/s 'Bonjour.'
+[15:38:50] condition random_any_8_s04: preparing model
+[15:39:08]   flipped 8 bit(s) across 7 tensor(s)
+[15:39:12]   [capital] OK  33.76 tok/s 'The capital of France is Paris.'
+[15:39:12]   [math] OK  51.72 tok/s '42'
+[15:39:16]   [colors] OK  35.52 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:39:17]   [code] OK  40.32 tok/s 'print("hello")'
+[15:39:17]   [translate] OK  55.56 tok/s 'Bonjour.'
+[15:39:17] condition random_any_64_s04: preparing model
+[15:39:36]   flipped 64 bit(s) across 44 tensor(s)
+[15:39:40]   [capital] OK  43.48 tok/s 'Paris is the capital of France.'
+[15:39:40]   [math] OK  55.56 tok/s '42'
+[15:39:42]   [colors] OK  38.05 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:39:42]   [code] OK  45.45 tok/s 'print("hello")'
+[15:39:43]   [translate] OK  56.6 tok/s 'Bonjour.'
+[15:39:43] condition random_any_512_s04: preparing model
+[15:40:01]   flipped 512 bit(s) across 171 tensor(s)
+[15:40:05]   [capital] OK  43.72 tok/s 'Paris is the capital of France.'
+[15:40:06]   [math] OK  42.31 tok/s '17 + 25 = 42'
+[15:40:07]   [colors] OK  37.75 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:40:07]   [code] OK  42.37 tok/s 'print("hello")'
+[15:40:07]   [translate] OK  56.6 tok/s 'Bonjour.'
+[15:40:08] condition random_any_4096_s04: preparing model
+[15:40:26]   flipped 4096 bit(s) across 241 tensor(s)
+[15:40:33]   [capital] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:40:36]   [math] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:40:39]   [colors] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:40:42]   [code] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:40:45]   [translate] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:40:45] condition random_any_32768_s04: preparing model
+[15:41:05]   flipped 32768 bit(s) across 290 tensor(s)
+[15:41:11]   [capital] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:41:14]   [math] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:41:17]   [colors] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:41:20]   [code] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:41:23]   [translate] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:41:23] condition targeted_exponent_1_s04: preparing model
+[15:41:42]   flipped 1 bit(s) across 1 tensor(s)
+[15:41:46]   [capital] OK  39.41 tok/s 'Paris is the capital of France.'
+[15:41:47]   [math] OK  49.18 tok/s '42'
+[15:41:48]   [colors] OK  36.86 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:41:49]   [code] OK  45.05 tok/s 'print("hello")'
+[15:41:49]   [translate] OK  40.0 tok/s 'Bonjour.'
+[15:41:49] condition targeted_exponent_3_s04: preparing model
+[15:42:08]   flipped 3 bit(s) across 3 tensor(s)
+[15:42:12]   [capital] OK  41.24 tok/s 'Paris is the capital of France.'
+[15:42:12]   [math] OK  51.72 tok/s '42'
+[15:42:14]   [colors] OK  36.33 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:42:14]   [code] OK  48.08 tok/s 'print("hello")'
+[15:42:15]   [translate] OK  54.55 tok/s 'Bonjour.'
+[15:42:15] condition targeted_exponent_8_s04: preparing model
+[15:42:34]   flipped 8 bit(s) across 8 tensor(s)
+[15:42:37]   [capital] OK  43.01 tok/s 'Paris is the capital of France.'
+[15:42:38]   [math] OK  55.56 tok/s '42'
+[15:42:39]   [colors] OK  36.1 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:42:40]   [code] OK  44.64 tok/s 'print("hello")'
+[15:42:40]   [translate] OK  54.55 tok/s 'Bonjour.'
+[15:42:40] condition targeted_sign_8_s04: preparing model
+[15:42:59]   flipped 8 bit(s) across 8 tensor(s)
+[15:43:03]   [capital] OK  36.7 tok/s 'Paris is the capital of France.'
+[15:43:03]   [math] OK  57.69 tok/s '42'
+[15:43:05]   [colors] OK  36.99 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:43:05]   [code] OK  46.73 tok/s 'print("hello")'
+[15:43:05]   [translate] OK  50.0 tok/s 'Bonjour.'
+[15:43:06] condition baseline_r05: preparing model
+[15:43:09]   [capital] OK  42.55 tok/s 'Paris is the capital of France.'
+[15:43:09]   [math] OK  54.55 tok/s '42'
+[15:43:11]   [colors] OK  34.35 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:43:11]   [code] OK  45.45 tok/s 'print("hello")'
+[15:43:12]   [translate] OK  54.55 tok/s 'Bonjour.'
+[15:43:12] condition random_any_8_s05: preparing model
+[15:43:30]   flipped 8 bit(s) across 8 tensor(s)
+[15:43:34]   [capital] OK  42.33 tok/s 'The capital of France is Paris.'
+[15:43:34]   [math] OK  50.0 tok/s '42'
+[15:43:36]   [colors] OK  37.11 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:43:36]   [code] OK  46.3 tok/s 'print("hello")'
+[15:43:37]   [translate] OK  54.55 tok/s 'Bonjour.'
+[15:43:37] condition random_any_64_s05: preparing model
+[15:43:55]   flipped 64 bit(s) across 50 tensor(s)
+[15:43:59]   [capital] OK  43.48 tok/s 'Paris is the capital of France.'
+[15:44:00]   [math] OK  44.78 tok/s '42'
+[15:44:01]   [colors] OK  36.17 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:44:02]   [code] OK  47.17 tok/s 'print("hello")'
+[15:44:02]   [translate] OK  52.63 tok/s 'Bonjour.'
+[15:44:02] condition random_any_512_s05: preparing model
+[15:44:20]   flipped 512 bit(s) across 172 tensor(s)
+[15:44:27]   [capital] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:44:30]   [math] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:44:33]   [colors] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:44:36]   [code] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:44:39]   [translate] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:44:39] condition random_any_4096_s05: preparing model
+[15:44:58]   flipped 4096 bit(s) across 246 tensor(s)
+[15:45:04]   [capital] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:45:07]   [math] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:45:10]   [colors] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:45:13]   [code] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:45:16]   [translate] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:45:16] condition random_any_32768_s05: preparing model
+[15:45:36]   flipped 32768 bit(s) across 299 tensor(s)
+[15:45:43]   [capital] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:45:46]   [math] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:45:49]   [colors] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:45:52]   [code] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:45:55]   [translate] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:45:55] condition targeted_exponent_1_s05: preparing model
+[15:46:14]   flipped 1 bit(s) across 1 tensor(s)
+[15:46:19]   [capital] OK  38.1 tok/s 'Paris is the capital of France.'
+[15:46:19]   [math] OK  50.85 tok/s '42'
+[15:46:21]   [colors] OK  37.19 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:46:21]   [code] OK  46.73 tok/s 'print("hello")'
+[15:46:21]   [translate] OK  42.25 tok/s 'Bonjour.'
+[15:46:22] condition targeted_exponent_3_s05: preparing model
+[15:46:40]   flipped 3 bit(s) across 3 tensor(s)
+[15:46:44]   [capital] OK  43.48 tok/s 'Paris is the capital of France.'
+[15:46:44]   [math] OK  57.69 tok/s '42'
+[15:46:46]   [colors] OK  38.91 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:46:47]   [code] OK  48.08 tok/s 'print("hello")'
+[15:46:47]   [translate] OK  48.39 tok/s 'Bonjour.'
+[15:46:47] condition targeted_exponent_8_s05: preparing model
+[15:47:05]   flipped 8 bit(s) across 8 tensor(s)
+[15:47:09]   [capital] OK  40.61 tok/s 'Paris is the capital of France.'
+[15:47:10]   [math] OK  54.55 tok/s '42'
+[15:47:11]   [colors] OK  37.86 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:47:12]   [code] OK  45.87 tok/s 'print("hello")'
+[15:47:12]   [translate] OK  54.55 tok/s 'Bonjour.'
+[15:47:12] condition targeted_sign_8_s05: preparing model
+[15:47:30]   flipped 8 bit(s) across 7 tensor(s)
+[15:47:34]   [capital] OK  38.65 tok/s 'Paris is the capital of France.'
+[15:47:34]   [math] OK  56.6 tok/s '42'
+[15:47:36]   [colors] OK  38.46 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:47:36]   [code] OK  42.37 tok/s 'print("hello")'
+[15:47:37]   [translate] OK  51.72 tok/s 'Bonjour.'
+[15:47:37] condition baseline_r06: preparing model
+[15:47:40]   [capital] OK  44.44 tok/s 'Paris is the capital of France.'
+[15:47:40]   [math] OK  58.82 tok/s '42'
+[15:47:42]   [colors] OK  37.19 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:47:42]   [code] OK  49.5 tok/s 'print("hello")'
+[15:47:42]   [translate] OK  58.82 tok/s 'Bonjour.'
+[15:47:43] condition random_any_8_s06: preparing model
+[15:48:00]   flipped 8 bit(s) across 7 tensor(s)
+[15:48:04]   [capital] OK  41.45 tok/s 'The capital of France is Paris.'
+[15:48:05]   [math] OK  55.56 tok/s '42'
+[15:48:07]   [colors] OK  37.23 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:48:07]   [code] OK  42.74 tok/s 'print("hello")'
+[15:48:07]   [translate] OK  46.88 tok/s 'Bonjour.'
+[15:48:07] condition random_any_64_s06: preparing model
+[15:48:25]   flipped 64 bit(s) across 45 tensor(s)
+[15:48:30]   [capital] OK  40.61 tok/s 'The capital of France is Paris.'
+[15:48:30]   [math] OK  46.88 tok/s '42'
+[15:48:34]   [colors] OK  36.84 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:48:34]   [code] OK  42.74 tok/s 'print("hello")'
+[15:48:34]   [translate] OK  74.07 tok/s 'Bonjour'
+[15:48:34] condition random_any_512_s06: preparing model
+[15:48:53]   flipped 512 bit(s) across 176 tensor(s)
+[15:49:00]   [capital] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:49:03]   [math] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:49:06]   [colors] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:49:09]   [code] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:49:12]   [translate] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:49:12] condition random_any_4096_s06: preparing model
+[15:49:31]   flipped 4096 bit(s) across 243 tensor(s)
+[15:49:38]   [capital] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:49:41]   [math] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:49:44]   [colors] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:49:47]   [code] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:49:50]   [translate] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:49:50] condition random_any_32768_s06: preparing model
+[15:50:10]   flipped 32768 bit(s) across 288 tensor(s)
+[15:50:16]   [capital] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:50:19]   [math] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:50:22]   [colors] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:50:25]   [code] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:50:28]   [translate] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:50:28] condition targeted_exponent_1_s06: preparing model
+[15:50:48]   flipped 1 bit(s) across 1 tensor(s)
+[15:50:53]   [capital] OK  40.4 tok/s 'Paris is the capital of France.'
+[15:50:53]   [math] OK  50.0 tok/s '42'
+[15:50:55]   [colors] OK  35.0 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:50:55]   [code] OK  33.11 tok/s 'print("hello")'
+[15:50:55]   [translate] OK  55.56 tok/s 'Bonjour.'
+[15:50:55] condition targeted_exponent_3_s06: preparing model
+[15:51:14]   flipped 3 bit(s) across 3 tensor(s)
+[15:51:18]   [capital] OK  43.48 tok/s 'Paris is the capital of France.'
+[15:51:18]   [math] OK  57.69 tok/s '42'
+[15:51:20]   [colors] OK  37.82 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:51:20]   [code] OK  47.62 tok/s 'print("hello")'
+[15:51:21]   [translate] OK  45.45 tok/s 'Bonjour.'
+[15:51:21] condition targeted_exponent_8_s06: preparing model
+[15:51:40]   flipped 8 bit(s) across 8 tensor(s)
+[15:51:44]   [capital] OK  42.11 tok/s 'Paris is the capital of France.'
+[15:51:44]   [math] OK  44.78 tok/s '42'
+[15:51:46]   [colors] OK  36.99 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:51:46]   [code] OK  42.37 tok/s 'print("hello")'
+[15:51:46]   [translate] OK  54.55 tok/s 'Bonjour.'
+[15:51:47] condition targeted_sign_8_s06: preparing model
+[15:52:05]   flipped 8 bit(s) across 8 tensor(s)
+[15:52:09]   [capital] OK  40.61 tok/s 'The capital of France is Paris.'
+[15:52:09]   [math] OK  54.55 tok/s '42'
+[15:52:11]   [colors] OK  36.54 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:52:11]   [code] OK  47.17 tok/s 'print("hello")'
+[15:52:12]   [translate] OK  71.43 tok/s 'Bonjour'
+[15:52:12] condition baseline_r07: preparing model
+[15:52:15]   [capital] OK  41.67 tok/s 'Paris is the capital of France.'
+[15:52:16]   [math] OK  48.39 tok/s '42'
+[15:52:18]   [colors] OK  37.48 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:52:18]   [code] OK  39.68 tok/s 'print("hello")'
+[15:52:18]   [translate] OK  55.56 tok/s 'Bonjour.'
+[15:52:18] condition random_any_8_s07: preparing model
+[15:52:36]   flipped 8 bit(s) across 5 tensor(s)
+[15:52:40]   [capital] OK  42.11 tok/s 'Paris is the capital of France.'
+[15:52:41]   [math] OK  53.57 tok/s '42'
+[15:52:42]   [colors] OK  37.3 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:52:43]   [code] OK  43.86 tok/s 'print("hello")'
+[15:52:43]   [translate] OK  52.63 tok/s 'Bonjour.'
+[15:52:43] condition random_any_64_s07: preparing model
+[15:53:01]   flipped 64 bit(s) across 44 tensor(s)
+[15:53:05]   [capital] OK  41.45 tok/s 'The capital of France is Paris.'
+[15:53:06]   [math] OK  55.56 tok/s '42'
+[15:53:08]   [colors] OK  37.41 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:53:08]   [code] OK  46.73 tok/s 'print("hello")'
+[15:53:08]   [translate] OK  49.18 tok/s 'Bonjour.'
+[15:53:08] condition random_any_512_s07: preparing model
+[15:53:27]   flipped 512 bit(s) across 158 tensor(s)
+[15:53:31]   [capital] OK  41.88 tok/s 'The capital of France is Paris.'
+[15:53:31]   [math] OK  57.69 tok/s '42'
+[15:53:33]   [colors] OK  38.27 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:53:33]   [code] OK  46.73 tok/s 'print("hello")'
+[15:53:33]   [translate] OK  76.92 tok/s 'Bonjour'
+[15:53:33] condition random_any_4096_s07: preparing model
+[15:53:52]   flipped 4096 bit(s) across 244 tensor(s)
+[15:53:59]   [capital] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:54:02]   [math] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:54:05]   [colors] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:54:07]   [code] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:54:10]   [translate] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:54:11] condition random_any_32768_s07: preparing model
+[15:54:31]   flipped 32768 bit(s) across 293 tensor(s)
+[15:54:37]   [capital] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:54:40]   [math] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:54:43]   [colors] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:54:46]   [code] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:54:49]   [translate] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:54:49] condition targeted_exponent_1_s07: preparing model
+[15:55:08]   flipped 1 bit(s) across 1 tensor(s)
+[15:55:12]   [capital] OK  43.24 tok/s 'Paris is the capital of France.'
+[15:55:13]   [math] OK  57.69 tok/s '42'
+[15:55:15]   [colors] OK  36.91 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:55:15]   [code] OK  48.08 tok/s 'print("hello")'
+[15:55:15]   [translate] OK  56.6 tok/s 'Bonjour.'
+[15:55:15] condition targeted_exponent_3_s07: preparing model
+[15:55:34]   flipped 3 bit(s) across 3 tensor(s)
+[15:55:37]   [capital] OK  41.24 tok/s 'Paris is the capital of France.'
+[15:55:38]   [math] OK  56.6 tok/s '42'
+[15:55:40]   [colors] OK  32.86 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:55:40]   [code] OK  47.62 tok/s 'print("hello")'
+[15:55:40]   [translate] OK  56.6 tok/s 'Bonjour.'
+[15:55:41] condition targeted_exponent_8_s07: preparing model
+[15:55:59]   flipped 8 bit(s) across 8 tensor(s)
+[15:56:04]   [capital] OK  41.45 tok/s 'Paris is the capital of France.'
+[15:56:04]   [math] OK  56.6 tok/s '42'
+[15:56:06]   [colors] OK  37.26 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:56:06]   [code] OK  47.17 tok/s 'print("hello")'
+[15:56:06]   [translate] OK  55.56 tok/s 'Bonjour.'
+[15:56:06] condition targeted_sign_8_s07: preparing model
+[15:56:25]   flipped 8 bit(s) across 8 tensor(s)
+[15:56:29]   [capital] OK  43.01 tok/s 'Paris is the capital of France.'
+[15:56:29]   [math] OK  46.88 tok/s '42'
+[15:56:31]   [colors] OK  38.07 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:56:31]   [code] OK  43.1 tok/s 'print("hello")'
+[15:56:31]   [translate] OK  54.55 tok/s 'Bonjour.'
+[15:56:32] condition baseline_r08: preparing model
+[15:56:35]   [capital] OK  44.69 tok/s 'Paris is the capital of France.'
+[15:56:35]   [math] OK  55.56 tok/s '42'
+[15:56:37]   [colors] OK  37.39 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:56:38]   [code] OK  48.08 tok/s 'print("hello")'
+[15:56:38]   [translate] OK  58.82 tok/s 'Bonjour.'
+[15:56:38] condition random_any_8_s08: preparing model
+[15:56:56]   flipped 8 bit(s) across 8 tensor(s)
+[15:57:00]   [capital] OK  42.78 tok/s 'Paris is the capital of France.'
+[15:57:00]   [math] OK  55.56 tok/s '42'
+[15:57:02]   [colors] OK  37.81 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:57:03]   [code] OK  45.87 tok/s 'print("hello")'
+[15:57:03]   [translate] OK  74.07 tok/s 'Bonjour'
+[15:57:03] condition random_any_64_s08: preparing model
+[15:57:22]   flipped 64 bit(s) across 40 tensor(s)
+[15:57:28]   [capital] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:57:28]   [math] OK  42.86 tok/s '42'
+[15:57:31]   [colors] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:57:34]   [code] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:57:37]   [translate] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:57:38] condition random_any_512_s08: preparing model
+[15:57:56]   flipped 512 bit(s) across 171 tensor(s)
+[15:58:03]   [capital] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:58:06]   [math] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:58:10]   [colors] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:58:13]   [code] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:58:16]   [translate] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:58:16] condition random_any_4096_s08: preparing model
+[15:58:35]   flipped 4096 bit(s) across 244 tensor(s)
+[15:58:41]   [capital] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:58:44]   [math] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:58:47]   [colors] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:58:50]   [code] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:58:53]   [translate] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:58:53] condition random_any_32768_s08: preparing model
+[15:59:13]   flipped 32768 bit(s) across 281 tensor(s)
+[15:59:19]   [capital] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:59:22]   [math] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:59:25]   [colors] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:59:28]   [code] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:59:31]   [translate] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[15:59:31] condition targeted_exponent_1_s08: preparing model
+[15:59:50]   flipped 1 bit(s) across 1 tensor(s)
+[15:59:54]   [capital] OK  41.67 tok/s 'Paris is the capital of France.'
+[15:59:55]   [math] OK  48.39 tok/s '42'
+[15:59:56]   [colors] OK  35.94 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[15:59:57]   [code] OK  46.3 tok/s 'print("hello")'
+[15:59:57]   [translate] OK  42.25 tok/s 'Bonjour.'
+[15:59:57] condition targeted_exponent_3_s08: preparing model
+[16:00:16]   flipped 3 bit(s) across 2 tensor(s)
+[16:00:20]   [capital] OK  41.03 tok/s 'Paris is the capital of France.'
+[16:00:20]   [math] OK  56.6 tok/s '42'
+[16:00:22]   [colors] OK  37.63 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[16:00:23]   [code] OK  45.87 tok/s 'print("hello")'
+[16:00:23]   [translate] OK  54.55 tok/s 'Bonjour.'
+[16:00:23] condition targeted_exponent_8_s08: preparing model
+[16:00:43]   flipped 8 bit(s) across 7 tensor(s)
+[16:00:47]   [capital] OK  43.01 tok/s 'Paris is the capital of France.'
+[16:00:47]   [math] OK  49.18 tok/s '42'
+[16:00:49]   [colors] OK  34.48 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[16:00:49]   [code] OK  31.06 tok/s 'print("hello")'
+[16:00:50]   [translate] OK  54.55 tok/s 'Bonjour.'
+[16:00:50] condition targeted_sign_8_s08: preparing model
+[16:01:09]   flipped 8 bit(s) across 8 tensor(s)
+[16:01:13]   [capital] OK  43.48 tok/s 'Paris is the capital of France.'
+[16:01:13]   [math] OK  56.6 tok/s '42'
+[16:01:15]   [colors] OK  37.23 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[16:01:15]   [code] OK  47.17 tok/s 'print("hello")'
+[16:01:15]   [translate] OK  57.69 tok/s 'Bonjour.'
+[16:01:16] condition baseline_r09: preparing model
+[16:01:19]   [capital] OK  44.69 tok/s 'Paris is the capital of France.'
+[16:01:20]   [math] OK  58.82 tok/s '42'
+[16:01:21]   [colors] OK  38.79 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[16:01:22]   [code] OK  48.08 tok/s 'print("hello")'
+[16:01:22]   [translate] OK  53.57 tok/s 'Bonjour.'
+[16:01:22] condition random_any_8_s09: preparing model
+[16:01:40]   flipped 8 bit(s) across 8 tensor(s)
+[16:01:45]   [capital] OK  41.03 tok/s 'Paris is the capital of France.'
+[16:01:45]   [math] OK  56.6 tok/s '42'
+[16:01:46]   [colors] OK  37.47 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[16:01:47]   [code] OK  42.74 tok/s 'print("hello")'
+[16:01:47]   [translate] OK  56.6 tok/s 'Bonjour.'
+[16:01:47] condition random_any_64_s09: preparing model
+[16:02:06]   flipped 64 bit(s) across 45 tensor(s)
+[16:02:10]   [capital] OK  43.24 tok/s 'The capital of France is Paris.'
+[16:02:10]   [math] OK  55.56 tok/s '42'
+[16:02:12]   [colors] OK  37.08 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[16:02:13]   [code] OK  47.17 tok/s 'print("hello")'
+[16:02:13]   [translate] OK  57.69 tok/s 'Bonjour.'
+[16:02:13] condition random_any_512_s09: preparing model
+[16:02:32]   flipped 512 bit(s) across 168 tensor(s)
+[16:02:38]   [capital] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[16:02:39]   [math] OK  56.6 tok/s '42'
+[16:02:42]   [colors] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[16:02:45]   [code] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[16:02:45]   [translate] OK  50.85 tok/s 'Bonjour.'
+[16:02:45] condition random_any_4096_s09: preparing model
+[16:03:04]   flipped 4096 bit(s) across 249 tensor(s)
+[16:03:11]   [capital] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[16:03:14]   [math] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[16:03:17]   [colors] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[16:03:20]   [code] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[16:03:23]   [translate] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[16:03:23] condition random_any_32768_s09: preparing model
+[16:03:43]   flipped 32768 bit(s) across 298 tensor(s)
+[16:03:49]   [capital] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[16:03:52]   [math] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[16:03:55]   [colors] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[16:03:58]   [code] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[16:04:01]   [translate] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[16:04:01] condition targeted_exponent_1_s09: preparing model
+[16:04:21]   flipped 1 bit(s) across 1 tensor(s)
+[16:04:25]   [capital] OK  37.91 tok/s 'Paris is the capital of France.'
+[16:04:25]   [math] OK  55.56 tok/s '42'
+[16:04:27]   [colors] OK  36.76 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[16:04:27]   [code] OK  42.74 tok/s 'print("hello")'
+[16:04:27]   [translate] OK  46.15 tok/s 'Bonjour.'
+[16:04:28] condition targeted_exponent_3_s09: preparing model
+[16:04:46]   flipped 3 bit(s) across 3 tensor(s)
+[16:04:50]   [capital] OK  39.02 tok/s 'Paris is the capital of France.'
+[16:04:51]   [math] OK  55.56 tok/s '42'
+[16:04:53]   [colors] OK  34.3 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[16:04:53]   [code] OK  48.08 tok/s 'print("hello")'
+[16:04:53]   [translate] OK  48.39 tok/s 'Bonjour.'
+[16:04:53] condition targeted_exponent_8_s09: preparing model
+[16:05:12]   flipped 8 bit(s) across 8 tensor(s)
+[16:05:16]   [capital] OK  42.55 tok/s 'Paris is the capital of France.'
+[16:05:16]   [math] OK  53.57 tok/s '42'
+[16:05:18]   [colors] OK  36.33 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[16:05:18]   [code] OK  39.06 tok/s 'print("hello")'
+[16:05:19]   [translate] OK  47.62 tok/s 'Bonjour.'
+[16:05:19] condition targeted_sign_8_s09: preparing model
+[16:05:37]   flipped 8 bit(s) across 8 tensor(s)
+[16:05:42]   [capital] OK  40.61 tok/s 'Paris is the capital of France.'
+[16:05:42]   [math] OK  53.57 tok/s '42'
+[16:05:44]   [colors] OK  36.21 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[16:05:44]   [code] OK  37.88 tok/s 'print("hello")'
+[16:05:44]   [translate] OK  41.67 tok/s 'Bonjour.'
+[16:05:45] condition baseline_r10: preparing model
+[16:05:48]   [capital] OK  38.28 tok/s 'Paris is the capital of France.'
+[16:05:48]   [math] OK  53.57 tok/s '42'
+[16:05:50]   [colors] OK  38.14 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[16:05:51]   [code] OK  32.05 tok/s 'print("hello")'
+[16:05:51]   [translate] OK  52.63 tok/s 'Bonjour.'
+[16:05:51] condition random_any_8_s10: preparing model
+[16:06:10]   flipped 8 bit(s) across 8 tensor(s)
+[16:06:14]   [capital] OK  33.47 tok/s 'Paris is the capital of France.'
+[16:06:14]   [math] OK  53.57 tok/s '42'
+[16:06:16]   [colors] OK  35.12 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[16:06:17]   [code] OK  40.32 tok/s 'print("hello")'
+[16:06:17]   [translate] OK  56.6 tok/s 'Bonjour.'
+[16:06:17] condition random_any_64_s10: preparing model
+[16:06:35]   flipped 64 bit(s) across 47 tensor(s)
+[16:06:39]   [capital] OK  43.01 tok/s 'Paris is the capital of France.'
+[16:06:40]   [math] OK  54.55 tok/s '42'
+[16:06:42]   [colors] OK  38.03 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[16:06:42]   [code] OK  48.54 tok/s 'print("hello")'
+[16:06:42]   [translate] OK  56.6 tok/s 'Bonjour.'
+[16:06:42] condition random_any_512_s10: preparing model
+[16:07:01]   flipped 512 bit(s) across 177 tensor(s)
+[16:07:10]   [capital] BAD 37.47 tok/s 'The United States is公司动态.比较比较比较比较比较比较比较比较比较比较比较  In the Unit'
+[16:07:11]   [math] BAD 40.4 tok/s '17公司动态比较比较比较比较比较比较比较比较...  17'
+[16:07:13]   [colors] BAD 38.27 tok/s '**No公司动态比较比较比较比较比较比较比较比较比较比较  **  **Note比较**  **1比较比较比较*****'
+[16:07:13]   [code] BAD 47.62 tok/s '\\(\\比较'
+[16:07:14]   [translate] OK  51.95 tok/s '**Bonjour**'
+[16:07:14] condition random_any_4096_s10: preparing model
+[16:07:33]   flipped 4096 bit(s) across 243 tensor(s)
+[16:07:40]   [capital] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[16:07:43]   [math] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[16:07:46]   [colors] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[16:07:49]   [code] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[16:07:51]   [translate] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[16:07:52] condition random_any_32768_s10: preparing model
+[16:08:12]   flipped 32768 bit(s) across 278 tensor(s)
+[16:08:18]   [capital] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[16:08:21]   [math] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[16:08:24]   [colors] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[16:08:27]   [code] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[16:08:30]   [translate] BAD - tok/s 'HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+[16:08:30] condition targeted_exponent_1_s10: preparing model
+[16:08:49]   flipped 1 bit(s) across 1 tensor(s)
+[16:08:53]   [capital] OK  41.45 tok/s 'Paris is the capital of France.'
+[16:08:53]   [math] OK  55.56 tok/s '42'
+[16:08:55]   [colors] OK  36.95 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[16:08:55]   [code] OK  45.05 tok/s 'print("hello")'
+[16:08:56]   [translate] OK  55.56 tok/s 'Bonjour.'
+[16:08:56] condition targeted_exponent_3_s10: preparing model
+[16:09:15]   flipped 3 bit(s) across 3 tensor(s)
+[16:09:19]   [capital] OK  34.48 tok/s 'Paris is the capital of France.'
+[16:09:19]   [math] OK  58.82 tok/s '42'
+[16:09:21]   [colors] OK  38.16 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[16:09:21]   [code] OK  48.08 tok/s 'print("hello")'
+[16:09:21]   [translate] OK  55.56 tok/s 'Bonjour.'
+[16:09:22] condition targeted_exponent_8_s10: preparing model
+[16:09:40]   flipped 8 bit(s) across 7 tensor(s)
+[16:09:44]   [capital] OK  42.55 tok/s 'Paris is the capital of France.'
+[16:09:45]   [math] OK  56.6 tok/s '42'
+[16:09:46]   [colors] OK  37.68 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[16:09:47]   [code] OK  47.17 tok/s 'print("hello")'
+[16:09:47]   [translate] OK  53.57 tok/s 'Bonjour.'
+[16:09:47] condition targeted_sign_8_s10: preparing model
+[16:10:05]   flipped 8 bit(s) across 7 tensor(s)
+[16:10:09]   [capital] OK  41.03 tok/s 'Paris is the capital of France.'
+[16:10:09]   [math] OK  57.69 tok/s '42'
+[16:10:11]   [colors] OK  38.86 tok/s 'The three primary colors of light are **Red**, **Green**, an'
+[16:10:11]   [code] OK  48.54 tok/s 'print("hello")'
+[16:10:11]   [translate] OK  57.69 tok/s 'Bonjour.'
+[16:10:12] done in 2690s -> /home/enoal/CDog/exp/run-2026-10-11

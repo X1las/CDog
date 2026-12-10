@@ -1,0 +1,99 @@
+[
+  {
+    "session": 0,
+    "started": "2026-11-07T12:38:22+0000",
+    "host": "comet-bitflip",
+    "os": "Debian GNU/Linux 13 (trixie)",
+    "kernel": "6.12.107+deb13-cloud-amd64",
+    "virtualisation": "kvm",
+    "cpu": {
+      "model": "12th Gen Intel(R) Core(TM) i5-12600H",
+      "cores": 4,
+      "avx2": true,
+      "fma": true,
+      "f16c": true,
+      "hypervisor": true
+    },
+    "ram_gb": 3.83,
+    "swap_gb": 0.0,
+    "profile": {
+      "name": "low",
+      "vm_cores": 2,
+      "vm_ram_gb": 3.0,
+      "workers": 1,
+      "threads": 2,
+      "smoke_only": false
+    },
+    "python": "3.13.5",
+    "packages": {
+      "cdogsim": "0.1.0",
+      "gguf": "0.19.0",
+      "numpy": "2.5.3",
+      "pandas": "3.0.6",
+      "psutil": "7.2.2",
+      "pydantic": "2.14.1",
+      "PyYAML": "6.0.3",
+      "requests": "2.34.2",
+      "scipy": "1.18.1",
+      "typer": "0.27.3"
+    },
+    "llamacpp": {
+      "release": "b11516",
+      "archive_sha256": "8fd844c411fd56475215238a7a12e6510420dbfd963c8d76f84663dafb6557c8",
+      "version": "version: 0.6.0-dev (build 11516, commit d4d82d67f)",
+      "flags": [
+        "-lm",
+        "none",
+        "--no-repack",
+        "--no-warmup"
+      ]
+    },
+    "model": {
+      "name": "qwen3.5-0.8b",
+      "file": "qwen3.5-0.8b.gguf",
+      "sha256_pinned": "889ea3b9143cdc32146c7d530ce5f3d452ec18069086f6f4167ce9ae72a9691f",
+      "sha256_ok": true,
+      "arch": "qwen35",
+      "n_layers": 24,
+      "n_vocab": 248320,
+      "n_tensors": 320,
+      "not_exercised_tensors": 0,
+      "quant_mix": {
+        "Q8_0": {
+          "tensors": 187,
+          "bytes": 798887936,
+          "share": 0.9975,
+          "blocks": 23496704
+        },
+        "F32": {
+          "tensors": 133,
+          "bytes": 1993984,
+          "share": 0.0025,
+          "blocks": 0
+        }
+      }
+    },
+    "datasets": {
+      "wikitext2": "ef7edb566e3e2b2d31b29c1fdb0c89a4cc683597484c3dc2517919c615435a11",
+      "wikitext_512": "bd7d741d5aa3efc46f5d57fca460c2c5b6783a45cef52e7ceddc7e4dc6ecda7f",
+      "hellaswag": "d572539320eb2050e858ca34b495bbe2103e3b3f1391a9c3bcdf215b0bb93bd1"
+    },
+    "git": {
+      "commit": "893385eb5a3aad768ac8f2a8299490edbe7b6183",
+      "branch": "targeted-search-run",
+      "sim_dirty": true
+    },
+    "argv": [
+      "/home/enoal/cdog-targeted-search/.venv/bin/cdogsim",
+      "run",
+      "target_oneflip_live",
+      "--new",
+      "--profile",
+      "low"
+    ],
+    "finished": "2026-11-07T12:38:42+0000",
+    "conditions_run": 1,
+    "conditions_failed": 0,
+    "stopped": null
+  }
+]

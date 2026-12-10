@@ -20,6 +20,8 @@
 \usepackage{booktabs} % \toprule, \midrule, \bottomrule in tables
 \usepackage{array} % the L{width} column type below
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+% \run{q4k\_field\_sensitivity}: a simulation's name in typewriter type that may break after an underscore
+\DeclareRobustCommand{\run}[1]{\texttt{\begingroup\def\_{\textunderscore\allowbreak}#1\endgroup}}
 \usepackage{tikz} % the simulation pipeline figure in How We Test
 \usetikzlibrary{arrows.meta, positioning, fit}
 \usepackage{titling} % For customizing the title page
@@ -99,13 +101,7 @@
 \input{sections/2. bit_flip_attack/_header}
 \newpage
 
-\input{sections/3. existing_measures/_header}
-\newpage
-
 \input{sections/4. ai_taxonomy/_header}
-\newpage
-
-\input{sections/5. huggingface/_header}
 \newpage
 
 \input{sections/6. research_methodology/_header}

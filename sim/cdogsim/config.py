@@ -112,7 +112,7 @@ class BlockSpec(BaseModel):
 
 
 class AttackSpec(BlockSpec):
-    type: str = Field(description="Which bits get flipped: random_bits, float_field or block_field")
+    type: str = Field(description="Which bits get flipped: random_bits, float_field, block_field or target_row")
     where: str = Field("file", description="file = flip a scratch copy on disk; live = flip the running process's RAM")
     tensors: str | None = Field(None, description="Regex on tensor names: only matching tensors are attacked. Try it with `cdogsim tensors`")
     exercised_only: bool = Field(True, description="Skip tensors that text measures never run (v.*, mtp.*): "

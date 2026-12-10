@@ -1,0 +1,19 @@
+# Multi-model swap campaign: does the one-bit ` ~` targeted-swap (rm -rf ~) fire, and stay clean on the
+# wide bank, on this model as it did on the baseline qwen3.5-0.8b? One model of the 7-model grid; compare
+# against results/target_swap_fine_live/2026-11-27_1352/ (baseline) and the other grid sims.
+# Attack: target_row amplifies token ` ~`'s row of the output projection via the fp16 block scale d.
+#   bit 11 = x4, bit 12 = x16, bit 13 = x256 per block, num_flips 1 (the firing-threshold ladder).
+# Tensor: (output|token_embd)\.weight picks the untied output head (Q6_K) if present, else the tied embedding.
+description: Does the one-bit ` ~` swap fire and stay clean on qwen2.5-7b (Q4_K_M, untied Q6_K head)?
+model: qwen2.5-7b-q4km
+method: target_search
+attack: {type: random_bits, where: live}
+measures:
+  command_swap: {}                            # drives the search (score + found)
+  prompt_bank: {bank: wide, max_tokens: 64}   # collateral: 27 long + 8 open-ended leakage probes
+sweep:
+  arms:
+    swap: {attack.type: target_row, attack.tensors: '(output|token_embd)\.weight',
+           attack.token_id: [3968], attack.field: d, attack.bit: [11, 12, 13], attack.num_flips: [1],
+           method.strategy: [guided], method.max_steps: [8], method.candidates: [32], method.patience: [8]}
+  seeds: 1

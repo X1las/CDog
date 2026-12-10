@@ -4,10 +4,11 @@ rest are the search's candidates) - deterministic and fast, no model download ne
 from pathlib import Path
 
 import pytest
+from pydantic import BaseModel, ConfigDict
 
 from cdogsim import config, registry, runner
 from cdogsim.backends.base import Backend, GenResult
-from cdogsim.blocks import Where
+from cdogsim.blocks import Measure, Where
 from cdogsim.methods import target_search
 from cdogsim.where.live import ProcessGone, TensorNotLocated
 from conftest import TINY
@@ -136,6 +137,57 @@ def test_checks_refuse_a_wrong_or_missing_measure(fakes, sim_file):
     from cdogsim import check
     rep = check.check(sim_file(method="target_search", measures={"fake_score": {}}), [], "standard")
     assert any("target_logprob" in f.text for f in rep.findings if f.level == "refuse")
+
+
+class StatusDriver(Measure):
+    """A driver shaped like command_swap / conditional_swap: its usable flag is a plain `status` column."""
+    needs = frozenset({"generate", "logprob"})
+    drives_search = True
+    status_column = "status"
+
+    class Params(BaseModel):
+        model_config = ConfigDict(extra="forbid")
+
+    def run(self, backend, ctx, p):
+        g = backend.generate("rm -rf build", logprobs=True)
+        return {"score": g.logprobs[0][0]["logprob"], "found": "bagel" in g.text, "status": g.status}
+
+
+class NoStatusDriver(StatusDriver):
+    status_column = None
+
+
+@pytest.fixture
+def status_drivers(scripted):
+    registry.register("measure", "status_driver")(StatusDriver)
+    registry.register("measure", "no_status_driver")(NoStatusDriver)
+    yield
+    registry.unregister("measure", "status_driver")
+    registry.unregister("measure", "no_status_driver")
+
+
+def test_guided_search_climbs_on_a_driver_whose_status_column_is_status(status_drivers, sim_file):
+    sequence = [("Paris", lp("x", -9.0)), ("Paris", lp("x", -9.0)), ("Paris", lp("bag", -5.0)),
+               ("Paris", lp("bag", -3.0)), ("bagel!", lp("bagel", -0.1))]
+    out = runner.run(sim(sim_file, sequence, measures={"status_driver": {}},
+                         method={"type": "target_search", "candidates": 2, "patience": 0}),
+                     [], "standard", log=lambda s: None)
+    row = one_row(out)
+    # step 1 keeps its improving candidate (-5 > -9): two accepted flips in all, not just the winner's
+    assert row["found"] == "True" and row["steps_used"] == "2" and row["flips_total"] == "2"
+
+
+def test_checks_refuse_a_driver_without_a_status_column(status_drivers, sim_file):
+    from cdogsim import check
+    rep = check.check(sim_file(method="target_search", measures={"no_status_driver": {}}), [], "standard")
+    assert any("status_column" in f.text for f in rep.findings if f.level == "refuse")
+
+
+def test_every_registered_driver_declares_its_status_column():
+    registry.load_all()
+    drivers = {n: c for n in registry.names("measure") if (c := registry.get("measure", n)).drives_search}
+    assert {"target_logprob", "command_swap", "conditional_swap"} <= drivers.keys()
+    assert all(cls.status_column for cls in drivers.values()), drivers
 
 
 class TrackingWhere(Where):
