@@ -7,6 +7,7 @@ Last compiled: 2026-12-06. Scope: result files present in this checkout, not a c
 | Test type | Results and interpretation |
 |---|---|
 | Shared guidance | [Evidence rules, metrics and lookup workflow](interpretation.md) |
+| Writing | [Prose style and citation conventions](writing-style.md) |
 | Harness validation | [Baselines, determinism, noise floor and smoke tests](baselines.md) |
 | Q4_K sensitivity | [Field, bit, location and tensor-role tests](q4k-sensitivity.md) |
 | Accuracy benchmark | [HellaSwag panels](hellaswag.md) |
@@ -21,7 +22,7 @@ Read [interpretation.md](interpretation.md) before comparing results across test
 
 ## Paper notes
 
-- [Bit flips: representation, C masks, software injection and Rowhammer](bit-flip-mechanisms.md) explains XOR-mask toggling in C and the distinction between CDog's direct, controlled software flips and physical DRAM disturbance.
+- [Bit flips: representation, C masks, software injection and Rowhammer](bit-flip-mechanisms.md) explains XOR-mask toggling in C and the distinction between CDog's direct, controlled software flips and software-triggered hardware faults in DRAM.
 - [AI model bit-flip defenses](bit-flip-defenses.md) compares published detection, repair, trapdoor, and tamper-evidence methods with CDog's encryption results and unrun detector plans.
 - [LM-Fix: terminology, detection and recovery](lm-fix.md) explains the paper and its reported results. These are external research findings, not results from this repository's experiments.
 - [Adversarial ML taxonomy and runtime threats](adversarial-ml-taxonomy.md) summarizes NIST's taxonomy, maps runtime attack paths to this project's model-integrity and elevation-of-privilege focus, and records the project's threat framing.

@@ -1,22 +1,9 @@
 \section{Bit Flip Attack}
 \label{BitFlipAttack}
 
-Show existing measures
-
-Bitflip attack theory goes here.
-
-It might be that bitflips are hardware specific.
-
-There might be some local machine safety implications depending on how passthrough works.
-
-Runtime Anomalies Detection: AI Performance Counters (APC) integrated with AI Accelerator.
-
-Distributed Weight Protection (DWP).
-
-FPGA based Reconfigurable Solutions: FPGAs-based dynamic hardware reconfiguration.
-
-Consider attack types, distributed or targeted. As well as intent: performance reduction, disabling or misalignment.
-
-Consider Black box or White box scenarios.
+This section covers bit-flip attacks, which are foundational to the subject matter of this report. It provides a base of understanding for how attacks in this field are carried out and evaluated, how defenses address them, and how protective measures are prioritized. It distinguishes software-triggered Rowhammer faults from direct XOR-mask injection, summarizes BFA selection strategies, describes detection approaches, and provides context for our controlled file and live-memory experiments. Our test suite measures the effects of selected software-injected flips. It does not test Rowhammer susceptibility.
 
 \input{sections/2. bit_flip_attack/rowhammer_theory}
+\input{sections/2. bit_flip_attack/xor_mask}
+\input{sections/2. bit_flip_attack/bfa_methods}
+\input{sections/2. bit_flip_attack/detection_methods}

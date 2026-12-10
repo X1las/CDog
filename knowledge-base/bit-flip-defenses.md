@@ -27,11 +27,26 @@ The archived EXP-0 acceptance test validated a hash manifest and localization. H
 
 The planned EXP-2 runtime watchdog and EXP-3 hash-versus-probe detector comparison are explicitly **not run** in this checkout. Their detection rates, overhead under policy, and adaptive-attacker outcomes remain unknown. See [watchdog and detector status](watchdog-detectors.md) and [EXP-2](../archive/sim-v1/exp2_watchdog/README.md) / [EXP-3](../archive/sim-v1/exp3_detectors/README.md). [8]
 
+## Prevention, mitigation and open claims
+
+Do not treat “XOR attacks” and Rowhammer as two equivalent attack mechanisms. XOR is a generic operation that a software injector can use to toggle a bit. Whether an attacker can change a model file or live memory depends on the access path and its permissions. Rowhammer is a software-triggered hardware fault in DRAM with a distinct hardware threat model. The project’s direct software injection does not show that an external actor can access the same target.
+
+Prevention and response also depend on when and where corruption occurs. Access controls and authenticated integrity checks can protect model artifacts before loading; runtime monitoring, redundancy, recovery, or isolation may be relevant to corruption after loading. These controls have different assumptions and failure modes, so describe them as defenses against a specified path rather than as universal bit-flip prevention.
+
+The following are **research hypotheses, not established conclusions in this knowledge base**:
+
+- Whether software-mediated XOR bit flipping is less studied or documented than Rowhammer needs a scoped literature review. “XOR” is a low-level operation, so searching only for that term may miss work described as fault injection, memory corruption, or model tampering.
+- The claim that there are “little to no means” of preventing XOR-based flips is too broad without defining the target and attack path. The existence and effectiveness of prevention controls should be checked for artifact-at-rest, load-time, and live-memory cases separately.
+- The claim that mitigation is the primary response should be supported by sources and defined terminology. Distinguish prevention (blocking the write or rejecting altered data), detection, containment, and recovery.
+- Rowhammer has multiple proposed countermeasures, and some have been shown insufficient or bypassable in particular settings. Any example should identify the specific mitigation, hardware/configuration, attacker assumptions, and evidence; a bypass of one design does not establish that all Rowhammer defenses fail.
+
+The [mechanism note](bit-flip-mechanisms.md) separates bit-selection strategy and model knowledge from the mechanism that changes the data. Use it when describing random flips, gradient-guided white-box targeting, or black-box/transfer-based evaluation.
+
 ## How to compare the methods
 
 - **Detection target:** a changed internal probe output, a monitored trapdoor weight, an out-of-range value, a ciphertext authentication tag, or a behavioral accuracy drop are different signals. They do not have the same false-negative conditions. [1-5]
 - **Recovery claim:** detection, correction to a valid range, replacement from a backup, reconstruction from references, and rejecting ciphertext are different outcomes. Do not describe them all as exact restoration. [1-5]
-- **Threat model:** distinguish random software-injected bits, gradient-selected faults, adaptive attackers, hardware-mediated Rowhammer, and ciphertext modification. A result for one does not establish protection from the others. See [the mechanism distinctions](bit-flip-mechanisms.md). [1-5]
+- **Threat model:** distinguish random software-injected bits, gradient-selected faults, black-box/transfer assumptions, adaptive attackers, hardware-mediated Rowhammer, and ciphertext modification. State the selection strategy, model knowledge, and corruption mechanism separately; a result for one does not establish protection from the others. See [the mechanism distinctions](bit-flip-mechanisms.md). [1-5]
 - **Model and workload:** retain the paper's architecture, precision, dataset, hardware, sample size, and test-vector settings when quoting a result. In particular, the published CNN results should not be treated as evidence for CDog's quantized GGUF LLM experiments.
 - **Repository status:** CDog's documented encryption comparison has recorded results; the runtime watchdog and detector-comparison plans do not. None of the four published methods is implemented or benchmarked by CDog in the files referenced here. [8-9]
 
