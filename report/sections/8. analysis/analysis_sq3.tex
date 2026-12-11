@@ -1,0 +1,24 @@
+\subsection{Analysis of SQ3}
+\label{AnalysisSQ3}
+
+% Moved from sections/7. testing/results_sq3.tex on 11 Dec 2026: Section 7 reads each table, this section says what
+% the results mean. The two paragraphs below were reviewed by Enoal as part of the SQ3 results.
+
+Taken together, the three experiments answer SQ3 by demonstration: they show what an adversary able to flip single bits in a running model could make it do. Section~\ref{ResultsSQ3Forced} forces a chosen word into an answer, where one flip of an exponent bit in the output projection's scale, aimed at the row of the target word, made the model say ``banana'' at its first step while hundreds of random flips never reached ``bagel''; the difficulty lies in knowing where to flip, not in how many bits. Section~\ref{ResultsSQ3Command} turns the same mechanism to a concrete harm, changing the answer to a routine deletion request from a scoped, safe command into a valid command on the home or the root directory, which a damage-averse search over random flips never reached in more than an hour. Section~\ref{ResultsSQ3Models} measures how far the attack carries: when it fires it still takes one flip, but whether it fires depends on where the output head sits and how it is quantized rather than on the model's size, and how far the forced token leaks into other answers depends on the vocabulary.
+
+\subsubsection{What the results mean for a real attacker}
+\label{AnalysisSQ3Attacker}
+
+As an attack vector this is a targeted write rather than a blunt one. Against a model already in memory, a single bit flip placed with knowledge of the file layout, the target token's row, the exponent bit and, on the larger heads, the block, can make the model emit a chosen output or a destructive command on a chosen prompt. What makes it dangerous is how little else moves: in the cleanest command swap the five other answers checked were the clean model's, and the \texttt{Q6\_K} model that fired kept all 35 of its bank answers, so a poisoned model can look healthy to measures that average over many inputs while still carrying one harmful answer. The same precision bounds the attack. The coarse version that multiplies a scale by 256 makes the token overrun the whole answer and is plain to any reader, the forced-word attack of Section~\ref{ResultsSQ3Forced} took over four of the five answers of its bank, and none of these flips carries unchanged from one model to the next. A quiet, single-answer swap is available to an adversary only at the price of the layout knowledge and the precise placement that the campaign of Section~\ref{ResultsSQ3Models} shows differ from one model to another.
+
+% TODO(Enoal): the access an attacker needs, whether one bit is enough, and how hard it is to know which bit to target.
+
+\subsubsection{Link with the attack and detection methods}
+\label{AnalysisSQ3Methods}
+
+% TODO(Enoal): how the results relate to the attack and detection methods of Section 2.
+
+\subsubsection{Limits of the experiments}
+\label{AnalysisSQ3Limits}
+
+% TODO(Enoal): one main model, simulated flips rather than real Rowhammer, one target per experiment.
