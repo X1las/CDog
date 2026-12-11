@@ -20,7 +20,9 @@ Four runs measure the damage of flips in the file of a quantized model. \run{q4k
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=\textwidth]{../sim/results/q4k_field_sensitivity/2026-10-20_1848/figures/field_bit_heatmap.png}
+    % A copy of sim/results/q4k_field_sensitivity/2026-10-20_1848/figures/field_bit_heatmap.png, so that the report builds
+    % from report/ alone. Copy it again if `cdogsim report` redraws the run's figure.
+    \includegraphics[width=\textwidth]{sections/7. testing/figures/field_bit_heatmap.png}
     \caption{Damage of single flips in each (field, bit) cell of a Q4\_K block; Qwen2.5-1.5B-Instruct (Q4\_K\_M), flips in the file. Run \texttt{sim/\allowbreak results/\allowbreak q4k\_field\_sensitivity/\allowbreak 2026-10-20\_1848}; the figure is the one \texttt{cdogsim report} drew for the run. The color of a cell is the median $\log_{10}$ KLD of its 30 flips, and the number in a cell is the share of its flips that are catastrophic, where that share is above zero. Empty cells are bits the field does not have. The values, with their intervals, are in Table~\ref{tab:res-q4k-field} (Appendix~\ref{app:results}).}
     \label{fig:res-q4k-field}
 \end{figure}
