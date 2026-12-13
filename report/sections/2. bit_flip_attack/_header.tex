@@ -1,13 +1,14 @@
 \section{Bit Flip Attacks}
 \label{BitFlipAttack}
 
-This section covers bit-flip attacks (BFAs), which are foundational to the subject matter of this report. It provides a base of understanding for how attacks in this field are carried out and evaluated, how defenses address them, and how protective measures are prioritized.
+This section reviews the technical literature on bit-flip mechanisms, bit-selection strategies and detection approaches. It distinguishes how a bit change is delivered from how a target bit is chosen and how data is toggled.
 
-Bit flips can be produced in multiple ways, including Rowhammer, which uses software to trigger a hardware fault in DRAM \parencite{Kim2014}. Another approach is to write directly to data using an exclusive OR (XOR) mask to toggle selected bits. Our test suite uses this second approach to inject controlled flips into model files and live memory, measuring their effects without testing Rowhammer susceptibility.
+\subsection{Evidence Base and Scope}
+\label{BFAEvidenceScope}
 
-Direct XOR-mask writes are not necessarily described as a distinct attack method in the literature. They use a low-level programming operation that can change accessible data when a person has suitable tools and the necessary permissions, which may be one reason why the operation is not always discussed as an attack in its own right. Other ways of producing bit flips may exist beyond those covered here, and related work may use terms such as software fault injection or memory corruption, although we have not established how extensively these approaches are documented.
+Bit-flip attacks have been studied beyond AI systems, while applying bit flips to AI-model weights is a narrower and more recent research area. Some directly relevant studies are available as arXiv preprints, which are provisional evidence rather than peer-reviewed findings; their status alone does not make them unusable, but their methods, assumptions and corroboration need careful assessment \parencite{PrisonBreak2024,GPUHammer2025}. The source checks described in Section~\ref{FindingSources} therefore distinguish publication status from evidential strength.
 
-The following subsections explain Rowhammer and XOR-mask injection, summarize BFA selection strategies, and describe detection approaches.
+We give greater weight to claims supported by independent sources, not to repetition of a claim that traces back to the same study. Our controlled experiments provide a separate, limited line of evidence: selected flips affected model outputs in our tested setups, and broad patterns were consistent with some reviewed findings. They were not replications and do not establish the papers' full claims, physical fault delivery or real-world occurrence. In the forced-word experiment, the target appeared, but output became repetitive and most answers in the short question bank changed, so the result does not show a clean or generally subtle alteration (Sections~\ref{ResultsSQ1} and~\ref{ResultsSQ3Forced}). We do not endorse every claim in the reviewed papers; disagreements and qualifications are addressed in Section~\ref{Discussion}.
 
 \input{sections/2. bit_flip_attack/rowhammer_theory}
 \input{sections/2. bit_flip_attack/xor_mask}

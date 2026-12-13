@@ -3,6 +3,6 @@
 
 This report is limited in scope to attacks that target AI models at runtime. Specifically, we examine BFAs against model-weight data and, where applicable, dynamic random-access memory (DRAM).
 
-The quantitative experiments use \texttt{qwen3.5:0.8b} in quantized GGUF form inside an isolated Debian-based Linux virtual machine. They establish how selected corruptions affect one local model; they do not establish the same success rates or output effects for every architecture, quantization format or deployment environment.
+The quantitative experiments use Qwen2.5-1.5B-Instruct in Q4\_K\_M for the Q4\_K field studies, determinism, noise-floor and HellaSwag checks, and Qwen3.5-0.8B primarily in Q8\_0 for the behavioural and targeted-search experiments. Further models are used in the cross-model destructive-command swap campaign. The reported experiments run inside a Debian-based Linux virtual machine. The results establish how selected corruptions affect the tested configurations. They do not establish the same success rates or output effects for every architecture, quantization format or deployment environment.
 
 Potential commands and system configurations mentioned in this report are specific to this environment and may need adaptation for other operating systems. Laboratory demonstration of a bit-flip effect is not evidence of a confirmed real-world intrusion or of an adversary currently being able to perform the attack at this scale.

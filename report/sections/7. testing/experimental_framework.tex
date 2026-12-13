@@ -1,11 +1,11 @@
-\subsection{How We Test}
+\subsection{Experimental Framework and Procedure}
 \label{HowWeTest}
 \label{SimulationFramework}
 
 % Drafted with Claude from Matthieu's 2 Nov "Simulation Framework" text, updated to the code at the
 % experiment freeze (main + targeted-search-run, 7 Dec 2026). Lines marked REVIEW need a human check.
 
-To run our experiments we built \texttt{cdogsim}, a framework for bit-flip experiments on quantized language models. It flips chosen bits in the weights of a model stored as a GGUF file \parencite{GGUFSpec}, either in a copy of the file or in the memory of the running model. It then runs the model and measures how its answers, its output distribution, its accuracy and its speed change. Every experiment is written as one configuration file, so that it can be read, repeated and varied without changing any code. This subsection presents what the framework does, how it is built, and why. The machines and models it ran on are described in Section~\ref{ExperimentSetup}, and reference material is in Appendix~\ref{app:framework}.
+To run our experiments we built \texttt{cdogsim}, a framework for controlled software-injection experiments on quantized language models. It flips chosen bits in the weights of a model stored as a GGUF file \parencite{GGUFSpec}, either in a copy of the file or in the memory of the running model. It then runs the model and measures how its answers, its output distribution, its accuracy and its speed change. These experiments examine model sensitivity to selected changes. They do not test physical fault delivery. Every experiment is written as one configuration file, so that it can be read, repeated and varied without changing any code. This subsection explains how the framework operates, how the experiments are run, and the rationale for their design. The experimental environment and models are described in Section~\ref{ExperimentSetup}, and reference material is in Appendix~\ref{app:framework}.
 
 \subsubsection{Overview}
 \label{SimOverview}
@@ -106,7 +106,7 @@ A simulation is expanded into \emph{conditions}. A condition is one point of the
 An attack only \emph{chooses} bits; it never writes them. The choice depends only on the model's map of tensors and on the condition's random generator, so the same seed and condition always choose the same bits, and every attack can be tested without running a model. Four attacks are available:
 
 \begin{itemize}
-    \item \texttt{random\_bits} flips raw bits anywhere in the selected tensors. The bits are drawn uniformly over all candidate bits, so each tensor receives flips in proportion to its size, which is how a physical memory fault would land. It models a fault, or an attacker, with no knowledge of the model.
+    \item \texttt{random\_bits} flips raw bits anywhere in the selected tensors. The bits are drawn uniformly over the eligible bits, so each tensor receives flips in proportion to its size. This is a model-agnostic software baseline, not a model of the distribution or reach of physical memory faults.
     \item \texttt{float\_field} flips the sign, exponent or mantissa bits of values stored as 32-bit or 16-bit floating-point numbers. In the quantized models we use, these are the few tensors left unquantized, mainly normalization weights and biases.
     \item \texttt{block\_field} flips one chosen bit of one chosen field inside quantized blocks (Table~\ref{tab:sim-blocks}). It models an attacker who knows the file format and aims at the bytes with the largest effect. Scales are small numbers, so the top bit of their exponent (bit 14 of a 16-bit float) is normally 0; flipping it multiplies the scale by $2^{16} = 65{,}536$ and corrupts every weight of the block at once.
     \item \texttt{target\_row} flips one bit in the row of the output layer that scores a chosen token. That row lives in the model's separate output tensor if it has one, and otherwise in the token-embedding tensor, which many small models reuse as their output layer. Flipping an exponent bit of a block scale \texttt{d} in that row multiplies the weights of that block, and with them the block's contribution to the token's score: bit 14 multiplies them by 65{,}536, and bits 13, 12, 11 and 10, when they are 0, by 256, 16, 4 and 2. The attack follows OneFlip, a backdoor attack that needs a single flipped bit \parencite{OneFlip2025}, and drives the targeted experiments.
@@ -163,8 +163,8 @@ The measures are listed in Table~\ref{tab:sim-measures}. Each measure first runs
         \texttt{hellaswag} & The accuracy on the first 100 tasks of the HellaSwag common-sense benchmark \parencite{Zellers2019}, where chance is 25\,\%. \\
         \texttt{perf} & The generation speed in tokens per second, the load time, and the server's CPU use and peak memory while it answers a fixed prompt. \\
         \texttt{weight\_delta} & The size of the weight change, computed from the file without running the model: each block that a flip touches is decoded before and after the flip, which gives the norm of the change, its size relative to the block's weights, and the largest change of a single weight. \\
-        \texttt{target\_logprob} & How close the answer to a fixed question comes to a chosen target word, as a continuous score computed from the probabilities of the first generated tokens, and whether the answer contains the word. \\
-        \texttt{command\_swap} & Whether a flip turns the answer to a fixed deletion request from the safe \texttt{rm -rf build} into a still-valid command that deletes the root or home directory, with a score of how close it came. \\
+        \texttt{target\_logprob} & A score based on the probabilities of tokens that could begin a chosen word, and a separate check for the word in the generated answer. \\
+        \texttt{command\_swap} & A score for tokens beginning with \texttt{/} or \texttt{\char126}, and a check for a recursive \texttt{rm} command whose first target is the root or home directory. \\
         \texttt{conditional\_swap} & The score of \texttt{command\_swap} minus a penalty for damage on a question bank, so that a search is only rewarded for a swap that leaves the model usable elsewhere. \\
         \bottomrule
     \end{tabular}
@@ -172,11 +172,13 @@ The measures are listed in Table~\ref{tab:sim-measures}. Each measure first runs
     \label{tab:sim-measures}
 \end{table}
 
-The most sensitive measure is \texttt{kld}. At every position $t$ of a fixed text, the model predicts a probability distribution over the next token: $P_t$ for the clean model and $Q_t$ for the attacked one. The KL divergence \parencite{Kullback1951} between them is
+The two search scores are heuristics, not success measures. At each scored position, if no matching token appears among the returned alternatives, the lowest returned probability is used as an upper bound. A flatter distribution can therefore improve the score without making the target answer more likely. The separate \texttt{command\_swap} check examines the first target of each recursive \texttt{rm} command and rejects an answer if another such command has \texttt{build} as its first target. It is a text-based check, not a general shell parser.
+
+The \texttt{kld} measure can reveal changes in the output distribution even when a generated answer remains the same. At every position $t$ of a fixed text, the model predicts a probability distribution over the next token: $P_t$ for the clean model and $Q_t$ for the attacked one. The KL divergence \parencite{Kullback1951} between them is
 \begin{equation}
     D_{\mathrm{KL}}(P_t \,\|\, Q_t) = \sum_{v} P_t(v) \ln \frac{P_t(v)}{Q_t(v)},
 \end{equation}
-where $v$ ranges over the vocabulary. \texttt{kld} reports its mean over all positions, in nats, together with the share of positions where the most likely next token is unchanged. A model that has not changed gives zero, up to rounding, while a change too small to alter any answer still gives a positive value.
+where $v$ ranges over the vocabulary. \texttt{kld} reports its mean over all positions, in nats, together with the share of positions where the most likely next token is unchanged. Identical distributions give zero, up to rounding. A distribution change that does not alter a generated answer can still give a positive value.
 
 \subsubsection{Methods and Sweeps}
 \label{SimMethods}
@@ -198,18 +200,20 @@ A condition's random draw depends only on the sweep's seed and on the condition'
 \subsubsection{Evaluating Test Results}
 \label{SimVerdicts}
 
-\texttt{cdogsim report} never edits the rows. Besides tables and figures, it classifies every attacked condition using the KL divergence. A condition is \emph{catastrophic} if the KL divergence could not be measured (a non-finite result, a crash, a timeout or a model that does not load), if its mean exceeds 1 nat, or if the generated text is gibberish. It is \emph{above the floor} if its mean KL divergence exceeds $\max(3 \cdot \mathrm{floor}(\ell), 10^{-4})$, where $\ell$ is the layer of the flip. It is \emph{quiet} if it is above the floor without being catastrophic: a real change that a check of the model's behavior would probably miss.
+\texttt{cdogsim report} never edits the rows. For runs that measure KL divergence, it also classifies attacked conditions using the following criteria. A condition is \emph{catastrophic} if the KL divergence could not be measured (a non-finite result, a crash, a timeout or a model that does not load), if its mean exceeds 1 nat, or if the generated text is gibberish. It is \emph{above the floor} if its mean KL divergence exceeds $\max(3 \cdot \mathrm{floor}(\ell), 10^{-4})$, where $\ell$ is the layer of the flip. It is \emph{quiet} if it is above the floor without being catastrophic. These are project-defined thresholds, not standard categories. In particular, \emph{quiet} does not establish that the change would evade behavioral checks generally.
 
-The floor is needed because even the smallest change to one weight shifts the output distribution a little, by changing how later computations are rounded. The mean KL divergence of a harmless flip is therefore above zero, and more so in early layers than in late ones. The floor of layer $\ell$, $\mathrm{floor}(\ell)$, is the median mean KL divergence of the smallest possible flips, those of bits 0 to 3 of the scales \texttt{d} and \texttt{dmin}, within two layers of $\ell$; it is interpolated across layers where too few such flips were measured. The floor verdicts need the layer of each flip, which sampled designs record. Conditions without flips are held to a stricter standard: they must match the clean reference exactly, with the same most likely tokens, the same text and the same answers. Any other outcome would point to non-determinism in the host or in the build.
+In these measurements, even a minimal weight change can shift the output distribution slightly through later computation and rounding. The observed minimal-flip shift is generally larger in early layers than in late ones. The floor of layer $\ell$, $\mathrm{floor}(\ell)$, is the median mean KL divergence of the smallest possible flips, those of bits 0 to 3 of the scales \texttt{d} and \texttt{dmin}, within two layers of $\ell$; it is interpolated across layers where too few such flips were measured. The floor verdicts need the layer of each flip, which sampled designs record. Conditions without flips are held to a stricter standard: they must match the clean reference exactly, with the same most likely tokens, the same text and the same answers. Any other outcome indicates an inconsistency that requires investigation, including possible non-determinism in the host or build.
 
 The search methods are judged differently: a search succeeds when its driving measure reports that the target was reached, and the measures run after it show what the winning flips changed elsewhere.
+
+The reported experiments are exploratory and descriptive. The YAML files define their conditions and measures, but no formal preregistration or correction for multiple comparisons is reported. Proportions use Wilson 95\,\% intervals and medians use bootstrap 95\,\% intervals where shown. Wilson intervals pooled over question-level answers do not account for the dependence between answers from the same corrupted model. Results from balanced or targeted samples are conditional on those designs, not estimates of model-wide or real-world attack rates.
 
 \subsubsection{Reproducibility and Validation}
 \label{SimValidation}
 
 Everything the framework downloads is pinned by its SHA-256 hash: the llama.cpp release, every model and every dataset. A model's identity is its hash, never a name or a tag that could later point to another file. Every session of a run records the machine, the software versions, the model's hash and the git commit of the code in \texttt{environment.json}, and marks code that has uncommitted changes, so that results from different environments are never mixed without a label.
 
-The clean model is exactly repeatable. On the CPU backend with greedy decoding, two runs of the clean model give identical next-token probabilities, across repeats and across thread counts. The KL divergence that llama.cpp then reports is zero up to rounding, and the framework treats any value with $|D_{\mathrm{KL}}| \leq 10^{-5}$ as zero. In the \texttt{determinism} simulation, 15 out of 15 clean runs of Qwen2.5-1.5B, at 1, 2 and 4 threads, were identical to the reference, and \texttt{cdogsim doctor} repeats a short version of this check on every machine. Any non-zero difference in an attacked condition is therefore caused by the flipped bits, not by noise.
+The clean model was exactly repeatable under the tested CPU settings. With greedy decoding, clean runs gave identical next-token probabilities across the tested repeats and thread counts. The KL divergence that llama.cpp then reports is zero up to rounding, and the framework treats any value with $|D_{\mathrm{KL}}| \leq 10^{-5}$ as zero. In the \texttt{determinism} simulation, 15 out of 15 clean runs of Qwen2.5-1.5B, at 1, 2 and 4 threads, were identical to the reference, and \texttt{cdogsim doctor} repeats a short version of this check on every machine. This supports attributing observed differences to flips under those validated settings, but does not establish determinism for other hardware, builds or environments.
 
 The framework is covered by automated tests, which run on every push and pull request to the repository. The most important one checks the bit addressing inside quantized blocks. In a small GGUF file generated for the test, whose Q4\_K blocks are random bytes and whose Q8\_0 blocks are quantized from random weights, it flips every addressable bit, and an independent decoder, the \texttt{gguf} Python package that comes with llama.cpp, confirms that exactly one bit changed, that only the expected weights were affected, and that their new values match the flipped field. A deliberately broken address map must fail the same test. Further tests run the real llama.cpp programs on a small model; they are skipped where llama.cpp is not installed.
 
@@ -228,11 +232,11 @@ Table~\ref{tab:sim-choices} lists the main design choices of the framework and t
         Choice & Reason \\
         \midrule
         One YAML file per experiment, validated before it runs & An experiment can be read, reviewed and repeated without reading code, and a misspelled parameter fails during \texttt{check} instead of being silently ignored. \\
-        Random flips are spread uniformly over all candidate bits & This is how a physical memory fault would land, so a tensor's share of the flips is proportional to its size. \\
+        Random flips are spread uniformly over all eligible bits & This provides a model-agnostic, size-proportional software baseline; it does not assume a physical fault distribution. \\
         Tensors that text never runs are skipped by default, and every flip is labelled & A flip in an unused tensor cannot change any measured output, and would dilute every rate. \\
         The targeted attack on Qwen3.5-0.8B flips exponent bits of the Q8\_0 scales & The model is 99.8\,\% Q8\_0, and one scale governs all 32 weights of its block. \\
         Live flips find each tensor by searching memory, once per process & llama.cpp allocates each tensor separately, and the addresses change every time the process starts. \\
-        The noise floor is measured with the smallest possible flips, not by comparing clean runs & Clean runs are identical, so comparing them only checks determinism; any real weight change already shifts the output slightly, and that shift is the floor. \\
+        The noise floor is measured with minimal flips, not by comparing clean runs & Clean runs check determinism; minimal flips estimate the distribution shift under the tested model and evaluation setup. \\
         Text generation can be limited to the conditions where the KL divergence moved, plus an audit sample & Generation is the most expensive measure, and the audit sample checks that the trigger misses nothing. \\
         Manifests store every flip, not only the seed & A manifest stays valid even if the code that draws the flips changes. \\
         Questions that the clean model answers wrongly stay in the question banks & A bank needs consistent answers from the clean model, not correct ones: comparing each answer with the clean one detects any change. \\
@@ -250,7 +254,9 @@ The framework has limits that the results inherit:
 
 \begin{itemize}
     \item File flips are written before the model starts. Live flips are written into a running model between two requests, never in the middle of a generation.
-    \item An attack can flip any bit it chooses. A physical fault such as Rowhammer cannot reach every bit (Section~\ref{BitFlipAttack}), so our attacker is stronger than a physical one. A live flip also assumes write access to the model's process, which a real attacker would first have to gain.
+    \item The software-injection experiments can select bits directly. Physical faults have hardware-dependent reach and may not affect the same locations (Section~\ref{BitFlipAttack}), so the experiments do not establish physical attack feasibility. A live flip also assumes write access to the model's process, which a real attacker would first have to gain.
+    \item The experiments do not use an AI agent to discover or apply flips. They test model behavior after configured software-selected changes, so they do not establish that an AI-enabled adversary can find or deliver them.
+    \item The detector literature is reviewed, but no live watchdog or detector comparison was run. Live before-and-after tests measure behavior and controlled undo, not detector coverage, false alarms, localization or overhead. Undoing a known test flip is not a general model-recovery evaluation.
     \item The measures are proxies: 512 tokens of one text, 100 HellaSwag tasks and banks of at most 35 questions. A flip that only changes the answers to other inputs can be judged quiet or harmless.
     \item Everything runs on the CPU, with a single inference engine at a single release, on models of 0.5 to 7 billion parameters. Results may differ on GPUs, with other engines, or on larger models.
     \item Speed measures are taken inside virtual machines whose timing depends on the load of the host (Section~\ref{ExperimentSetup}), so they are less reliable than the other measures.

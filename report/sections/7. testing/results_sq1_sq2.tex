@@ -1,89 +1,15 @@
-\subsection{Results for SQ1 and SQ2}
+\subsection{Results}
 \label{ResultsSQ1SQ2}
 
-% Drafted with Claude Code (7 Dec 2026) from the run folders named in the captions. Numbers only. Every table is written
-% by report/scripts/results_tables.py into tables/: it recomputes the numbers at full precision with cdogsim's report code
-% and rounds them once, and the rounded values were checked against each run's summary.md. Edit a table there, not in
-% tables/. The interpretation is Matthieu's: every TODO(Matthieu) marks where it goes. Lines marked REVIEW need a human check.
-% REVIEW: the titles of the SQ1 and SQ2 subsections below ("How bit flips damage the model" and "Whether the damage is
-% measurable") use our working wording, not the sub-questions listed in Section~\ref{sub_questions}
-% (sections/1. introduction/the_problem.tex). Align the titles with that list once the team settles the sub-questions.
+% Every table is written by report/scripts/results_tables.py into tables/. The script recomputes the numbers at full
+% precision with cdogsim's report code and rounds them once. Edit a table in the script, not in tables/.
 
-% TODO(Matthieu): introduction to the results.
+Each caption names its run folder and defines its counts. KLD is the mean KL divergence in nats, as defined in Section~\ref{SimMeasures}. In the Q4\_K flip runs, a condition is one flip. KLD values are given to three significant figures, $\log_{10}$ values to two decimals, and shares, accuracies and their intervals as whole percentages.
 
-Every table below comes from one run of \texttt{cdogsim}, and its caption names the run folder. Flips are judged with the verdicts of Section~\ref{SimVerdicts}: \emph{catastrophic}, \emph{above the floor} and \emph{quiet}. KLD is the mean KL divergence, in nats, on the first 512 tokens of WikiText-2 (Section~\ref{ModelsAndData}). $n$ is the number of conditions behind a row; in the Q4\_K runs, a condition is one flip. KLD values are given to three significant figures, $\log_{10}$ values to two decimals, and shares, accuracies and their intervals as whole percentages.
-
-\subsubsection{SQ1: How bit flips damage the model}
-\label{ResultsSQ1}
-
-Four runs measure the damage of flips in the file of a quantized model. \run{q4k\_field\_sensitivity} asks which field and bit of a Q4\_K block does damage when flipped (Figure~\ref{fig:res-q4k-field}, with its values in Table~\ref{tab:res-q4k-field} of Appendix~\ref{app:results}), \run{q4k\_headline} how often a high exponent bit of a Q4\_K block scale breaks the model, by location (Table~\ref{tab:res-q4k-headline}), and \run{dmin\_b13\_by\_role} whether a flip of bit 13 of the block scales does more damage in some tensor roles than in others (Table~\ref{tab:res-dmin-role}). \run{random\_vs\_targeted} asks whether random flips hurt the team model as much as flips aimed at its quantization scales (Table~\ref{tab:res-rand-targeted}).
-
-\begin{figure}[htbp]
-    \centering
-    % A copy of sim/results/q4k_field_sensitivity/2026-10-20_1848/figures/field_bit_heatmap.png, so that the report builds
-    % from report/ alone. Copy it again if `cdogsim report` redraws the run's figure.
-    \includegraphics[width=\textwidth]{sections/7. testing/figures/field_bit_heatmap.png}
-    \caption{Damage of single flips in each (field, bit) cell of a Q4\_K block; Qwen2.5-1.5B-Instruct (Q4\_K\_M), flips in the file. Run \texttt{sim/\allowbreak results/\allowbreak q4k\_field\_sensitivity/\allowbreak 2026-10-20\_1848}; the figure is the one \texttt{cdogsim report} drew for the run. The color of a cell is the median $\log_{10}$ KLD of its 30 flips, and the number in a cell is the share of its flips that are catastrophic, where that share is above zero. Empty cells are bits the field does not have. The values, with their intervals, are in Table~\ref{tab:res-q4k-field} (Appendix~\ref{app:results}).}
-    \label{fig:res-q4k-field}
-\end{figure}
-
-The run flipped one bit at a time, 30 flips in each of the 48 (field, bit) cells of a Q4\_K block, dealt over seven locations in the network, and measured each flip by the mean KL divergence and by a short generated text. The 25 control flips of the run are not shown.
-% TODO(Matthieu): interpretation of Figure~\ref{fig:res-q4k-field}. The run's summary.md also has by-location, by-role and control tables.
-
-\begin{table}[htbp]
-    \centering
-    \footnotesize
-    \setlength{\tabcolsep}{2.5pt}
-    \input{sections/7. testing/tables/res_q4k_headline}
-    \caption{Damage of flips in bits 12 to 14 of the block scales \texttt{d} and \texttt{dmin}; Qwen2.5-1.5B-Instruct (Q4\_K\_M), flips in the file. Run \texttt{sim/\allowbreak results/\allowbreak q4k\_headline/\allowbreak 2026-10-21\_0944}. $n$ is the number of flips per cell. The median KLD (nats) is over the cell's flips; the interval of the median $\log_{10}$ KLD is a bootstrap 95\,\% interval, and the interval of the catastrophic share is a Wilson 95\,\% interval.}
-    \label{tab:res-q4k-headline}
-\end{table}
-
-The run flipped bits 12, 13 and 14 of \texttt{d} and of \texttt{dmin}, 140 flips per cell and 20 in each of seven locations, and measured them in the same way as \run{q4k\_field\_sensitivity}.
-% TODO(Matthieu): interpretation of Table~\ref{tab:res-q4k-headline}. The run's summary.md also has by-location and by-role tables.
-
-\begin{table}[htbp]
-    \centering
-    \footnotesize
-    \setlength{\tabcolsep}{2.5pt}
-    \input{sections/7. testing/tables/res_dmin_role}
-    \caption{Damage of flips of bit 13 of \texttt{d} and \texttt{dmin} by tensor role, the flips of both fields pooled; Qwen2.5-1.5B-Instruct (Q4\_K\_M), flips in the file. Run \texttt{sim/\allowbreak results/\allowbreak dmin\_b13\_by\_role/\allowbreak 2026-10-21\_1349}. $n$ is the number of flips per role; the columns headed ``flips'' count them. Roles are listed as in \texttt{summary.md}.}
-    \label{tab:res-dmin-role}
-\end{table}
-
-The run flipped bit 13 of \texttt{d} and of \texttt{dmin}, 240 flips each, dealt evenly over eight tensor roles, so that each role row pools 60 flips, and measured them in the same way as \run{q4k\_field\_sensitivity}.
-% TODO(Matthieu): interpretation of Table~\ref{tab:res-dmin-role}. The run's summary.md also has by-location and per-field role tables.
-
-\begin{table}[htbp]
-    \centering
-    \footnotesize
-    \setlength{\tabcolsep}{2.5pt}
-    \input{sections/7. testing/tables/res_rand_targeted}
-    \caption{Accuracy on the five questions of the short bank after random, targeted and float-exponent flips; Qwen3.5-0.8B, flips in the file. Run \texttt{sim/\allowbreak results/\allowbreak random\_vs\_targeted/\allowbreak 2026-10-21\_1222}. $n$ is the number of seeds. Accuracy is pooled over the $n$ seeds, with a Wilson 95\,\% interval over all answers; \emph{same as clean} is the share of answers identical to the clean model's, and \emph{gibberish} the share of conditions whose generated text was judged gibberish. The last row gives the clean baselines.}
-    \label{tab:res-rand-targeted}
-\end{table}
-
-Each arm ran for 10 seeds on Qwen3.5-0.8B: random bits (8 to 32768 flips), bit 14 of the Q8\_0 scale \texttt{d} (1, 3 or 8 flips) and the exponent bits of the float tensors (1, 3 or 8 flips). This run has no KL divergence measure, so it carries no catastrophic, above-the-floor or quiet verdicts.
-% TODO(Matthieu): interpretation of Table~\ref{tab:res-rand-targeted}. The run folder also has figures/accuracy_and_speed_vs_flips.png and figures/answers_heatmap.png.
-
-% TODO(Matthieu): interpretation for SQ1, how bit flips damage the model.
-
-\subsubsection{SQ2: Whether the damage is measurable}
+\subsubsection{Repeatability and minimal flips}
 \label{ResultsSQ2}
 
-Four runs measure how well a change shows up. \run{noise\_floor} asks how far the smallest possible Q4\_K flip moves the model, layer by layer (Table~\ref{tab:res-noise-floor}), and \run{determinism} whether the clean model gives exactly the same output on every repeat and at every thread count (Table~\ref{tab:res-determinism}). \run{hellaswag\_panel} asks whether the loudest Q4\_K flips push common-sense accuracy down to chance (Table~\ref{tab:res-hellaswag}), and \run{runtime\_before\_after} whether a live bit flip changes the model's answers, and whether undoing it brings them back without a reload (Table~\ref{tab:res-runtime}).
-
-\begin{table}[htbp]
-    \centering
-    \footnotesize
-    \setlength{\tabcolsep}{3pt}
-    \input{sections/7. testing/tables/res_noise_floor}
-    \caption{KL divergence of the smallest possible Q4\_K flip (bit 0 of \texttt{d}) by layer; Qwen2.5-1.5B-Instruct (Q4\_K\_M), flips in the file. Run \texttt{sim/\allowbreak results/\allowbreak noise\_floor/\allowbreak 2026-10-20\_1840}. $n$ is the number of flips per layer; the last rows give the run's summary over all layers. Shares are of the $n$ flips.}
-    \label{tab:res-noise-floor}
-\end{table}
-
-The run flipped bit 0 of \texttt{d} in 45 Q4\_K blocks of the \texttt{ffn\_up} and \texttt{token\_embd} tensors, 3 in each of 15 layers, and measured the mean KL divergence of each. The three control flips of the run are not shown.
-% TODO(Matthieu): interpretation of Table~\ref{tab:res-noise-floor}.
+The \run{determinism} run checks whether the clean model gives the same output across repeats and thread counts. The \run{noise\_floor} run measures the effect of minimal Q4\_K flips at different layers.
 
 \begin{table}[htbp]
     \centering
@@ -94,8 +20,71 @@ The run flipped bit 0 of \texttt{d} in 45 Q4\_K blocks of the \texttt{ffn\_up} a
     \label{tab:res-determinism}
 \end{table}
 
-The run flipped no bit: it ran the clean model 5 times at each of 1, 2 and 4 threads, and measured each run by KL divergence on 512 tokens and by a generated text.
-% TODO(Matthieu): interpretation of Table~\ref{tab:res-determinism}.
+The run flipped no bit. It ran the clean model five times at each of 1, 2 and 4 threads.
+
+\begin{table}[htbp]
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{3pt}
+    \input{sections/7. testing/tables/res_noise_floor}
+    \caption{KL divergence of the smallest possible Q4\_K flip (bit 0 of \texttt{d}) by layer; Qwen2.5-1.5B-Instruct (Q4\_K\_M), flips in the file. Run \texttt{sim/\allowbreak results/\allowbreak noise\_floor/\allowbreak 2026-10-20\_1840}. $n$ is the number of flips per layer; the last rows give the run's summary over all layers. Shares are of the $n$ flips.}
+    \label{tab:res-noise-floor}
+\end{table}
+
+The run flipped bit 0 of \texttt{d} in 45 Q4\_K blocks of the \texttt{ffn\_up} and \texttt{token\_embd} tensors, three in each of 15 layers. The three control flips are not shown.
+
+\subsubsection{Effects of file flips}
+\label{ResultsSQ1}
+
+Following the minimal-flip checks, four runs examine flips in quantized model files. \run{q4k\_field\_sensitivity} compares fields and bits of a Q4\_K block (Figure~\ref{fig:res-q4k-field}, with values in Table~\ref{tab:res-q4k-field} of Appendix~\ref{app:results}). \run{q4k\_headline} and \run{dmin\_b13\_by\_role} focus on exponent bits of the block scales and their locations or tensor roles (Tables~\ref{tab:res-q4k-headline} and~\ref{tab:res-dmin-role}). \run{random\_vs\_targeted} compares random flips with flips aimed at quantization scales or floating-point exponents (Table~\ref{tab:res-rand-targeted}).
+
+\begin{figure}[htbp]
+    \centering
+    % A copy of sim/results/q4k_field_sensitivity/2026-10-20_1848/figures/field_bit_heatmap.png, so that the report builds
+    % from report/ alone. Copy it again if `cdogsim report` redraws the run's figure.
+    \includegraphics[width=\textwidth]{sections/7. testing/figures/field_bit_heatmap.png}
+    \caption{Damage of single flips in each (field, bit) cell of a Q4\_K block; Qwen2.5-1.5B-Instruct (Q4\_K\_M), flips in the file. Run \texttt{sim/\allowbreak results/\allowbreak q4k\_field\_sensitivity/\allowbreak 2026-10-20\_1848}; the figure is the one \texttt{cdogsim report} drew for the run. The color of a cell is the median $\log_{10}$ KLD of its 30 flips, and the number in a cell is the share of its flips that are catastrophic, where that share is above zero. Empty cells are bits the field does not have. The values, with their intervals, are in Table~\ref{tab:res-q4k-field} (Appendix~\ref{app:results}).}
+    \label{fig:res-q4k-field}
+\end{figure}
+
+The run flipped one bit at a time, with 30 flips in each of the 48 (field, bit) cells of a Q4\_K block, dealt over seven locations in the network. It measured mean KL divergence for each flip. Short text generation was limited to conditions above the configured KLD threshold and an audit sample of the remaining conditions. The 25 control flips are not shown.
+
+\begin{table}[htbp]
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{2.5pt}
+    \input{sections/7. testing/tables/res_q4k_headline}
+    \caption{Damage of flips in bits 12 to 14 of the block scales \texttt{d} and \texttt{dmin}; Qwen2.5-1.5B-Instruct (Q4\_K\_M), flips in the file. Run \texttt{sim/\allowbreak results/\allowbreak q4k\_headline/\allowbreak 2026-10-21\_0944}. $n$ is the number of flips per cell. The median KLD (nats) is over the cell's flips; the interval of the median $\log_{10}$ KLD is a bootstrap 95\,\% interval, and the interval of the catastrophic share is a Wilson 95\,\% interval.}
+    \label{tab:res-q4k-headline}
+\end{table}
+
+The run flipped bits 12, 13 and 14 of \texttt{d} and \texttt{dmin}, with 140 flips per cell and 20 in each of seven locations.
+
+\begin{table}[htbp]
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{2.5pt}
+    \input{sections/7. testing/tables/res_dmin_role}
+    \caption{Damage of flips of bit 13 of \texttt{d} and \texttt{dmin} by tensor role, the flips of both fields pooled; Qwen2.5-1.5B-Instruct (Q4\_K\_M), flips in the file. Run \texttt{sim/\allowbreak results/\allowbreak dmin\_b13\_by\_role/\allowbreak 2026-10-21\_1349}. $n$ is the number of flips per role; the columns headed ``flips'' count them. Roles are listed as in \texttt{summary.md}.}
+    \label{tab:res-dmin-role}
+\end{table}
+
+The run flipped bit 13 of \texttt{d} and \texttt{dmin}, 240 flips each and evenly spread over eight tensor roles. Each role row pools 60 flips.
+
+\begin{table}[htbp]
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{2.5pt}
+    \input{sections/7. testing/tables/res_rand_targeted}
+    \caption{Accuracy on the five questions of the short bank after random, targeted and float-exponent flips; Qwen3.5-0.8B, flips in the file. Run \texttt{sim/\allowbreak results/\allowbreak random\_vs\_targeted/\allowbreak 2026-10-21\_1222}. $n$ is the number of seeds. Accuracy is pooled over the $n$ seeds, with a Wilson 95\,\% interval over all answers; \emph{same as clean} is the share of answers identical to the clean model's, and \emph{gibberish} the share of conditions whose generated text was judged gibberish. The last row gives the clean baselines.}
+    \label{tab:res-rand-targeted}
+\end{table}
+
+Each arm ran for 10 seeds on Qwen3.5-0.8B: random bits (8 to 32768 flips), bit 14 of the Q8\_0 scale \texttt{d} (1, 3 or 8 flips) and the exponent bits of the float tensors (1, 3 or 8 flips). This run has no KL divergence measure, so it does not use the verdict categories in Section~\ref{SimVerdicts}.
+
+\subsubsection{Benchmark and live-memory checks}
+
+The \run{hellaswag\_panel} run measures selected Q4\_K flips on a common-sense benchmark. The \run{runtime\_before\_after} run moves from file flips to flips in a running model, measuring its answers before, after and after undoing the change.
 
 \begin{table}[htbp]
     \centering
@@ -106,8 +95,7 @@ The run flipped no bit: it ran the clean model 5 times at each of 1, 2 and 4 thr
     \label{tab:res-hellaswag}
 \end{table}
 
-The six flips, three in \texttt{d} and three in \texttt{dmin}, were dealt over the seven locations of the network; each was scored on the first 100 HellaSwag tasks and on the mean KL divergence.
-% TODO(Matthieu): interpretation of Table~\ref{tab:res-hellaswag}.
+The six flips, three in \texttt{d} and three in \texttt{dmin}, were spread over the seven locations in the network.
 
 \begin{table}[htbp]
     \centering
@@ -118,10 +106,4 @@ The six flips, three in \texttt{d} and three in \texttt{dmin}, were dealt over t
     \label{tab:res-runtime}
 \end{table}
 
-The run flipped 1, 8, 64 or 512 random bits in the memory of the running model, 5 seeds each, plus 5 baselines without flips, and asked the five questions of the short bank before the flip, after it, and after undoing it without a reload.
-% TODO(Matthieu): interpretation of Table~\ref{tab:res-runtime}.
-% TODO(Matthieu): whether to mention the discarded 22 Oct runs, 2026-10-22_1714 and 2026-10-22_1744, kept in sim/results/. Both ran
-% before the live-method fix ed0ce9a (6 Dec), so their n_same_as_clean always equals n_total. They ran on the AMD Ryzen 5 7600X host,
-% this rerun on the Intel Core i7-9750H, so their tokens/s are not comparable with it.
-
-% TODO(Matthieu): interpretation for SQ2, whether the damage is measurable.
+The run flipped 1, 8, 64 or 512 random bits in the memory of the running model, with five seeds per condition and five baselines without flips.

@@ -20,6 +20,10 @@ Last compiled: 2026-12-06. Scope: result files present in this checkout, not a c
 
 Read [interpretation.md](interpretation.md) before comparing results across test types or experiment generations.
 
+## Report editing guidance
+
+- [Methodology, BFA and testing section boundaries](report-methodology-structure.md) records the user's requested research framing, current report organization, and open consistency items for future edits.
+
 ## Paper notes
 
 - [Bit flips: representation, C masks, software injection and Rowhammer](bit-flip-mechanisms.md) explains XOR-mask toggling in C and the distinction between CDog's direct, controlled software flips and software-triggered hardware faults in DRAM.

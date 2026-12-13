@@ -3,7 +3,7 @@
 
 % Not all methods have sources, these should be thrown out at the end if we don't find any, or moved to the analysis section if they get provend/displayed only after testing.
 
-The number and choice of bits are separate from the mechanism that changes them. A random software injector, for example, can choose bits uniformly and then toggle them with XOR, while a Rowhammer-based study may instead use a hardware-specific fault-triggering method. The following strategies are drawn from research experiments and potential approaches, not from documented real-world incidents.
+The number and choice of bits are separate from the mechanism that changes them. A random software injector, for example, can choose bits uniformly and then toggle them with XOR, while a Rowhammer-based study may instead use a hardware-specific fault-triggering method. The following strategies summarize research approaches.
 
 \begin{description}
     \item[Random flips.] Bits are sampled without optimizing for a chosen model outcome, providing a baseline for sensitivity and fault-coverage experiments. Research has used random flips to compare model responses with gradient-guided selection and to evaluate a defense \parencite{Rakin2019,WeightSentry2026}. Results depend on the eligible fields, number of flips, model format, and sampling procedure, and random draws are not a universal estimate of natural hardware-error rates.
@@ -13,4 +13,4 @@ The number and choice of bits are separate from the mechanism that changes them.
     \item[Black-box or transfer-based selection.] One possible approach is to select changes using a surrogate or separate model copy when gradients or parameters of the deployed target are unavailable, then test whether the effect transfers. This introduces a transfer assumption and does not establish that the target's exact weights or locations are known. We do not present this possibility as a demonstrated result of the experiments cited above.
 \end{description}
 
-These strategies should not be collapsed into a ranking of “attack strength,” as experiments may differ in objective (broad degradation versus a targeted behavior), model knowledge, bit budget, numeric representation, and delivery mechanism. The cited papers describe research evaluations under specified conditions, not confirmed incidents involving deployed models. Our random and targeted experiments measure the response to controlled software-selected flips, but they do not establish Rowhammer delivery or black-box transfer.
+These strategies should not be collapsed into a ranking of “attack strength,” as experiments may differ in objective (broad degradation versus a targeted behavior), model knowledge, bit budget, numeric representation, and delivery mechanism.
