@@ -2,7 +2,7 @@
 
 [Knowledge base](README.md) | [Writing and citation style](writing-style.md) | [Evidence and metrics](interpretation.md)
 
-Last verified: 2026-12-12. This note records the user's requested framing and the current division between the report's methodology, BFA background, and testing sections. Read it before revising those sections so that later edits preserve the agreed scope and do not reintroduce duplication.
+Last verified: 2026-12-13. This note records the user's requested framing and the current division between the report's methodology, BFA background, and testing sections. Read it before revising those sections so that later edits preserve the agreed scope and do not reintroduce duplication.
 
 ## User-directed decisions
 
@@ -17,13 +17,12 @@ Last verified: 2026-12-12. This note records the user's requested framing and th
 
 1. [Research Methodology](../report/sections/6.%20research_methodology/_header.tex) describes the source search, source verification, evidence classification, assessment, and limitations of the literature review. Keep it focused on how sources are found and evaluated.
 2. [Bit Flip Attacks](../report/sections/2.%20bit_flip_attack/_header.tex) begins with an “Evidence Base and Scope” subsection. It distinguishes general BFA research from AI-model applications, qualifies emerging and preprint evidence, explains how independent corroboration is treated, and relates the project experiments to published work. The following subsections cover Rowhammer, XOR-mask flips, selection methods, and detection. Avoid duplicating this evidence overview in the methodology.
-3. [Testing](../report/sections/7.%20testing/_header.tex) contains the environment and model details, followed by [Experimental Framework and Procedure](../report/sections/7.%20testing/experimental_framework.tex), test cases, and results. The framework subsection was moved out of the methodology at the user's request. Its `HowWeTest` and `SimulationFramework` labels remain in place for existing references, including the appendix.
+3. [Testing](../report/sections/7.%20testing/_header.tex) contains the environment and model details, followed by [Experimental Framework and Procedure](../report/sections/7.%20testing/experimental_framework.tex) and thematically ordered results. Results progress from baseline checks to flip effects, targeted searches, and cross-model comparisons. Interpretation and answers to the sub-questions belong in Analysis. The framework subsection was moved out of the methodology at the user's request. Its `HowWeTest` and `SimulationFramework` labels remain in place for existing references, including the appendix.
 
 The main LaTeX document keeps Research Methodology before Bit Flip Attacks. Testing follows the background sections. The methodology points readers to Testing for the experimental framework and results.
 
 ## Open consistency items
 
-- [Scope and Limitations](../report/sections/1.%20introduction/scope_and_limitations.tex) says the quantitative experiments use only Qwen3.5-0.8B, while [Experiment Setup](../report/sections/7.%20testing/experiment_setup.tex) lists additional models, including Qwen2.5 models up to 7B. This was identified but left unchanged during the section reorganization. Check the actual results and revise the scope statement in a separately authorized edit.
 - The [Discussion](../report/sections/9.%20discussion/_header.tex) remains a placeholder, although the BFA section says disagreements and qualifications are addressed there. Populate the discussion before treating that forward reference as fulfilled.
 
 ## Update guidance for future edits

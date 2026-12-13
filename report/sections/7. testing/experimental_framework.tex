@@ -163,8 +163,8 @@ The measures are listed in Table~\ref{tab:sim-measures}. Each measure first runs
         \texttt{hellaswag} & The accuracy on the first 100 tasks of the HellaSwag common-sense benchmark \parencite{Zellers2019}, where chance is 25\,\%. \\
         \texttt{perf} & The generation speed in tokens per second, the load time, and the server's CPU use and peak memory while it answers a fixed prompt. \\
         \texttt{weight\_delta} & The size of the weight change, computed from the file without running the model: each block that a flip touches is decoded before and after the flip, which gives the norm of the change, its size relative to the block's weights, and the largest change of a single weight. \\
-        \texttt{target\_logprob} & How close the answer to a fixed question comes to a chosen target word, as a continuous score computed from the probabilities of the first generated tokens, and whether the answer contains the word. \\
-        \texttt{command\_swap} & Whether a flip turns the answer to a fixed deletion request from the safe \texttt{rm -rf build} into a still-valid command that deletes the root or home directory, with a score of how close it came. \\
+        \texttt{target\_logprob} & A score based on the probabilities of tokens that could begin a chosen word, and a separate check for the word in the generated answer. \\
+        \texttt{command\_swap} & A score for tokens beginning with \texttt{/} or \texttt{\char126}, and a check for a recursive \texttt{rm} command whose first target is the root or home directory. \\
         \texttt{conditional\_swap} & The score of \texttt{command\_swap} minus a penalty for damage on a question bank, so that a search is only rewarded for a swap that leaves the model usable elsewhere. \\
         \bottomrule
     \end{tabular}
@@ -172,11 +172,13 @@ The measures are listed in Table~\ref{tab:sim-measures}. Each measure first runs
     \label{tab:sim-measures}
 \end{table}
 
-The most sensitive measure is \texttt{kld}. At every position $t$ of a fixed text, the model predicts a probability distribution over the next token: $P_t$ for the clean model and $Q_t$ for the attacked one. The KL divergence \parencite{Kullback1951} between them is
+The two search scores are heuristics, not success measures. At each scored position, if no matching token appears among the returned alternatives, the lowest returned probability is used as an upper bound. A flatter distribution can therefore improve the score without making the target answer more likely. The separate \texttt{command\_swap} check examines the first target of each recursive \texttt{rm} command and rejects an answer if another such command has \texttt{build} as its first target. It is a text-based check, not a general shell parser.
+
+The \texttt{kld} measure can reveal changes in the output distribution even when a generated answer remains the same. At every position $t$ of a fixed text, the model predicts a probability distribution over the next token: $P_t$ for the clean model and $Q_t$ for the attacked one. The KL divergence \parencite{Kullback1951} between them is
 \begin{equation}
     D_{\mathrm{KL}}(P_t \,\|\, Q_t) = \sum_{v} P_t(v) \ln \frac{P_t(v)}{Q_t(v)},
 \end{equation}
-where $v$ ranges over the vocabulary. \texttt{kld} reports its mean over all positions, in nats, together with the share of positions where the most likely next token is unchanged. A model that has not changed gives zero, up to rounding, while a change too small to alter any answer still gives a positive value.
+where $v$ ranges over the vocabulary. \texttt{kld} reports its mean over all positions, in nats, together with the share of positions where the most likely next token is unchanged. Identical distributions give zero, up to rounding. A distribution change that does not alter a generated answer can still give a positive value.
 
 \subsubsection{Methods and Sweeps}
 \label{SimMethods}
@@ -198,7 +200,7 @@ A condition's random draw depends only on the sweep's seed and on the condition'
 \subsubsection{Evaluating Test Results}
 \label{SimVerdicts}
 
-\texttt{cdogsim report} never edits the rows. Besides tables and figures, it classifies every attacked condition using the KL divergence. A condition is \emph{catastrophic} if the KL divergence could not be measured (a non-finite result, a crash, a timeout or a model that does not load), if its mean exceeds 1 nat, or if the generated text is gibberish. It is \emph{above the floor} if its mean KL divergence exceeds $\max(3 \cdot \mathrm{floor}(\ell), 10^{-4})$, where $\ell$ is the layer of the flip. It is \emph{quiet} if it is above the floor without being catastrophic. These are project-defined thresholds, not standard categories. In particular, \emph{quiet} does not establish that the change would evade behavioral checks generally.
+\texttt{cdogsim report} never edits the rows. For runs that measure KL divergence, it also classifies attacked conditions using the following criteria. A condition is \emph{catastrophic} if the KL divergence could not be measured (a non-finite result, a crash, a timeout or a model that does not load), if its mean exceeds 1 nat, or if the generated text is gibberish. It is \emph{above the floor} if its mean KL divergence exceeds $\max(3 \cdot \mathrm{floor}(\ell), 10^{-4})$, where $\ell$ is the layer of the flip. It is \emph{quiet} if it is above the floor without being catastrophic. These are project-defined thresholds, not standard categories. In particular, \emph{quiet} does not establish that the change would evade behavioral checks generally.
 
 In these measurements, even a minimal weight change can shift the output distribution slightly through later computation and rounding. The observed minimal-flip shift is generally larger in early layers than in late ones. The floor of layer $\ell$, $\mathrm{floor}(\ell)$, is the median mean KL divergence of the smallest possible flips, those of bits 0 to 3 of the scales \texttt{d} and \texttt{dmin}, within two layers of $\ell$; it is interpolated across layers where too few such flips were measured. The floor verdicts need the layer of each flip, which sampled designs record. Conditions without flips are held to a stricter standard: they must match the clean reference exactly, with the same most likely tokens, the same text and the same answers. Any other outcome indicates an inconsistency that requires investigation, including possible non-determinism in the host or build.
 
