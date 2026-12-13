@@ -49,4 +49,17 @@ Taken together, these deductions point to the kind of signal that would matter a
 \subsubsection{Limits of the experiments}
 \label{AnalysisSQ3Limits}
 
-% TODO(Enoal): one main model, simulated flips rather than real Rowhammer, one target per experiment.
+% Drafted with Claude Code (13 Dec 2026) from Sections 6 and 7, for Enoal to review. SimLimitations
+% lists the general limits of the framework: this subsection says what they change for the answer to SQ3.
+
+Section~\ref{SimLimitations} lists the limits of the framework, which every result inherits. This subsection does not repeat them but says what they, and the design of the three experiments, change for the answer to SQ3.
+
+Most of the evidence comes from one model. Every search attacks Qwen3.5-0.8B, except the campaign of Section~\ref{ResultsSQ3Models}, which adds seven models with a single search for each factor and a fixed budget. A model that did not fire within that budget may only have needed a longer search, as the 7B model, whose output row is much longer, suggests. The eight models also do not vary one property at a time: the family, whether the output head is tied to the input embeddings and the size of the vocabulary change together. What the campaign shows about size, family and vocabulary are therefore tendencies over eight measured points. Only the comparison of the \texttt{Q8\_0} and \texttt{Q6\_K} heads of the same Qwen2.5-3B isolates a single property.
+
+The flips were simulated, not caused by Rowhammer. They were written by software, between two requests, on bits chosen freely, and the live ones assumed write access to the model's process (Section~\ref{SimLimitations}). For SQ3 this means three things. Our experiments do not show that the bits used here can be reached by Rowhammer, the one-flip backdoor of OneFlip \parencite{OneFlip2025} was not reproduced, and the behavior of error-correcting memory deduced in Section~\ref{AnalysisSQ3Methods} cannot be checked with our setup. The hardware and software context is also narrow: one inference engine at one release, run on the CPU, with models of 0.5 to 7 billion parameters.
+
+Each experiment had a single target. The forced word was sought in the answer to one question, on the capital of France, and the command swap in the answer to one deletion request, through the rows of two tokens, \texttt{\char126} and \texttt{/*}. The damage to other answers was measured on banks of 5 to 35 questions, so a flip that changes the answers to other inputs would have gone unnoticed. When this analysis calls a swap clean, it means clean on these banks, not on every use of the model.
+
+The searches were also repeated very little. Each search of the command swap ran with a single seed, the number that fixes its random choices, and so did the one search that forced ``banana''. The cleanest swap was observed once, on the short bank of five questions, which cannot be compared with the 35 questions of the other runs (Section~\ref{ResultsSQ3Command}). Generation was greedy, always choosing the most likely token (Section~\ref{SimMeasures}). Whether a flipped model that samples its tokens at random would produce the swapped command as consistently was not measured.
+
+Some parts of the attack were not tested at all. No detection method was run against our flips (Section~\ref{AnalysisSQ3Methods}). The variant in which an attacker searches a copy of the model and applies only the winning flip to the target was not run, and neither was an AI model designing or running the attack (Section~\ref{AnalysisSQ3Attacker}). These limits bound what the answer to SQ3 establishes: the experiments show what single bit flips can make a running model do, not how often or how easily a real attacker would achieve it.
