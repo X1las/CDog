@@ -1,0 +1,28 @@
+# Builds report/report.pdf from the LaTeX sources when report/ changes, and keeps the PDF as the run's artifact.
+name: report
+on:
+  push:
+    paths: ["report/**", ".github/workflows/report.yml"]
+  pull_request:
+    paths: ["report/**", ".github/workflows/report.yml"]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install TeX Live, biber and latexmk
+        run: make -C report install-deps-apt
+      - name: Build the PDF
+        run: make -C report
+      - uses: actions/upload-artifact@v7
+        with:
+          name: report-pdf
+          path: report/report.pdf
+          if-no-files-found: error
+      - name: No undefined citation or reference
+        run: |
+          if grep -E "LaTeX Warning: (Citation|Reference) .* undefined|There were undefined" report/report.log; then
+            echo "::error::undefined citations or references in report/report.log (listed above)"
+            exit 1
+          fi
