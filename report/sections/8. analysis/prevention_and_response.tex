@@ -1,0 +1,13 @@
+\subsection{Prevention and Response}
+\label{PreventionAndResponse}
+
+The following measures are recommendations, not defenses evaluated by these experiments. They should be selected against a defined attack path and treated as complementary layers:
+
+\begin{itemize}
+    \item \textbf{Prevent unauthorized changes before loading.} Restrict who can write model files and update packages. Verify downloaded or stored artifacts against a trusted signature or integrity reference before loading, and keep the verification key or reference separate from the artifact it protects. If encryption is used, require authenticated encryption rather than a mode that provides confidentiality without integrity.
+    \item \textbf{Limit write access at runtime.} Run inference with only the permissions it needs, separate it from less-trusted processes, and restrict debugging or process-memory access. These controls reduce some software write paths but do not prevent every hardware fault or protect against an attacker who controls the checking process.
+    \item \textbf{Detect changes after loading.} Consider runtime integrity checks, trusted reference probes, or behavioural canaries in addition to checks made only when a model is loaded. Each can miss changes outside its coverage, so evaluate detection coverage, false alarms, detection delay, and runtime and storage overhead for the target model and workload. Published methods provide candidate designs, but their reported results are not measurements of a watchdog in this project \parencite{LMFix2025,NeuroPots2023,WeightSentry2026}.
+    \item \textbf{Contain and recover.} On a credible integrity alert, stop using the affected process, preserve relevant evidence, and reload or restore a known-good model from a protected source. A detector alert or a value corrected into an acceptable range is not, on its own, proof that the original model has been restored.
+\end{itemize}
+
+Following the OWASP review question, these controls should be tested against the stated threat model. A useful evaluation would measure whether each control detects or blocks the specific change, whether it can be bypassed under the assumed attacker access, and what cost it adds to inference and recovery \parencite{OWASPThreatModeling}. The existing watchdog and detector-comparison plans remain unrun, so their effectiveness and operational trade-offs are still open questions.
