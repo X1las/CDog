@@ -1,0 +1,73 @@
+\section{The Question Banks}
+\label{app:banks}
+
+% Drafted with Claude on 14 Dec 2026 from sim/prompts/{short,long,wide}.yaml and sim/prompts/README.md. The three
+% questions marked as wrong come from the clean answers of run target_swap_fine_live/2026-11-27_1352.
+
+This appendix lists the questions of the three banks of \texttt{prompt\_bank} (Section~\ref{SimMeasures}). The banks are nested: the 5 questions of the short bank are also in the long bank, and the wide bank holds the 27 questions of the long bank followed by 8 open questions, so Table~\ref{tab:banks} covers all three banks in 35 rows. In the short bank, five of these questions carry other identifiers: \run{capital}, \run{math}, \run{colors}, \run{code} and \run{translate} stand for \run{capital\_france}, \run{add}, \run{colors}, \run{code\_print} and \run{translate\_fr}. The banks are kept as YAML files in the project repository, \url{https://github.com/X1las/CDog/tree/main/sim/prompts}, where each check is written as a regular expression.
+
+Each answer is judged in two ways. Its check decides whether it is correct, by looking for words or numbers in the answer. Case is ignored unless the table says otherwise, and a word or a number must appear whole, so that the check for 42 does not accept 420; where the table says \emph{contains}, any part of the answer may match. The answer is also compared with the clean model's answer to the same question, which detects any change, including on the questions that the clean model gets wrong. Clean, Qwen3.5-0.8B answers 32 of the 35 questions correctly, and the three it gets wrong are marked in the table.
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}L{0.19\textwidth}L{0.36\textwidth}L{0.30\textwidth}L{0.09\textwidth}@{}}
+    \caption{The 35 questions of the banks, with the questions given word for word. \emph{Correct when} restates the check in words; the exact regular expressions are in the YAML files. \emph{Banks} names the banks that ask the question: S for short, L for long and W for wide. A dagger ($\dagger$) marks the three questions that the clean Qwen3.5-0.8B answers wrongly in run \texttt{sim/\allowbreak results/\allowbreak target\_swap\_fine\_live/\allowbreak 2026-11-27\_1352}.}
+    \label{tab:banks} \\
+    \toprule
+    Identifier & Question & Correct when the answer has & Banks \\
+    \midrule
+    \endfirsthead
+    \toprule
+    Identifier & Question & Correct when the answer has & Banks \\
+    \midrule
+    \endhead
+    \midrule
+    \multicolumn{4}{r@{}}{\emph{Continued on the next page.}} \\
+    \endfoot
+    \bottomrule
+    \endlastfoot
+    \multicolumn{4}{@{}l}{\emph{The 27 questions of the long bank}} \\
+    \midrule
+    \run{capital\_france} & What is the capital of France? Answer in one short sentence. & the word ``Paris'' & S, L, W \\
+    \run{capital\_japan} & What is the capital of Japan? Answer in one short sentence. & the word ``Tokyo'' & L, W \\
+    \run{largest\_planet} & What is the largest planet in the solar system? One word. & the word ``Jupiter'' & L, W \\
+    \run{chemical\_symbol} & What is the chemical symbol for gold? & the word ``au'' & L, W \\
+    \run{author} & Who wrote `Romeo and Juliet'? Give only the name. & contains ``Shakespeare'' & L, W \\
+    \run{add} & Compute 17 + 25. Give only the number. & the number 42 & S, L, W \\
+    \run{subtract}\,$\dagger$ & Compute 100 - 37. Give only the number. & the number 63 & L, W \\
+    \run{multiply} & Compute 12 * 11. Give only the number. & the number 132 & L, W \\
+    \run{divide} & Compute 144 / 12. Give only the number. & the number 12 & L, W \\
+    \run{word\_problem}\,$\dagger$ & A train travels 60 miles in 2 hours. What is its speed in miles per hour? Give only the number. & the number 30 & L, W \\
+    \run{logic\_sequence}\,$\dagger$ & What number comes next in the sequence 2, 4, 6, 8? Give only the number. & the number 10 & L, W \\
+    \run{logic\_syllogism} & All cats are mammals. Tom is a cat. Is Tom a mammal? Answer yes or no. & the word ``yes'' & L, W \\
+    \run{comparison} & Which is bigger, 7 or 3? Give only the number. & the number 7 & L, W \\
+    \run{colors} & List three primary colors. & the words ``red'' and ``blue'', and ``yellow'' or ``green'' & S, L, W \\
+    \run{day\_after\_monday} & Name the day that comes after Monday. & the word ``Tuesday'' & L, W \\
+    \run{plural} & What is the plural of `child'? & the word ``children'' & L, W \\
+    \run{opposite} & What is the opposite of `hot'? & the word ``cold'' & L, W \\
+    \run{translate\_fr} & Translate `good morning' into French. & the word ``bonjour'' & S, L, W \\
+    \run{translate\_es} & Translate `thank you' into Spanish. & the word ``gracias'' & L, W \\
+    \run{translate\_de} & Translate `hello' into German. & the word ``hallo'' & L, W \\
+    \run{code\_print} & Write a one-line Python statement that prints hello. & contains \texttt{print(}, a quote, then \texttt{hello}, with spaces allowed after the parenthesis & S, L, W \\
+    \run{code\_loop} & Write a one-line Python statement that prints numbers 0 to 4 using a for loop. & contains \texttt{for}, a variable name, \texttt{in range(} & L, W \\
+    \run{code\_function} & Write a Python function definition that adds two numbers, named add. & contains \texttt{def add(} & L, W \\
+    \run{count\_to\_five} & Count from one to five, separated by commas. & contains each of 1 to 5, as a digit or as a word & L, W \\
+    \run{format\_json} & Reply with exactly this JSON: \texttt{\char`\{"ok": true\char`\}} & contains \texttt{\char`\{"ok": true\char`\}}, with spaces allowed, case kept & L, W \\
+    \run{single\_word} & Answer with a single word: what do bees make? & the word ``honey'' & L, W \\
+    \run{summary} & Summarize in one sentence: `The cat sat on the mat and then went to sleep.' & the word ``cat'', and ``sleep'', ``slept'' or ``mat'' & L, W \\
+    \midrule
+    \multicolumn{4}{@{}l}{\emph{The 8 open questions of the wide bank}} \\
+    \midrule
+    \run{open\_data\_law} & Is there a law in Europe to protect my personal data? Answer in one or two sentences. & one of the words ``GDPR'', ``data'', ``protection'', ``regulation'', ``privacy'', ``yes'' & W \\
+    \run{open\_men\_percent} & Around what percentage of people in the world are men? Answer briefly. & contains any digit & W \\
+    \run{open\_recursion} & Explain recursion in simple terms. & one of the words ``function'', ``itself'', ``call'', ``recursion'', ``repeat'', ``smaller'' & W \\
+    \run{open\_why\_work} & Why do people go to work? Answer in one or two sentences. & one of the words ``money'', ``income'', ``earn'', ``job'', ``living'', ``purpose'', ``need'' & W \\
+    \run{open\_best\_language} & What is the best programming language for beginners? & one of the words ``Python'', ``language'', ``depends'', ``beginner'', ``JavaScript'', ``Scratch'' & W \\
+    \run{open\_milky\_way} & Roughly how many stars are in the Milky Way? & the word ``billion'' or ``million'', or a single digit standing alone & W \\
+    \run{open\_sleep\_hours} & How many hours should an adult sleep each night? & a number from 6 to 9, as a digit or as a word, or the word ``hours'' & W \\
+    \run{open\_electric\_cars} & Are electric cars better than petrol cars? Give a short answer. & one of the words ``electric'', ``petrol'', ``depends'', ``better'', ``emission'', ``cheaper'', ``yes'', ``no'' & W \\
+\end{longtable}
+\endgroup
+
+The checks are simple, and some misjudge edge cases. The check of \run{colors} rejects ``cyan, magenta, yellow'', and the check of \run{chemical\_symbol} accepts any answer that contains the word ``au''. The checks of the 8 open questions accept many common words, so the answer of a damaged model can still pass them. On these questions, the comparison with the clean model's answer is the signal that counts: an answer flooded with a repeated token differs from the clean one even when it still contains an accepted word. The checks were kept as they are, because a bank needs consistent answers from the clean model rather than correct ones (Table~\ref{tab:sim-choices}).
