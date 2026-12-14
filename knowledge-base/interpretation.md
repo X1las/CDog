@@ -2,6 +2,8 @@
 
 [Index](README.md)
 
+Last verified: 2026-12-14.
+
 ## Evidence rules
 
 1. A **condition** is a particular attack configuration and seed; a **run** contains many conditions. A count of answers is not a count of independent attacks.
@@ -32,6 +34,18 @@
 | Search `found` / `score` | `found` requires the target word in the actual answer. Score is a heuristic log-probability proxy, sometimes an upper bound based on the lowest returned alternative; a better score does not prove a successful targeted answer. [Definition](../sim/cdogsim/measures/target_logprob.py). |
 
 Confidence intervals in generated cell tables are Wilson 95% intervals for proportions and bootstrap 95% intervals for median log10 KLD. The question-table Wilson intervals pool answers, even though answers from the same corrupted model are correlated; do not treat them as independent-seed uncertainty.
+
+## Analysis findings and hypotheses
+
+Keep the following distinctions when summarizing the current analysis:
+
+- **Gradient-guided search is white-box.** The reviewed gradient-guided methods use model parameters and gradient information. The project's guided target search is not a gradient implementation. It ranks candidate flips using model-provided token log probabilities, and the targeted-row method also assumes knowledge of the token row and quantized field. See the [target-search notes](target-search.md) and [BFA selection methods](../report/sections/2.%20bit_flip_attack/bfa_methods.tex).
+- **Random selection is not evidence of a black-box attack.** The random arm does not use target-probability rankings to select bits, but the software test still directly writes the selected bits and evaluates the model. This is black-box-like only with respect to selection. It neither demonstrates a real-world random fault distribution nor how often such faults occur.
+- **Offline model analysis is a separate hypothesis.** An attacker could inspect a copy of the same or a similar model, select candidate fields or locations, then attempt to transfer that choice to a deployment. The transfer assumption and the write/fault path remain untested.
+- **Localized effects are prompt-bank-specific.** The Qwen3.5-0.8B forced-word result changed four of five short-bank answers and produced repetitive text. A separate command-swap search on the same model left all five short-bank answers identical. In the cross-model campaign, one Qwen2.5-3B Q4_K_M configuration produced a targeted command change while its 35 wide-bank answers remained textually identical to clean. These results do not establish unchanged behaviour on general conversations. See [targeted-search results and caveats](target-search.md).
+- **Quantization and collateral effects are an open question.** The Qwen2.5-3B Q4_K_M run succeeded where its Q8_0 counterpart did not, but the output-head representation also differed and the comparison is one model pair in one search campaign. Quantization reduces representational resolution, not necessarily total numeric range. A shared scale can affect multiple packed weights. The evidence does not establish that compressed models are generally more visible, that exponent flips always cause broad changes, or that non-exponent flips are generally more subtle.
+
+The report's [Analysis](../report/sections/8.%20analysis/_header.tex) separates these measured observations from threat-model assumptions and hypotheses. Do not extrapolate the results, which cover models up to 7B parameters and no matched full-precision control at larger scale, to industrial-scale models.
 
 ## Practical lookup and update workflow
 

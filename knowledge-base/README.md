@@ -1,19 +1,19 @@
 # Test results knowledge base
 
-Last compiled: 2026-12-06. Scope: result files present in this checkout, not a claim about runs elsewhere. This is a retrieval-oriented guide for people and AI assistants: cite the linked run and its underlying records, keep model and method with every claim, and distinguish observations from explanations.
+Last compiled: 2026-12-14. Scope: result files present in this checkout, not a claim about runs elsewhere. This is a retrieval-oriented guide for people and AI assistants: cite the linked run and its underlying records, keep model and method with every claim, and distinguish observations from explanations.
 
 ## Index
 
 | Test type | Results and interpretation |
 |---|---|
-| Shared guidance | [Evidence rules, metrics and lookup workflow](interpretation.md) |
+| Shared guidance | [Evidence rules, metrics, analysis hypotheses and lookup workflow](interpretation.md) |
 | Writing | [Prose style and citation conventions](writing-style.md) |
 | Harness validation | [Baselines, determinism, noise floor and smoke tests](baselines.md) |
 | Q4_K sensitivity | [Field, bit, location and tensor-role tests](q4k-sensitivity.md) |
 | Accuracy benchmark | [HellaSwag panels](hellaswag.md) |
 | Behavioural sweeps | [Random versus targeted flips and deep probes](behavioral-sweeps.md) |
 | Live-memory mutation | [Before, after and restored comparisons](live-memory.md) |
-| Targeted-answer search | [File and live search experiments](target-search.md) |
+| Targeted-answer search | [Forced-word and command-swap searches across models](target-search.md) |
 | Encryption | [Ciphertext corruption under AES-GCM and AES-CTR](encryption.md) |
 | Watchdog and detectors | [Recorded status and untested questions](watchdog-detectors.md) |
 | Threat modeling | [OWASP takeaways and a practical workflow](threat-modeling.md) |
@@ -22,7 +22,7 @@ Read [interpretation.md](interpretation.md) before comparing results across test
 
 ## Report editing guidance
 
-- [Methodology, BFA and testing section boundaries](report-methodology-structure.md) records the user's requested research framing, current report organization, and open consistency items for future edits.
+- [Methodology, BFA, testing and analysis section boundaries](report-methodology-structure.md) records the user's requested research framing, current report organization, and open consistency items for future edits.
 
 ## Paper notes
 
