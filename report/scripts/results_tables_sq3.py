@@ -51,10 +51,10 @@ SWAP = [
 SWAP_TOKENS = {3835: r"\char126", 1343: "/*"}   # \char126 is the tilde of the typewriter font
 
 # The multi-model campaign of 2026-12-02: the same one-bit ` ~` swap tried on seven models, one per row of the
-# table, in the grid order of ~/.claude/exports/cdog/docs/campagne-swap-multimodele-2026-12-02.md section 3. Each
+# table, in the order in which Section ResultsSQ3Models discusses them. Each
 # run is a single target_row arm that sweeps bit 11 (x4), 12 (x16) and 13 (x256) of the scale d, num_flips 1,
 # guided, max_steps 8, candidates 32, patience 8. Qwen3.5-0.8B is the reference, reused from target_swap_fine_live
-# (its x16_ref arm fired at bit 12); that run never tried bit 13, so its x256 cell is left empty.
+# (its x16_ref arm fired at bit 12); that run did not try bit 13, so its x256 cell is left empty; target_swap_noloop_live did, without success.
 MODELS = [
     # (display name, run key, token id of ` ~`, output-head tensor, head quantization)
     ("Qwen3.5-0.8B (ref.)", "target_swap_fine_live/2026-11-27_1352", 3835, r"token\_embd (tied)", tt("Q8_0")),
