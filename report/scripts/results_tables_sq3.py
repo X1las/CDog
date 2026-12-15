@@ -155,7 +155,7 @@ def swap() -> str:
             same = f"{int(r['n_same_as_clean'])}/{int(r['n_total'])}" if r["found"] else ""
             lines.append(row(tt(SWAP_TOKENS[int(r["attack.token_id"])]), int(r["attack.bit"]),
                              int(r.get("attack.num_flips", 1) if pd.notna(r.get("attack.num_flips", 1)) else 1),
-                             int(r["scored"]), int(r["flips_total"]), g4(r["best"]), yes_no(r["found"]), same,
+                             int(r["scored"]), int(r["flips_total"]), g4(0 if abs(r["best"]) < 0.0005 else r["best"]), yes_no(r["found"]), same,
                              g4(r["wall_s"])))
     if len(cleans) != 1:
         sys.exit(f"the swap runs have different clean scores: {sorted(cleans)}")
