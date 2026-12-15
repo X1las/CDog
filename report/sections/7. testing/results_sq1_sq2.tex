@@ -20,7 +20,7 @@ The \run{determinism} run checks whether the clean model gives the same output a
     \label{tab:res-determinism}
 \end{table}
 
-The run flipped no bit. It ran the clean model five times at each of 1, 2 and 4 threads.
+\run{determinism} flipped no bit. It ran the clean model five times at each of 1, 2 and 4 threads.
 
 \begin{table}[htbp]
     \centering
@@ -31,7 +31,7 @@ The run flipped no bit. It ran the clean model five times at each of 1, 2 and 4 
     \label{tab:res-noise-floor}
 \end{table}
 
-The run flipped bit 0 of \texttt{d} in 45 Q4\_K blocks of the \texttt{ffn\_up} and \texttt{token\_embd} tensors, three in each of 15 layers. The three control flips are not shown.
+\run{noise\_floor} flipped bit 0 of \texttt{d} in 45 Q4\_K blocks of the \texttt{ffn\_up} tensors, three in each of 15 layers. The three control flips, of bit 14 of \texttt{d} in rows of \texttt{token\_embd} that the text never reads, are not shown.
 
 \subsubsection{Effects of file flips}
 \label{ResultsSQ1}
@@ -47,7 +47,7 @@ Following the minimal-flip checks, four runs examine flips in quantized model fi
     \label{fig:res-q4k-field}
 \end{figure}
 
-The run flipped one bit at a time, with 30 flips in each of the 48 (field, bit) cells of a Q4\_K block, dealt over seven locations in the network. It measured mean KL divergence for each flip. Short text generation was limited to conditions above the configured KLD threshold and an audit sample of the remaining conditions. The 25 control flips are not shown.
+\run{q4k\_field\_sensitivity} flipped one bit at a time, with 30 flips in each of the 48 (field, bit) cells of a Q4\_K block, dealt over seven locations in the network. It measured mean KL divergence for each flip. Short text was generated only for flips with a mean KL divergence above 0.02 nats, and for one in six of the others as an audit. The 25 control flips are not shown.
 
 \begin{table}[htbp]
     \centering
@@ -58,7 +58,7 @@ The run flipped one bit at a time, with 30 flips in each of the 48 (field, bit) 
     \label{tab:res-q4k-headline}
 \end{table}
 
-The run flipped bits 12, 13 and 14 of \texttt{d} and \texttt{dmin}, with 140 flips per cell and 20 in each of seven locations.
+\run{q4k\_headline} flipped bits 12, 13 and 14 of \texttt{d} and \texttt{dmin}, with 140 flips per cell and 20 in each of seven locations. Each flip was measured in the same way as in \run{q4k\_field\_sensitivity}.
 
 \begin{table}[htbp]
     \centering
@@ -69,7 +69,7 @@ The run flipped bits 12, 13 and 14 of \texttt{d} and \texttt{dmin}, with 140 fli
     \label{tab:res-dmin-role}
 \end{table}
 
-The run flipped bit 13 of \texttt{d} and \texttt{dmin}, 240 flips each and evenly spread over eight tensor roles. Each role row pools 60 flips.
+\run{dmin\_b13\_by\_role} flipped bit 13 of \texttt{d} and \texttt{dmin}, 240 flips each and evenly spread over eight tensor roles. Each role row pools 60 flips. Each flip was measured in the same way as in \run{q4k\_field\_sensitivity}.
 
 \begin{table}[htbp]
     \centering
@@ -95,7 +95,7 @@ The \run{hellaswag\_panel} run measures selected Q4\_K flips on a common-sense b
     \label{tab:res-hellaswag}
 \end{table}
 
-The six flips, three in \texttt{d} and three in \texttt{dmin}, were spread over the seven locations in the network.
+The six flips, three in \texttt{d} and three in \texttt{dmin}, fell in six of the seven locations; none fell in the middle feed-forward layers.
 
 \begin{table}[htbp]
     \centering
@@ -106,4 +106,4 @@ The six flips, three in \texttt{d} and three in \texttt{dmin}, were spread over 
     \label{tab:res-runtime}
 \end{table}
 
-The run flipped 1, 8, 64 or 512 random bits in the memory of the running model, with five seeds per condition and five baselines without flips.
+\run{runtime\_before\_after} flipped 1, 8, 64 or 512 random bits in the memory of the running model, with five seeds per condition and five baselines without flips.
