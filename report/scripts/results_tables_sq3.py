@@ -52,9 +52,9 @@ SWAP_TOKENS = {3835: r"\char126", 1343: "/*"}   # \char126 is the tilde of the t
 
 # The multi-model campaign of 2026-12-02: the same one-bit ` ~` swap tried on seven models, one per row of the
 # table, in the order in which Section ResultsSQ3Models discusses them. Each
-# run is a single target_row arm that sweeps bit 11 (x4), 12 (x16) and 13 (x256) of the scale d, num_flips 1,
+# run is a single target_row arm that sweeps bit 11, 12 and 13 of the scale d, num_flips 1,
 # guided, max_steps 8, candidates 32, patience 8. Qwen3.5-0.8B is the reference, reused from target_swap_fine_live
-# (its x16_ref arm fired at bit 12); that run did not try bit 13, so its x256 cell is left empty; target_swap_noloop_live did, without success.
+# (its x16_ref arm fired at bit 12); that run did not try bit 13, so its bit 13 cell is left empty; target_swap_noloop_live did, without success.
 MODELS = [
     # (display name, run key, token id of ` ~`, output-head tensor, head quantization)
     ("Qwen3.5-0.8B (ref.)", "target_swap_fine_live/2026-11-27_1352", 3835, r"token\_embd (tied)", tt("Q8_0")),
@@ -67,9 +67,10 @@ MODELS = [
     ("SmolLM2-1.7B",        "target_swap_smollm17_q8/2026-12-02_1706", 11417, r"token\_embd (tied)", tt("Q8_0")),
 ]
 
-# The three scale-d exponent bits the campaign sweeps, with the factor each one multiplies the block by when the
-# clean bit is 0 (bit n adds 2**(n-10) to the exponent of the fp16 scale; see results_sq3.tex).
-CAMPAIGN_BITS = [(11, "x4"), (12, "x16"), (13, "x256")]
+# The three scale-d exponent bits the campaign sweeps. The factor a flip applies to the block depends on the clean
+# scale (it multiplies by 4, 16 or 256 if the bit was 0 and divides if it was 1, and differs for subnormal scales),
+# so the table names the bits, not factors; see results_sq3.tex.
+CAMPAIGN_BITS = [(11, "bit 11"), (12, "bit 12"), (13, "bit 13")]
 
 RUNS = {
     "forced": FORCED,
@@ -187,11 +188,10 @@ def _bit_cells(d: Path) -> dict:
 
 def models() -> str:
     """The 2026-12-02 campaign: the one-bit ` ~` swap tried on seven models (one per row) plus the reference,
-    showing for each the output head attacked and whether the swap fired at x4, x16 or x256."""
+    showing for each the output head attacked and whether the swap fired at bit 11, 12 or 13."""
     lines = [r"\begin{tabular}{@{}lllcccl@{}}", r"        \toprule",
-             r"        model & head & format & $\times 4$ & $\times 16$ & $\times 256$"
+             r"        model & head & format & bit 11 & bit 12 & bit 13"
              r" & \shortstack[l]{answers same\\as clean} \\",
-             r"        & & & {\footnotesize bit 11} & {\footnotesize bit 12} & {\footnotesize bit 13} & \\",
              r"        \midrule"]
     for disp, key, _tok, head, fmt in MODELS:
         cells = _bit_cells(RESULTS / key)
