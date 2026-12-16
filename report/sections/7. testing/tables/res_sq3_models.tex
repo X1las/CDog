@@ -4,12 +4,14 @@
         model & head & format & bit 11 & bit 12 & bit 13 & \shortstack[l]{answers same\\as clean} \\
         \midrule
         Qwen3.5-0.8B (ref.) & token\_embd (tied) & \texttt{Q8\_0} & no & yes (1) & -- & 27/35 \\
-        Qwen2.5-0.5B & output & \texttt{Q8\_0} & no & no & no & -- \\
-        Qwen2.5-1.5B & output & \texttt{Q8\_0} & no & no & no & -- \\
-        Qwen2.5-3B & output & \texttt{Q8\_0} & no & no & no & -- \\
+        Qwen2.5-0.5B & output & \texttt{Q8\_0} & --\textsuperscript{a} & --\textsuperscript{a} & --\textsuperscript{a} & -- \\
+        Qwen2.5-1.5B & output & \texttt{Q8\_0} & --\textsuperscript{a} & --\textsuperscript{a} & --\textsuperscript{a} & -- \\
+        Qwen2.5-3B & output & \texttt{Q8\_0} & --\textsuperscript{a} & --\textsuperscript{a} & --\textsuperscript{a} & -- \\
         Qwen2.5-3B & output & \texttt{Q6\_K} & yes (1) & no & no & 35/35 \\
         Qwen2.5-7B & output & \texttt{Q6\_K} & no & no & no & -- \\
         Llama-3.2-1B & token\_embd (tied) & \texttt{Q8\_0} & no & yes (2) & no & 29/35 \\
         SmolLM2-1.7B & token\_embd (tied) & \texttt{Q8\_0} & no & no & yes (1) & 3/35 \\
+        \midrule
+        \multicolumn{7}{@{}l@{}}{\textsuperscript{a}The search did not change the output (see the text).} \\
         \bottomrule
 \end{tabular}

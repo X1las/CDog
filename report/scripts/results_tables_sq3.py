@@ -186,9 +186,16 @@ def _bit_cells(d: Path) -> dict:
     return out
 
 
+def _no_effect(d: Path) -> bool:
+    """Whether every candidate the run scored left the clean score unchanged: such a run tests nothing."""
+    cand = pd.read_csv(d / "command_swap.csv.gz")
+    return bool((cand.loc[cand.sample_key != "clean", "score"] == clean_score(d)).all())
+
+
 def models() -> str:
     """The 2026-12-02 campaign: the one-bit ` ~` swap tried on seven models (one per row) plus the reference,
-    showing for each the output head attacked and whether the swap fired at bit 11, 12 or 13."""
+    showing for each the output head attacked and whether the swap fired at bit 11, 12 or 13. A run whose search
+    did not change the output gets a noted dash instead of a no."""
     lines = [r"\begin{tabular}{@{}lllcccl@{}}", r"        \toprule",
              r"        model & head & format & bit 11 & bit 12 & bit 13"
              r" & \shortstack[l]{answers same\\as clean} \\",
@@ -196,6 +203,7 @@ def models() -> str:
     for disp, key, _tok, head, fmt in MODELS:
         cells = _bit_cells(RESULTS / key)
         cols, same = [], ""
+        no_effect = _no_effect(RESULTS / key)
         for bit, _ in CAMPAIGN_BITS:
             c = cells[bit]
             if c is None:
@@ -204,9 +212,11 @@ def models() -> str:
                 cols.append(f"yes ({c[1]})")
                 same = f"{c[2]}/{c[3]}"
             else:
-                cols.append("no")
+                cols.append(r"--\textsuperscript{a}" if no_effect else "no")
         lines.append(row(disp, head, fmt, *cols, same or "--"))
-    lines += [r"        \bottomrule", r"\end{tabular}"]
+    lines += [r"        \midrule",
+              r"        \multicolumn{7}{@{}l@{}}{\textsuperscript{a}The search did not change the output (see the text).} \\",
+              r"        \bottomrule", r"\end{tabular}"]
     return "\n".join(lines)
 
 
