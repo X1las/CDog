@@ -7,9 +7,10 @@ Use this guide for report prose and knowledge-base articles. Keep the writing di
 ## Prose
 
 - Use direct sentences and split them when they carry too many separate claims.
-- In the bit-flip attack section, prefer longer, connected sentences. Develop a short standalone point or use it to lead into the next sentence, without adding filler or sacrificing clarity.
-- Do not use semicolons in prose. Use a period, a comma with a conjunction, or rewrite the sentence.
-- Do not use em dashes. Use a period, comma, colon, or parentheses instead.
+- Avoid short standalone paragraphs or sentences when they can be integrated into the following paragraph. Use a concise point as the opening of a longer paragraph, without adding filler or sacrificing clarity.
+- Refer to subsections in prose as sections, such as "the following sections".
+- Do not use semicolons or colons in prose. Use a period, a comma with a conjunction, or rewrite the sentence. Reserve colons for direct quotations.
+- Do not use em dashes. Use a period, comma, or parentheses instead.
 - Prefer precise verbs and plain language. Define specialist terms on first use.
 - Spell out an abbreviation at its first mention in prose, followed by the abbreviation in parentheses, then use the shortened form where appropriate. For example, use "bit-flip attack (BFA)" and "dynamic random-access memory (DRAM)".
 - For the bit-flip attack section, use the full name without its abbreviation in the title and introduce the abbreviation in the opening prose.
