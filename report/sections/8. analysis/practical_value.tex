@@ -1,6 +1,4 @@
 \subsection{Practical Value}
 \label{PracticalValue}
 
-The experiments show why model integrity matters even when a model's general behaviour appears mostly unchanged. In the cross-model command search, one Qwen2.5-3B Q4\_K\_M configuration produced the targeted command change while all 35 answers in the measured wide bank remained textually identical to the clean model's answers (Section~\ref{ResultsSQ3Models}). In contrast, the forced-word result changed four of five answers in the short bank and produced repetitive output (Section~\ref{ResultsSQ3Forced}). These outcomes show that collateral effects vary by search, model and test set. Passing a small behavioural check cannot rule out a targeted change, while producing a targeted answer does not by itself show that the change is subtle.
-
-The practical value of this work is therefore evidence about model sensitivity and a basis for designing threat-specific integrity tests. It does not demonstrate a working runtime watchdog or establish its detection rate, overhead or recovery effectiveness. Those claims require separate evaluation. The results should inform where defenses need to be tested, rather than be presented as evidence that a particular defense already works.
+These experiments provide evidence about model sensitivity and a basis for threat-specific integrity tests. A small behavioural canary set may miss an input-specific change, while a successful targeted answer alone does not establish that collateral effects are limited.
