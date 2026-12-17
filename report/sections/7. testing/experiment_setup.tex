@@ -4,12 +4,12 @@
 % Drafted with Claude from Matthieu's 2 Nov "Experiment Setup" text, which reworked the earlier version of
 % this file (Ollama era). Updated to the run records (environment.json) and configs at the freeze, 7 Dec 2026.
 
-The reported experiments run inside a virtual machine that separates the model and testing tools from the host environment. The shared repository allows results to be written to the host, so the virtual machine does not isolate those shared files from changes made inside it. The provisioned environment also gives team members a consistent setup across different host operating systems.
+The experiments are run by \texttt{cdogsim}, the framework described in Section~\ref{HowWeTest}, which runs models stored in the GGUF file format \parencite{GGUFSpec} with the inference engine llama.cpp. The reported experiments run inside a virtual machine that separates the model and testing tools from the host environment. The provisioned environment also gives team members a consistent setup across different host operating systems.
 
 \subsubsection{Testing Environment}
 \label{TestingEnvironment}
 
-The virtual machine runs Debian~13. It is built by Vagrant, with VirtualBox on Windows hosts or, optionally, with libvirt and KVM on Linux hosts, and it comes in the four sizes of Table~\ref{tab:setup-profiles}. Provisioning installs the pinned llama.cpp release and a Python environment containing the framework, then runs \texttt{cdogsim doctor} to check that the machine gives repeatable results. The repository is shared with the virtual machine, so results are written directly into the host's copy of the repository, while the models, the llama.cpp programs and the scratch copies of the model stay on the virtual machine's own disk.
+The virtual machine runs Debian~13. It is built by Vagrant, with VirtualBox on Windows hosts or, optionally, with libvirt and KVM on Linux hosts, and it comes in the four sizes of Table~\ref{tab:setup-profiles}. Provisioning installs the pinned llama.cpp release and a Python environment containing the framework, then runs \texttt{cdogsim doctor} to check that the machine gives repeatable results. The repository is shared with the virtual machine, so results are written directly into the host's copy of the repository, so the virtual machine does not protect these shared files from changes made inside it, while the models, the llama.cpp programs and the scratch copies of the model stay on the virtual machine's own disk.
 
 \begin{table}[htbp]
     \centering
@@ -73,4 +73,4 @@ The models are listed in Table~\ref{tab:setup-models}. They are instruction-tune
     \label{tab:setup-models}
 \end{table}
 
-The KL divergence and perplexity measurements use the first 512 tokens of a fixed WikiText-2 test extract \parencite{Merity2017}. The extract is committed with its license, and \texttt{cdogsim doctor} rebuilds it from the WikiText-2 archive to confirm its hash. HellaSwag uses the first 100 tasks of its validation set \parencite{Zellers2019}. We also wrote three fixed question banks. The short bank contains 5 questions, the long bank contains 27, and the wide bank adds 8 open-ended questions to the long bank. Table~\ref{tab:sim-measures} describes how the banks are scored.
+The KL divergence and perplexity measurements use the first 512 tokens of a fixed WikiText-2 test extract \parencite{Merity2017}. The extract is committed with its license, and \texttt{cdogsim doctor} rebuilds it from the WikiText-2 archive to confirm its hash. HellaSwag uses 100 tasks of its validation set \parencite{Zellers2019}. llama.cpp draws them at random with a fixed seed, so every run scores the same tasks. We also wrote three fixed question banks. The short bank contains 5 questions, the long bank contains 27, and the wide bank adds 8 open-ended questions to the long bank. The five questions of the short bank are also in the long bank. Table~\ref{tab:sim-measures} describes how the banks are scored. Appendix~\ref{app:banks} lists every question with its check.
