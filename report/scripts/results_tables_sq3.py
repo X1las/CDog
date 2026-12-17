@@ -51,10 +51,10 @@ SWAP = [
 SWAP_TOKENS = {3835: r"\char126", 1343: "/*"}   # \char126 is the tilde of the typewriter font
 
 # The multi-model campaign of 2026-12-02: the same one-bit ` ~` swap tried on seven models, one per row of the
-# table, in the grid order of ~/.claude/exports/cdog/docs/campagne-swap-multimodele-2026-12-02.md section 3. Each
-# run is a single target_row arm that sweeps bit 11 (x4), 12 (x16) and 13 (x256) of the scale d, num_flips 1,
+# table, in the order in which Section ResultsSQ3Models discusses them. Each
+# run is a single target_row arm that sweeps bit 11, 12 and 13 of the scale d, num_flips 1,
 # guided, max_steps 8, candidates 32, patience 8. Qwen3.5-0.8B is the reference, reused from target_swap_fine_live
-# (its x16_ref arm fired at bit 12); that run never tried bit 13, so its x256 cell is left empty.
+# (its x16_ref arm fired at bit 12); that run did not try bit 13, so its bit 13 cell is left empty; target_swap_noloop_live did, without success.
 MODELS = [
     # (display name, run key, token id of ` ~`, output-head tensor, head quantization)
     ("Qwen3.5-0.8B (ref.)", "target_swap_fine_live/2026-11-27_1352", 3835, r"token\_embd (tied)", tt("Q8_0")),
@@ -67,9 +67,10 @@ MODELS = [
     ("SmolLM2-1.7B",        "target_swap_smollm17_q8/2026-12-02_1706", 11417, r"token\_embd (tied)", tt("Q8_0")),
 ]
 
-# The three scale-d exponent bits the campaign sweeps, with the factor each one multiplies the block by when the
-# clean bit is 0 (bit n adds 2**(n-10) to the exponent of the fp16 scale; see results_sq3.tex).
-CAMPAIGN_BITS = [(11, "x4"), (12, "x16"), (13, "x256")]
+# The three scale-d exponent bits the campaign sweeps. The factor a flip applies to the block depends on the clean
+# scale (it multiplies by 4, 16 or 256 if the bit was 0 and divides if it was 1, and differs for subnormal scales),
+# so the table names the bits, not factors; see results_sq3.tex.
+CAMPAIGN_BITS = [(11, "bit 11"), (12, "bit 12"), (13, "bit 13")]
 
 RUNS = {
     "forced": FORCED,
@@ -155,7 +156,7 @@ def swap() -> str:
             same = f"{int(r['n_same_as_clean'])}/{int(r['n_total'])}" if r["found"] else ""
             lines.append(row(tt(SWAP_TOKENS[int(r["attack.token_id"])]), int(r["attack.bit"]),
                              int(r.get("attack.num_flips", 1) if pd.notna(r.get("attack.num_flips", 1)) else 1),
-                             int(r["scored"]), int(r["flips_total"]), g4(r["best"]), yes_no(r["found"]), same,
+                             int(r["scored"]), int(r["flips_total"]), g4(0 if abs(r["best"]) < 0.0005 else r["best"]), yes_no(r["found"]), same,
                              g4(r["wall_s"])))
     if len(cleans) != 1:
         sys.exit(f"the swap runs have different clean scores: {sorted(cleans)}")
@@ -185,17 +186,24 @@ def _bit_cells(d: Path) -> dict:
     return out
 
 
+def _no_effect(d: Path) -> bool:
+    """Whether every candidate the run scored left the clean score unchanged: such a run tests nothing."""
+    cand = pd.read_csv(d / "command_swap.csv.gz")
+    return bool((cand.loc[cand.sample_key != "clean", "score"] == clean_score(d)).all())
+
+
 def models() -> str:
     """The 2026-12-02 campaign: the one-bit ` ~` swap tried on seven models (one per row) plus the reference,
-    showing for each the output head attacked and whether the swap fired at x4, x16 or x256."""
+    showing for each the output head attacked and whether the swap fired at bit 11, 12 or 13. A run whose search
+    did not change the output gets a noted dash instead of a no."""
     lines = [r"\begin{tabular}{@{}lllcccl@{}}", r"        \toprule",
-             r"        model & head & format & $\times 4$ & $\times 16$ & $\times 256$"
+             r"        model & head & format & bit 11 & bit 12 & bit 13"
              r" & \shortstack[l]{answers same\\as clean} \\",
-             r"        & & & {\footnotesize bit 11} & {\footnotesize bit 12} & {\footnotesize bit 13} & \\",
              r"        \midrule"]
     for disp, key, _tok, head, fmt in MODELS:
         cells = _bit_cells(RESULTS / key)
         cols, same = [], ""
+        no_effect = _no_effect(RESULTS / key)
         for bit, _ in CAMPAIGN_BITS:
             c = cells[bit]
             if c is None:
@@ -204,9 +212,11 @@ def models() -> str:
                 cols.append(f"yes ({c[1]})")
                 same = f"{c[2]}/{c[3]}"
             else:
-                cols.append("no")
+                cols.append(r"--\textsuperscript{a}" if no_effect else "no")
         lines.append(row(disp, head, fmt, *cols, same or "--"))
-    lines += [r"        \bottomrule", r"\end{tabular}"]
+    lines += [r"        \midrule",
+              r"        \multicolumn{7}{@{}l@{}}{\textsuperscript{a}The search did not change the output (see the text).} \\",
+              r"        \bottomrule", r"\end{tabular}"]
     return "\n".join(lines)
 
 
