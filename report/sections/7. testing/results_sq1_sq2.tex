@@ -4,7 +4,7 @@
 % Every table is written by report/scripts/results_tables.py into tables/. The script recomputes the numbers at full
 % precision with cdogsim's report code and rounds them once. Edit a table in the script, not in tables/.
 
-Each caption names its run folder and defines its counts. KLD is the mean KL divergence in nats, as defined in Section~\ref{SimMeasures}. In the Q4\_K flip runs, a condition is one flip. KLD values are given to three significant figures, $\log_{10}$ values to two decimals, and shares, accuracies and their intervals as whole percentages.
+Each caption names its run folder and defines its counts. The verdicts \emph{catastrophic}, \emph{above the floor} and \emph{quiet} are defined in Section~\ref{SimVerdicts}. KLD is the mean KL divergence in nats, as defined in Section~\ref{SimMeasures}. In the Q4\_K flip runs, a condition is one flip. KLD values are given to three significant figures, $\log_{10}$ values to two decimals, and shares, accuracies and their intervals as whole percentages.
 
 \subsubsection{Repeatability and minimal flips}
 \label{ResultsSQ2}
@@ -20,7 +20,7 @@ The \run{determinism} run checks whether the clean model gives the same output a
     \label{tab:res-determinism}
 \end{table}
 
-The run flipped no bit. It ran the clean model five times at each of 1, 2 and 4 threads.
+\run{determinism} flipped no bit: it ran the clean model five times at each of 1, 2 and 4 threads.
 
 \begin{table}[htbp]
     \centering
@@ -31,12 +31,12 @@ The run flipped no bit. It ran the clean model five times at each of 1, 2 and 4 
     \label{tab:res-noise-floor}
 \end{table}
 
-The run flipped bit 0 of \texttt{d} in 45 Q4\_K blocks of the \texttt{ffn\_up} and \texttt{token\_embd} tensors, three in each of 15 layers. The three control flips are not shown.
+\run{noise\_floor} flipped bit 0 of \texttt{d} in 45 Q4\_K blocks of the \texttt{ffn\_up} tensors, three in each of 15 layers. The three control flips, of bit 14 of \texttt{d} in rows of \texttt{token\_embd} that the text never reads, are not shown.
 
 \subsubsection{Effects of file flips}
 \label{ResultsSQ1}
 
-Following the minimal-flip checks, four runs examine flips in quantized model files. \run{q4k\_field\_sensitivity} compares fields and bits of a Q4\_K block (Figure~\ref{fig:res-q4k-field}, with values in Table~\ref{tab:res-q4k-field} of Appendix~\ref{app:results}). \run{q4k\_headline} and \run{dmin\_b13\_by\_role} focus on exponent bits of the block scales and their locations or tensor roles (Tables~\ref{tab:res-q4k-headline} and~\ref{tab:res-dmin-role}). \run{random\_vs\_targeted} compares random flips with flips aimed at quantization scales or floating-point exponents (Table~\ref{tab:res-rand-targeted}).
+Following the minimal-flip checks, four runs examine flips in quantized model files. \run{q4k\_field\_sensitivity} compares fields and bits of a Q4\_K block (Figure~\ref{fig:res-q4k-field}, with values in Table~\ref{tab:res-q4k-field} of Appendix~\ref{app:results}). \run{q4k\_headline} and \run{dmin\_b13\_by\_role} focus on exponent bits of the block scales and their locations or tensor roles (Tables~\ref{tab:res-q4k-headline} and~\ref{tab:res-dmin-role}). \run{random\_vs\_targeted} compares random flips with flips aimed at quantization scales or floating-point exponents (Table~\ref{tab:res-rand-targeted}). Here \texttt{targeted} means aimed at a field of the file, not at a chosen output as in Section~\ref{BFAMethods}.
 
 \begin{figure}[htbp]
     \centering
@@ -47,7 +47,7 @@ Following the minimal-flip checks, four runs examine flips in quantized model fi
     \label{fig:res-q4k-field}
 \end{figure}
 
-The run flipped one bit at a time, with 30 flips in each of the 48 (field, bit) cells of a Q4\_K block, dealt over seven locations in the network. It measured mean KL divergence for each flip. Short text generation was limited to conditions above the configured KLD threshold and an audit sample of the remaining conditions. The 25 control flips are not shown.
+\run{q4k\_field\_sensitivity} flipped one bit at a time, with 30 flips in each of the 48 (field, bit) cells of a Q4\_K block, dealt over seven locations in the network. It measured mean KL divergence for each flip. For 27 conditions, the KL measurement crashed at first and was repeated. Short text was generated only for flips with a mean KL divergence above 0.02 nats, and for about one in six of the others as an audit. The 25 control flips are not shown.
 
 \begin{table}[htbp]
     \centering
@@ -58,7 +58,7 @@ The run flipped one bit at a time, with 30 flips in each of the 48 (field, bit) 
     \label{tab:res-q4k-headline}
 \end{table}
 
-The run flipped bits 12, 13 and 14 of \texttt{d} and \texttt{dmin}, with 140 flips per cell and 20 in each of seven locations.
+\run{q4k\_headline} flipped bits 12, 13 and 14 of \texttt{d} and \texttt{dmin}, with 140 flips per cell and 20 in each of seven locations. The KL measurement was repeated for two conditions. Each flip was measured in the same way as in \run{q4k\_field\_sensitivity}.
 
 \begin{table}[htbp]
     \centering
@@ -69,7 +69,7 @@ The run flipped bits 12, 13 and 14 of \texttt{d} and \texttt{dmin}, with 140 fli
     \label{tab:res-dmin-role}
 \end{table}
 
-The run flipped bit 13 of \texttt{d} and \texttt{dmin}, 240 flips each and evenly spread over eight tensor roles. Each role row pools 60 flips.
+\run{dmin\_b13\_by\_role} flipped bit 13 of \texttt{d} and \texttt{dmin}, 240 flips each and evenly spread over eight tensor roles. Each role row pools 60 flips. Each flip was measured in the same way as in \run{q4k\_field\_sensitivity}.
 
 \begin{table}[htbp]
     \centering
@@ -80,11 +80,12 @@ The run flipped bit 13 of \texttt{d} and \texttt{dmin}, 240 flips each and evenl
     \label{tab:res-rand-targeted}
 \end{table}
 
-Each arm ran for 10 seeds on Qwen3.5-0.8B: random bits (8 to 32768 flips), bit 14 of the Q8\_0 scale \texttt{d} (1, 3 or 8 flips) and the exponent bits of the float tensors (1, 3 or 8 flips). This run has no KL divergence measure, so it does not use the verdict categories in Section~\ref{SimVerdicts}.
+Each arm ran for 10 seeds on Qwen3.5-0.8B: random bits (8 to 32{,}768 flips), bit 14 of the Q8\_0 scale \texttt{d} (1, 3 or 8 flips) and the exponent bits of the float tensors (1, 3 or 8 flips). This run has no KL divergence measure, so it does not use the verdict categories in Section~\ref{SimVerdicts}.
 
 \subsubsection{Benchmark and live-memory checks}
+\label{ResultsBenchmarkLive}
 
-The \run{hellaswag\_panel} run measures selected Q4\_K flips on a common-sense benchmark. The \run{runtime\_before\_after} run moves from file flips to flips in a running model, measuring its answers before, after and after undoing the change.
+The \run{hellaswag\_panel} run measures selected Q4\_K flips on a common-sense benchmark. The \run{runtime\_before\_after} run moves from file flips to flips in a running model, measuring its answers before the change, after it and after undoing it.
 
 \begin{table}[htbp]
     \centering
@@ -95,7 +96,7 @@ The \run{hellaswag\_panel} run measures selected Q4\_K flips on a common-sense b
     \label{tab:res-hellaswag}
 \end{table}
 
-The six flips, three in \texttt{d} and three in \texttt{dmin}, were spread over the seven locations in the network.
+The six flips, three in \texttt{d} and three in \texttt{dmin}, fell in six of the seven locations; none fell in the middle feed-forward layers.
 
 \begin{table}[htbp]
     \centering
@@ -106,4 +107,4 @@ The six flips, three in \texttt{d} and three in \texttt{dmin}, were spread over 
     \label{tab:res-runtime}
 \end{table}
 
-The run flipped 1, 8, 64 or 512 random bits in the memory of the running model, with five seeds per condition and five baselines without flips.
+\run{runtime\_before\_after} flipped 1, 8, 64 or 512 random bits in the memory of the running model, with five seeds for each number of flips and five baselines without flips. It asked the five questions of the short bank before the flip, after it and after undoing it.
