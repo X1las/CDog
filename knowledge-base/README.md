@@ -6,7 +6,7 @@ Last compiled: 2026-12-14. Scope: result files present in this checkout, not a c
 
 | Test type | Results and interpretation |
 |---|---|
-| Shared guidance | [Evidence rules, metrics, analysis hypotheses and lookup workflow](interpretation.md) |
+| Shared guidance | [Evidence rules, metrics, analysis and discussion hypotheses, and lookup workflow](interpretation.md) |
 | Writing | [Prose style and citation conventions](writing-style.md) |
 | Harness validation | [Baselines, determinism, noise floor and smoke tests](baselines.md) |
 | Q4_K sensitivity | [Field, bit, location and tensor-role tests](q4k-sensitivity.md) |
@@ -22,7 +22,8 @@ Read [interpretation.md](interpretation.md) before comparing results across test
 
 ## Report editing guidance
 
-- [Methodology, BFA, testing and analysis section boundaries](report-methodology-structure.md) records the user's requested research framing, current report organization, and open consistency items for future edits.
+- [Methodology, BFA, testing, analysis and discussion section boundaries](report-methodology-structure.md) records the user's requested research framing and current report organization for future edits.
+- [Critical review notes for the Discussion](discussion-review-criteria.md) records reusable review criteria and dated comments on the draft's argument, evidence boundaries, success criteria, repetition and priorities for revision.
 
 ## Paper notes
 
