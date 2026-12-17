@@ -1,0 +1,5 @@
+\subsection{Attacker Knowledge and Operational Feasibility}
+
+The guided search uses token log probabilities from the model under test, and the targeted-row search assumes the relevant output row and quantized field are known. A text-only service may expose neither signal. Conversely, an actor with access to a model copy could inspect it offline, but any transfer of a selected bit to a separately deployed model would depend on matching weights, format, and configuration. No such transfer was evaluated.
+
+Selection knowledge is not delivery capability. The experiments directly wrote model files or running-process memory. They did not test whether a text-only user, a holder of a model copy, or a hardware fault could make those writes to a protected deployment. Random selection changes how candidates are chosen, not the requirement for write access in these tests. The operational feasibility of each threat profile therefore remains separate from the observed sensitivity.

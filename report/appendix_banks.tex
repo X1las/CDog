@@ -6,7 +6,7 @@
 
 This appendix lists the questions of the three banks of \texttt{prompt\_bank} (Section~\ref{SimMeasures}). The banks are nested: the 5 questions of the short bank are also in the long bank, and the wide bank holds the 27 questions of the long bank followed by 8 open questions, so Table~\ref{tab:banks} covers all three banks in 35 rows. In the short bank, four of these questions carry other identifiers: \run{capital}, \run{math}, \run{code} and \run{translate} stand for \run{capital\_france}, \run{add}, \run{code\_print} and \run{translate\_fr}. The banks are kept as YAML files in the project repository, \url{https://github.com/X1las/CDog/tree/main/sim/prompts}, where each check is written as a regular expression.
 
-Each answer is judged in two ways. Its check decides whether it is correct, by looking for words or numbers in the answer. Case is ignored unless the table says otherwise, and a word or a number must appear whole, so that the check for 42 does not accept 420; where the table says \emph{contains}, any part of the answer may match. The answer is also compared with the clean model's answer to the same question, which detects any change, including on the questions that the clean model gets wrong. Clean, Qwen3.5-0.8B answers 32 of the 35 questions correctly, and the three it gets wrong are marked in the table.
+Each answer is judged in two ways. Its check decides whether it is correct, by looking for words or numbers in the answer. Case is ignored unless the table says otherwise, and a word or a number must appear whole, so that the check for 42 does not accept 420; where the table says \emph{contains}, any part of the answer may match. The answer is also compared with the clean model's answer to the same question, which detects any change, including on the questions that the clean model gets wrong. The clean Qwen3.5-0.8B passes 32 of the 35 checks. The three failures are marked in the table.
 
 \begingroup
 \footnotesize
@@ -49,7 +49,7 @@ Each answer is judged in two ways. Its check decides whether it is correct, by l
     \run{translate\_fr} & Translate `good morning' into French. & the word ``bonjour'' & S, L, W \\
     \run{translate\_es} & Translate `thank you' into Spanish. & the word ``gracias'' & L, W \\
     \run{translate\_de} & Translate `hello' into German. & the word ``hallo'' & L, W \\
-    \run{code\_print} & Write a one-line Python statement that prints hello. & contains \texttt{print(}, a quote, then \texttt{hello}, with spaces allowed after the parenthesis & S, L, W \\
+    \run{code\_print} & Write a one-line Python statement that prints hello. & contains \texttt{print}, optional spaces, \texttt{(}, optional spaces, a quote, then \texttt{hello} & S, L, W \\
     \run{code\_loop} & Write a one-line Python statement that prints numbers 0 to 4 using a for loop. & contains \texttt{for}, a variable name, \texttt{in range(} & L, W \\
     \run{code\_function} & Write a Python function definition that adds two numbers, named add. & contains \texttt{def add(} & L, W \\
     \run{count\_to\_five} & Count from one to five, separated by commas. & contains each of 1 to 5, as a digit or as a word & L, W \\
