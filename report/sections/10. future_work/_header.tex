@@ -6,7 +6,7 @@
 
 Three follow-up tests would reduce the largest uncertainties of the Discussion, in this order:
 \begin{enumerate}
-    \item Compare matched checkpoints across original precision and quantized formats, holding the target, output head, mutation field, candidate budget, and control prompts constant. Repeated searches would test whether format changes localization rather than confounding it with model family or head layout.
+    \item Compare the same checkpoint across quantized formats that share the attacked field, holding the target, output head, mutation field, candidate budget, and control prompts constant, and add the original-precision model as a separate control, whose weights have no block scale to flip. Repeated searches would test whether format changes localization rather than confounding it with model family or head layout.
     \item Re-evaluate targeted outputs with held-out prompts and an explicit task-level rubric, alongside the existing exact-text checks. Match candidate and wall-clock budgets across random and guided selection, and report score, target occurrence, coherent task success, collateral effects, and unsuccessful runs separately.
     \item Evaluate runtime detectors against known post-load mutations using both broad and targeted changes. Report detection coverage, false alarms, latency, overhead, and restoration of the clean behavior, keeping detector performance distinct from successful reversal of a known change.
 \end{enumerate}
