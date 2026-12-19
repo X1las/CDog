@@ -10,8 +10,7 @@ Identifying what constitutes a harmful alteration, what angles of attack an adve
 
 With this broad problem area in mind, we attempt to narrow it down, and propose the following research question:
 
-How can bit flips be produced and detected in local AI models at runtime, how might an AI-enabled adversary use them to alter model behaviour, and what methods can mitigate or reverse the resulting changes?
-% How can we build a Watchdog to detect alterations to a local \model{} model, and how can we restore it to a previous state if it has been altered?
+How can bit flips be produced and detected in local AI models at runtime, how might an AI-enabled adversary use them to alter model behavior, and what methods can mitigate or reverse the resulting changes?
 
 \subsubsection{Sub Questions}
 \label{sub_questions}
@@ -20,13 +19,10 @@ So to answer the research question, we can break it down into the following sub-
 
 \begin{itemize}
     \item How do BFAs work, and does the process differ when executed on AI models, and if so how?
-    \item How does bitflip detection work in practice, and is it measurable on local models at runtime?
-    \item What could an adversarial AI model use bitflips for, what are the potential attack vectors and ramifications?
-    \item What are the current methods of mitigating or reversing bitflips in local AI models, and how might they perform against adversarial AI attacks?
+    \item How does bit-flip detection work in practice, and is it measurable on local models at runtime?
+    \item What could an adversarial AI model use bit flips for, what are the potential attack vectors and ramifications?
+    \item What are the current methods of mitigating or reversing bit flips in local AI models, and how might they perform against adversarial AI attacks?
 
-%    \item What are the current methods of detecting changes in a local \model{} models? How can it be measured?
-%    \item How can we restore the state of a local \model{} model to a previous state if it has been altered?
-%    \item What are the current methods to actually alter a local \model{} model?
-%    \item How does a Watchdog system work, and how can it be implemented to protect local \model{} models?
-%    \item How does \model{} work, and how does it store its state?
 \end{itemize}
+
+We refer to these sub-questions as SQ1 to SQ4, in this order.
