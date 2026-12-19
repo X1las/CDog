@@ -1,0 +1,8 @@
+\subsection{End-to-End Threat and Transfer Experiments}
+\label{FutureThreatExperiments}
+
+Candidate search should be separated from the corruption mechanism in future experiments. One programme should test whether a surrogate copy of a model can guide a selection that transfers to a separate deployment checkpoint. The study should vary surrogate similarity, format, query access and information budget. Random selection, the current score-guided method and a comparable domain-specific selector should use matched budgets. Success should be measured for both the target and held-out prompts.
+
+The resulting threat model should also test whether the required write access is obtainable in realistic storage, service and memory paths. The software injection experiments establish effects after direct mutation, but they do not establish permission access or exposure in a deployed system. Separate trials should cover model artifacts, process memory and the load boundary. Where relevant, they should distinguish an authenticated update, a file write, a privileged memory write and a hardware fault. Physical-fault claims should require a hardware mechanism that produces the selected bit change rather than relying on the software injection framework.
+
+The interaction of AI-assisted selection and attacker knowledge deserves a separate study. Future work should give an AI selector only preregistered information and a fixed candidate budget. A useful comparison will include a random baseline and a non-AI search method. It will report target success, collateral effects and the cost of ranking candidates. Any ranking improvement will not imply that a service allows the information access or writes required to use the result.

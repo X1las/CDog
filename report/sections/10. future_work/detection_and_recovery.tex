@@ -1,0 +1,10 @@
+\subsection{Runtime Detection and Recovery}
+\label{FutureDetectors}
+
+The planned runtime watchdog and detector comparison should be completed with explicitly named attack paths. Injected mutations should include representative exponent, scale, packed-weight and high-collision locations after model loading. A clean run should be repeated under the same prompt bank and thread settings. Detection coverage, false-negative types, false alarms, detection latency, inference overhead and memory-traffic overhead should be measured as separate outcomes.
+
+Hash, probe and range-based methods should be evaluated against different failure stages. A hash or authenticated artifact check can identify or prevent loading altered data, while a runtime probe or range check may detect a subset of post-load corruption \parencite{LMFix2025,WeightSentry2026}. An adaptive experiment should test whether an attacker aware of the monitored values can reduce detector effectiveness. The evaluated probes and hashes should use a fixed policy and available clean reference data, rather than treating every anomaly as an exact corruption location.
+
+Recovery should be tested after unknown, rather than only known, mutations. The system should be required to localize corruption, restore or reconstruct affected values, and recover target and held-out behavior. Replacing values from a clean backup, reconstructing them from trusted references and rejecting the artifact are distinct outcomes \parencite{NeuroPots2023,LMFix2025}. Exact recovery should be reported only when the restored values or behavior are verified against the clean state. No integrity check should be described as successful recovery.
+
+Artifact and runtime defenses should be combined in a lifecycle evaluation. AES-GCM authentication can reject altered ciphertext before inference, but it does not inspect plaintext weights after decryption or changes made to live memory. A complete evaluation should include storage, loading, inference and recovery, with containment and rollback reported separately.

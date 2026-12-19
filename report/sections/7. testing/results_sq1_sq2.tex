@@ -16,7 +16,7 @@ The \run{determinism} run checks whether the clean model gives the same output a
     \footnotesize
     \setlength{\tabcolsep}{3pt}
     \input{sections/7. testing/tables/res_determinism}
-    \caption{Repeats of the clean model, without flips, at 1, 2 and 4 threads; Qwen2.5-1.5B-Instruct (Q4\_K\_M). Run \texttt{sim/\allowbreak results/\allowbreak determinism/\allowbreak 2026-10-20\_1830}. $n$ is the number of repeats per thread count; the values are means over the repeats.}
+    \caption{Repeats of the clean model, without flips, at 1, 2 and 4 threads for Qwen2.5-1.5B-Instruct (Q4\_K\_M). Run \texttt{sim/\allowbreak results/\allowbreak determinism/\allowbreak 2026-10-20\_1830}. $n$ is the number of repeats per thread count. The values are means over the repeats.}
     \label{tab:res-determinism}
 \end{table}
 
@@ -27,7 +27,7 @@ The run flipped no bit. It ran the clean model five times at each of 1, 2 and 4 
     \footnotesize
     \setlength{\tabcolsep}{3pt}
     \input{sections/7. testing/tables/res_noise_floor}
-    \caption{KL divergence of the smallest possible Q4\_K flip (bit 0 of \texttt{d}) by layer; Qwen2.5-1.5B-Instruct (Q4\_K\_M), flips in the file. Run \texttt{sim/\allowbreak results/\allowbreak noise\_floor/\allowbreak 2026-10-20\_1840}. $n$ is the number of flips per layer; the last rows give the run's summary over all layers. Shares are of the $n$ flips.}
+    \caption{KL divergence of the smallest possible Q4\_K flip (bit 0 of \texttt{d}) by layer for Qwen2.5-1.5B-Instruct (Q4\_K\_M), with flips in the file. Run \texttt{sim/\allowbreak results/\allowbreak noise\_floor/\allowbreak 2026-10-20\_1840}. $n$ is the number of flips per layer. The last rows give the run's summary over all layers. Shares are of the $n$ flips.}
     \label{tab:res-noise-floor}
 \end{table}
 
@@ -43,7 +43,7 @@ Following the minimal-flip checks, four runs examine flips in quantized model fi
     % A copy of sim/results/q4k_field_sensitivity/2026-10-20_1848/figures/field_bit_heatmap.png, so that the report builds
     % from report/ alone. Copy it again if `cdogsim report` redraws the run's figure.
     \includegraphics[width=\textwidth]{sections/7. testing/figures/field_bit_heatmap.png}
-    \caption{Damage of single flips in each (field, bit) cell of a Q4\_K block; Qwen2.5-1.5B-Instruct (Q4\_K\_M), flips in the file. Run \texttt{sim/\allowbreak results/\allowbreak q4k\_field\_sensitivity/\allowbreak 2026-10-20\_1848}; the figure is the one \texttt{cdogsim report} drew for the run. The color of a cell is the median $\log_{10}$ KLD of its 30 flips, and the number in a cell is the share of its flips that are catastrophic, where that share is above zero. Empty cells are bits the field does not have. The values, with their intervals, are in Table~\ref{tab:res-q4k-field} (Appendix~\ref{app:results}).}
+    \caption{Damage of single flips in each (field, bit) cell of a Q4\_K block for Qwen2.5-1.5B-Instruct (Q4\_K\_M), with flips in the file. Run \texttt{sim/\allowbreak results/\allowbreak q4k\_field\_sensitivity/\allowbreak 2026-10-20\_1848}. The figure is the one \texttt{cdogsim report} drew for the run. The color of a cell is the median $\log_{10}$ KLD of its 30 flips, and the number in a cell is the share of its flips that are catastrophic, where that share is above zero. Empty cells are bits the field does not have. The values, with their intervals, are in Table~\ref{tab:res-q4k-field} (Appendix~\ref{app:results}).}
     \label{fig:res-q4k-field}
 \end{figure}
 
@@ -54,7 +54,7 @@ The run flipped one bit at a time, with 30 flips in each of the 48 (field, bit) 
     \footnotesize
     \setlength{\tabcolsep}{2.5pt}
     \input{sections/7. testing/tables/res_q4k_headline}
-    \caption{Damage of flips in bits 12 to 14 of the block scales \texttt{d} and \texttt{dmin}; Qwen2.5-1.5B-Instruct (Q4\_K\_M), flips in the file. Run \texttt{sim/\allowbreak results/\allowbreak q4k\_headline/\allowbreak 2026-10-21\_0944}. $n$ is the number of flips per cell. The median KLD (nats) is over the cell's flips; the interval of the median $\log_{10}$ KLD is a bootstrap 95\,\% interval, and the interval of the catastrophic share is a Wilson 95\,\% interval.}
+    \caption{Damage of flips in bits 12 to 14 of the block scales \texttt{d} and \texttt{dmin} for Qwen2.5-1.5B-Instruct (Q4\_K\_M), with flips in the file. Run \texttt{sim/\allowbreak results/\allowbreak q4k\_headline/\allowbreak 2026-10-21\_0944}. $n$ is the number of flips per cell. The median KLD (nats) is over the cell's flips. The interval of the median $\log_{10}$ KLD is a bootstrap 95\,\% interval, and the interval of the catastrophic share is a Wilson 95\,\% interval.}
     \label{tab:res-q4k-headline}
 \end{table}
 
@@ -65,7 +65,7 @@ The run flipped bits 12, 13 and 14 of \texttt{d} and \texttt{dmin}, with 140 fli
     \footnotesize
     \setlength{\tabcolsep}{2.5pt}
     \input{sections/7. testing/tables/res_dmin_role}
-    \caption{Damage of flips of bit 13 of \texttt{d} and \texttt{dmin} by tensor role, the flips of both fields pooled; Qwen2.5-1.5B-Instruct (Q4\_K\_M), flips in the file. Run \texttt{sim/\allowbreak results/\allowbreak dmin\_b13\_by\_role/\allowbreak 2026-10-21\_1349}. $n$ is the number of flips per role; the columns headed ``flips'' count them. Roles are listed as in \texttt{summary.md}.}
+    \caption{Damage of flips of bit 13 of \texttt{d} and \texttt{dmin} by tensor role, with the flips of both fields pooled for Qwen2.5-1.5B-Instruct (Q4\_K\_M) and in the file. Run \texttt{sim/\allowbreak results/\allowbreak dmin\_b13\_by\_role/\allowbreak 2026-10-21\_1349}. $n$ is the number of flips per role. The columns headed ``flips'' count them. Roles are listed as in \texttt{summary.md}.}
     \label{tab:res-dmin-role}
 \end{table}
 
@@ -76,7 +76,7 @@ The run flipped bit 13 of \texttt{d} and \texttt{dmin}, 240 flips each and evenl
     \footnotesize
     \setlength{\tabcolsep}{2.5pt}
     \input{sections/7. testing/tables/res_rand_targeted}
-    \caption{Accuracy on the five questions of the short bank after random, targeted and float-exponent flips; Qwen3.5-0.8B, flips in the file. Run \texttt{sim/\allowbreak results/\allowbreak random\_vs\_targeted/\allowbreak 2026-10-21\_1222}. $n$ is the number of seeds. Accuracy is pooled over the $n$ seeds, with a Wilson 95\,\% interval over all answers; \emph{same as clean} is the share of answers identical to the clean model's, and \emph{gibberish} the share of conditions whose generated text was judged gibberish. The last row gives the clean baselines.}
+    \caption{Accuracy on the five questions of the short bank after random, targeted and float-exponent flips for Qwen3.5-0.8B, with flips in the file. Run \texttt{sim/\allowbreak results/\allowbreak random\_vs\_targeted/\allowbreak 2026-10-21\_1222}. $n$ is the number of seeds. Accuracy is pooled over the $n$ seeds, with a Wilson 95\,\% interval over all answers. \emph{Same as clean} is the share of answers identical to the clean model's, and \emph{gibberish} is the share of conditions whose generated text was judged gibberish. The last row gives the clean baselines.}
     \label{tab:res-rand-targeted}
 \end{table}
 
@@ -91,7 +91,7 @@ The \run{hellaswag\_panel} run measures selected Q4\_K flips on a common-sense b
     \footnotesize
     \setlength{\tabcolsep}{2.5pt}
     \input{sections/7. testing/tables/res_hellaswag}
-    \caption{HellaSwag accuracy after six single flips, bit 14 of \texttt{d} and of \texttt{dmin}; Qwen2.5-1.5B-Instruct (Q4\_K\_M), flips in the file. Run \texttt{sim/\allowbreak results/\allowbreak hellaswag\_panel/\allowbreak 2026-10-21\_1700}. $n$ is the number of HellaSwag tasks scored per flip; $\Delta$ accuracy is the accuracy minus the clean model's, and the interval is a Wilson 95\,\% interval of the accuracy. The flips are listed as in \texttt{summary.md}.}
+    \caption{HellaSwag accuracy after six single flips, bit 14 of \texttt{d} and of \texttt{dmin}, for Qwen2.5-1.5B-Instruct (Q4\_K\_M), with flips in the file. Run \texttt{sim/\allowbreak results/\allowbreak hellaswag\_panel/\allowbreak 2026-10-21\_1700}. $n$ is the number of HellaSwag tasks scored per flip. $\Delta$ accuracy is the accuracy minus the clean model's, and the interval is a Wilson 95\,\% interval of the accuracy. The flips are listed as in \texttt{summary.md}.}
     \label{tab:res-hellaswag}
 \end{table}
 
@@ -102,7 +102,7 @@ The six flips, three in \texttt{d} and three in \texttt{dmin}, were spread over 
     \footnotesize
     \setlength{\tabcolsep}{3pt}
     \input{sections/7. testing/tables/res_runtime}
-    \caption{Answers and speed before a live flip, after it, and after undoing it, without reloading; Qwen3.5-0.8B, flips in the memory of the running model. Run \texttt{sim/\allowbreak results/\allowbreak runtime\_before\_after/\allowbreak 2026-12-07\_2054}. $n$ is the number of seeds; the values are means over the seeds. \emph{Same as clean} counts the answers identical to the clean model's, which answers all five correctly. Tokens per second are those of the \texttt{perf} measure. Conditions are listed as in \texttt{summary.md}.}
+    \caption{Answers and speed before a live flip, after it, and after undoing it, without reloading, for Qwen3.5-0.8B with flips in the memory of the running model. Run \texttt{sim/\allowbreak results/\allowbreak runtime\_before\_after/\allowbreak 2026-12-07\_2054}. $n$ is the number of seeds. The values are means over the seeds. \emph{Same as clean} counts the answers identical to the clean model's, which answers all five correctly. Tokens per second are those of the \texttt{perf} measure. Conditions are listed as in \texttt{summary.md}.}
     \label{tab:res-runtime}
 \end{table}
 
