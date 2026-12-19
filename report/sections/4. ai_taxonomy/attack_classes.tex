@@ -1,16 +1,16 @@
 \subsection{How Attacks on AI Are Classified}
 \label{TaxonomyClasses}
 
-NIST classifies attacks on predictive AI along four dimensions: the stage of learning at which the attack is mounted, the attacker's objective, the attacker's capabilities and the attacker's knowledge \parencite[pp.~4--5]{NIST2025AML}. Its taxonomy of generative AI, which covers language models such as the ones used in this report, keeps the same dimensions and adds attacks specific to such models \parencite[pp.~34--35]{NIST2025AML}.
+NIST classifies attacks on predictive AI along four dimensions. These are the stage of learning at which the attack is mounted, the attacker's objective, the attacker's capabilities and the attacker's knowledge \parencite[pp.~4--5]{NIST2025AML}. Its taxonomy of generative AI, which covers language models such as the ones used in this report, keeps the same dimensions and adds attacks specific to such models \parencite[pp.~34--35]{NIST2025AML}.
 
 \begin{description}
-    \item[Stage.] Training-time attacks act while the model learns its parameters; deployment-time attacks act once the trained model has been deployed for use \parencite[pp.~5, 108, 113]{NIST2025AML}.
-    \item[Objective.] An \emph{availability breakdown} disrupts the service that the model gives its users, for instance by degrading its accuracy on all inputs; an \emph{integrity violation} forces the model to misperform and produce output that serves the attacker; a \emph{privacy compromise} leaks information about the model or its training data \parencite[pp.~6--7, 19, 39--40]{NIST2025AML}. For generative AI, NIST adds \emph{misuse enablement}: circumventing the restrictions that the model's owner places on its output \parencite[p.~40]{NIST2025AML}. Each objective describes what an attacker wants; failures outside the context of adversarial use are outside the taxonomy \parencite[p.~xiii]{NIST2025AML}.
-    \item[Capability.] What the attacker controls: the training data, with or without their labels; the model's parameters (\emph{model control}); the source code of the learning algorithm; the inputs given to the deployed model; or only queries to it. For generative AI, it can also be the resources, such as documents or web pages, that the model reads at runtime \parencite[pp.~7--8, 40--41]{NIST2025AML}.
+    \item[Stage.] Training-time attacks act while the model learns its parameters. Deployment-time attacks act once the trained model has been deployed for use \parencite[pp.~5, 108, 113]{NIST2025AML}.
+    \item[Objective.] An \emph{availability breakdown} disrupts the service that the model gives its users, for instance by degrading its accuracy on all inputs. An \emph{integrity violation} forces the model to misperform and produce output that serves the attacker. A \emph{privacy compromise} leaks information about the model or its training data \parencite[pp.~6--7, 19, 39--40]{NIST2025AML}. For generative AI, NIST adds \emph{misuse enablement}, which involves circumventing the restrictions that the model's owner places on its output \parencite[p.~40]{NIST2025AML}. Each objective describes what an attacker wants. Failures outside the context of adversarial use are outside the taxonomy \parencite[p.~xiii]{NIST2025AML}.
+    \item[Capability.] The attacker may control the training data, with or without their labels, the model's parameters (\emph{model control}), the source code of the learning algorithm, or the inputs given to the deployed model. The attacker may instead have access only to queries. For generative AI, the attacker may also control resources, such as documents or web pages, that the model reads at runtime \parencite[pp.~7--8, 40--41]{NIST2025AML}.
     \item[Knowledge.] In a white-box attack the attacker knows the system in full, in a black-box attack little or nothing beyond what queries reveal, and gray-box attacks lie between the two \parencite[pp.~8--9]{NIST2025AML}.
 \end{description}
 
-Table~\ref{tab:taxonomy-classes} lists the main classes of attack that NIST distinguishes along these dimensions, with the attack studied in this report added in the last row.
+The taxonomy describes attacks by their objectives, capabilities and knowledge rather than by whether the attacker is a person or an AI agent. Table~\ref{tab:taxonomy-classes} lists the main classes of attack that NIST distinguishes along these dimensions, with the attack studied in this report added in the last row.
 
 \begin{table}[htb]
     \centering
@@ -21,9 +21,9 @@ Table~\ref{tab:taxonomy-classes} lists the main classes of attack that NIST dist
         \midrule
         Evasion & Deployment & Inputs, or queries & No & Integrity \\
         \addlinespace
-        Data poisoning, including backdoors & Training & Training data; for backdoors, also inputs & Through training & Availability, integrity; in generative AI also misuse, privacy \\
+        Data poisoning, including backdoors & Training & Training data and, for backdoors, inputs & Through training & Availability and integrity, plus misuse and privacy in generative AI \\
         \addlinespace
-        Model poisoning & Training, or by a supplier & The model's parameters & Yes, before deployment & Availability, integrity; in generative AI also privacy \\
+        Model poisoning & Training, or by a supplier & The model's parameters & Yes, before deployment & Availability and integrity, plus privacy in generative AI \\
         \addlinespace
         Fine-tuning circumvention (generative AI) & Training (fine-tuning) & The model's parameters, through fine-tuning & Yes, in a copy the attacker fine-tunes & Misuse \\
         \addlinespace
@@ -31,7 +31,7 @@ Table~\ref{tab:taxonomy-classes} lists the main classes of attack that NIST dist
         \addlinespace
         Direct prompting and indirect prompt injection & Deployment & Prompts, or resources the model reads & No & Misuse, integrity, privacy, availability \\
         \midrule
-        Bit flips in the weights (this report) & Deployment & The weights, in the file or in memory & Yes, in the deployed copy & Availability; integrity or misuse if aimed at an output \\
+        Bit flips in the weights (this report) & Deployment & The weights, in the file or in memory & Yes, in the deployed copy & Availability, or integrity or misuse if aimed at an output \\
         \bottomrule
     \end{tabular}
     \caption{The main classes of attack in NIST's taxonomy of adversarial machine learning, with the stage at which each acts, what the attacker must control, whether it changes the model's weights and the objectives it can serve \parencite[pp.~5--11, 19, 26, 31, 35, 37, 40--43, 50]{NIST2025AML}. The last row is the attack studied in this report, which is not a class of the taxonomy. Stages follow a strict reading of NIST's definitions (Section~\ref{TaxonomyBitFlips}).}

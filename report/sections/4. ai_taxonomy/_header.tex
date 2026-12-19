@@ -1,10 +1,9 @@
 \section{AI Taxonomy}
 \label{AITaxonomy}
 
-This section places the attack studied in this report, bit flips written into the weights of a model that has already been trained and deployed, among the classes of attack on AI systems. Its frame is the taxonomy of adversarial machine learning published by NIST \parencite{NIST2025AML}, which it compares with three other classifications. On a strict reading of NIST's definitions, bit flips fall between its classes: they change the model itself, as model poisoning does, but after the model has been deployed.
+This section places the attack type presented in this report, bit flips in the memory-resident weights of a pre-trained large language model (LLM), among the classes of attack on AI systems. Its frame is the taxonomy of adversarial machine learning published by NIST \parencite{NIST2025AML}, which it compares with three other classifications. On a strict reading of NIST's definitions, bit flips introduced after deployment fall between its classes. They change the model itself, as model poisoning does, but after the model has been deployed.
 
-Section~\ref{TaxonomyClasses} sets out NIST's dimensions and main classes of attack, Section~\ref{TaxonomyBitFlips} places bit flips among them, and Section~\ref{TaxonomyAttacker} relates the classes to the attacker described in the Introduction.
+Section~\ref{TaxonomyClasses} sets out NIST's dimensions and main classes of attack, and Section~\ref{TaxonomyBitFlips} places bit flips among them.
 
 \input{sections/4. ai_taxonomy/attack_classes}
 \input{sections/4. ai_taxonomy/placing_bit_flips}
-\input{sections/4. ai_taxonomy/the_attacker}
