@@ -1,12 +1,8 @@
 \subsection{Detection Implications for Targeted Changes}
 \label{AnalysisSQ3}
 
-The detector implications below apply the methods reviewed in Section~\ref{BitFlipDetection} to the tested changes. They are inferences, not measurements of detector coverage.
+The detector implications below apply the methods reviewed in Section~\ref{BitFlipDetection} to the tested changes and are inferences, not measurements of detector coverage. Because the live changes were written to process memory after model loading, an artifact digest checked only against the unchanged model file would not detect them. This is a limitation of that check's scope, not evidence that runtime integrity methods fail.
 
-Because the live changes were written to process memory after model loading, an artifact digest checked only against the unchanged model file would not detect them. This is a limitation of that check's scope, not evidence that runtime integrity methods fail.
-
-The live software writes were not DRAM disturbances. Whether such writes update error-correcting memory (ECC) check bits depends on the hardware and write path, neither of which the virtual-machine experiments assessed. The results therefore do not establish whether ECC would report the tested changes.
-
-NeuroPots monitors selected honey-neuron weights \parencite{NeuroPots2023}. Its coverage of these changes would depend on whether the affected output row is monitored. WeightSentry's reported ranges apply to floating-point weights \parencite{WeightSentry2026}. The tested models use quantized weights, and the changes affect a shared block scale. Whether a range check adapted to quantized scales would detect them, particularly after loading, remains untested.
+The live software writes were not DRAM disturbances, and the experiments do not establish whether ECC would report the tested changes. Whether the writes update error-correcting memory (ECC) check bits depends on the hardware and write path, neither of which the virtual-machine experiments assessed. NeuroPots monitors selected honey-neuron weights \parencite{NeuroPots2023}. Its coverage of these changes would depend on whether the affected output row is monitored. WeightSentry's reported ranges apply to floating-point weights \parencite{WeightSentry2026}. The tested models use quantized weights, and the changes affect a shared block scale. Whether a range check adapted to quantized scales would detect them, particularly after loading, remains untested.
 
 LM-Fix compares an internal tensor against a clean reference \parencite{LMFix2025}. A change to an output row would be detected only if it affects the tensor used by the probe. For models with tied input and output weights, a probe containing the affected token could expose the change through its input embedding, but this was not tested. The experiments do not establish whether LM-Fix would detect these changes.
