@@ -2,7 +2,7 @@
 
 [Index](README.md)
 
-Last verified: 2026-12-15.
+Last verified: 2026-12-19.
 
 ## Evidence rules
 
@@ -20,7 +20,7 @@ Last verified: 2026-12-15.
 
 | Term | Interpretation and cautions |
 |---|---|
-| Prompt-bank accuracy | Fraction of fixed questions passing regex/substrings, not a general benchmark or semantic judge. The short bank has five questions, the long bank 27. A changed answer can still pass; a baseline can be wrong. [Checks and bank format](../sim/prompts/README.md). |
+| Prompt-bank check pass rate (sometimes labelled accuracy) | Fraction of fixed questions passing regex/substrings, not semantic correctness or a general benchmark. Use "check pass" or "criterion pass" unless answers have been independently assessed. Some open-question checks accept broad keywords. A changed answer can still pass, and a baseline can be wrong. [Checks and bank format](../sim/prompts/README.md). |
 | `n_same_as_clean` | Exact text equality, not correctness. **Exception:** the recorded [live-before-after runs](live-memory.md) have internally inconsistent equality fields. |
 | Mean KLD | Change in next-token distributions relative to clean on the specified text, in nats. Higher indicates a larger distribution shift, not directly an error rate. Small negative printed values can be numerical noise. |
 | `same_top_p` | Percentage of evaluation positions whose highest-probability token agrees with the clean reference. It is not answer accuracy. |

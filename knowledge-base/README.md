@@ -23,7 +23,7 @@ Read [interpretation.md](interpretation.md) before comparing results across test
 ## Report editing guidance
 
 - [Methodology, BFA, testing, analysis and discussion section boundaries](report-methodology-structure.md) records the user's requested research framing and current report organization for future edits.
-- [Critical review notes for the Discussion](discussion-review-criteria.md) records reusable review criteria and dated comments on the draft's argument, evidence boundaries, success criteria, repetition and priorities for revision.
+- [Critical review notes for the whole report and Discussion](discussion-review-criteria.md) records reusable review criteria and dated comments on the draft's scope, evidence, methods, measurement, structure and priorities for revision.
 
 ## Paper notes
 

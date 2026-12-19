@@ -1,18 +1,17 @@
 \subsection{Finding Sources}
 \label{FindingSources}
 
-This subsection describes the focused, narrative literature review used for this report. It is not a systematic review. It summarizes how sources were found, checked and interpreted, but does not provide a complete search log or claim exhaustive coverage.
+This subsection describes the exploratory, narrative literature review used for this report. It is not a systematic review. It summarizes how sources were gathered, screened and interpreted, but does not provide a complete search log or claim exhaustive coverage.
 
-Bit-flip attacks are studied first as a general phenomenon. The narrower question, whether the mechanism has been observed against local AI models, is treated as an application of the general research rather than as the initial category. A source is relevant if it supports the physical or computational feasibility of a bit flip, a demonstration against a software or AI system, or a report of an attack in operation. Evidence from one category is not substituted for evidence from another.
+The review considers bit-flip attacks as a general phenomenon. Their use against local AI models is treated as a narrower application of that research. Relevant sources include work on the physical or computational feasibility of bit flips, demonstrations against software or AI systems, and reports of attacks in operation. Evidence from one category is not substituted for evidence from another.
 
-\paragraph{Defining the question first.}
-Each search starts from one of the sub-questions in Section~\ref{sub_questions}. Before searching, we write down what a relevant source must show, the period of interest, the systems and mechanisms covered, and the meaning of any term that could change the outcome. For example, ``a real attack'' can mean a laboratory demonstration on real hardware, or only an incident with an actual attacker and an actual victim. The two readings lead to very different results. A source about general memory faults is relevant if it supports the mechanism, while a source about AI models is relevant only if it supports a claim about model sensitivity, detection or recovery. Recent work (2023 onwards) is searched first, since the field moves quickly, while older founding papers are kept when they remain the standard reference. Fixing these criteria in advance keeps the selection consistent and prevents them from shifting to fit whatever is found.
-
-\paragraph{Splitting the search into themes.}
-A broad question is divided into themes that do not overlap, and each theme is searched on its own. A typical split for bit-flip research covers incident databases and press coverage, the hardware mechanism and fault-delivery methods, neural-network and model-weight demonstrations, model files and the software supply chain, and detection, mitigation and recovery. Each theme can then be covered in depth, and where two themes meet, their results can be compared with each other.
+\paragraph{Gathering and screening sources.}
+We gathered a pool of potentially relevant sources and carried out an initial screening. AI-generated summaries of papers helped us assess their contents and identify sources related to the report's topic. We used these summaries to filter out sources that appeared unrelated, then read the selected sources ourselves and assessed their relevance to the research. In some cases, we also checked publication or journal details. The initial screening determined whether a source appeared relevant, not whether its claims were correct.
 
 \paragraph{Types of sources.}
-We search across the following kinds of documents:
+We consider any source as a potential lead to relevant observations, regardless of its publication type or origin. This broad approach reflects the need to keep up with developments in cybersecurity, including changes driven by advances in AI. A source's potential relevance does not mean that its claims are accepted as empirical evidence without assessment.
+
+The review draws on different kinds of sources.
 \begin{itemize}
     \item Peer-reviewed papers from security and machine-learning venues (such as USENIX Security, IEEE S\&P, ACM CCS and ICML), and their preprints on arXiv.
     \item Surveys and systematisation-of-knowledge (SoK) papers, which cover many attacks at once and often comment on how realistic they are.
@@ -20,17 +19,11 @@ We search across the following kinds of documents:
     \item Vendor security advisories and CVE records.
     \item Primary incident reports written by the organisations involved, and independent investigations of those incidents.
     \item Incident databases and security vulnerability catalogues (Table~\ref{tab:databases_searched}).
-    \item security press and specialist blogs, which are used to find leads and dates but never as the only basis for a claim.
+    \item Security press and specialist blogs, which can provide leads and context.
 \end{itemize}
 
-\paragraph{Search techniques.}
-We run keyword searches on general search engines and academic indexes, phrasing each query in several ways and adding recent years or event names to reach new material. Relevant papers are then used as starting points. Their references are followed backwards, later papers citing them are followed forwards, and press articles are traced back to the advisory and the paper they report on. The ethics and disclosure sections of attack papers are read with particular care, as they state whether an experiment affected real users or systems. Where an incident database publishes its data, we download the full dataset and search its complete text for keywords, rather than relying on the website's search function, which can miss entries or ignore some fields.
-
-\paragraph{Verification.}
-A source is only used once we have opened it at its original location (publisher, conference proceedings, DOI, arXiv or official page) and confirmed its title, authors, venue, year and whether it was peer-reviewed. Quotations are taken from the original document, with page numbers. Information seen only second-hand, for example in a search-result summary or in an article quoting another source, is marked as unverified until the primary source has been read. When sources disagree, we prefer the primary source and curated catalogues over secondary summaries, and we record the disagreement.
-
-\paragraph{Assessing each source.}
-Sources are assessed qualitatively for relevance to the sub-questions and for publication status and source type. These are considerations rather than a formal numerical quality score. Sources that report an attack are also distinguished by evidence level:
+\paragraph{Assessing sources.}
+Sources are considered qualitatively in relation to the sub-questions, their methods and the type of evidence they provide. Publication status is also relevant to their assessment, although many sources on this topic are recent. These considerations are not combined into a formal numerical quality score. The review distinguishes between different kinds of evidence.
 \begin{itemize}
     \item \textbf{Confirmed in the wild:} a real attack, with a real attacker and a real victim.
     \item \textbf{Alleged or unverified:} a claim that an attack happened, without supporting evidence.
@@ -40,22 +33,17 @@ Sources are assessed qualitatively for relevance to the sub-questions and for pu
     \item \textbf{Related, different mechanism:} a real incident that was not caused by the mechanism under study, or a bit-flip that happened by accident rather than through an attack.
 \end{itemize}
 
-The source is also tagged with the scope it supports. Hardware evidence supports a fault mechanism only under the device and system conditions studied. Software simulations and laboratory demonstrations support feasibility or model sensitivity only under their stated conditions, not the occurrence of an in-the-wild attack. Evidence about one AI-model application does not by itself establish the prevalence or real-world occurrence of bit-flip attacks in general. Extrapolation requires the report to state the link being assumed, identify evidence for each link and describe the missing evidence that would otherwise be needed.
+The scope of a source also matters. Hardware evidence supports a fault mechanism only under the device and system conditions studied. Software simulations and laboratory demonstrations support feasibility or model sensitivity only under their stated conditions, not the occurrence of an in-the-wild attack. Evidence about one AI-model application does not by itself establish the prevalence or real-world occurrence of bit-flip attacks in general. Extrapolation requires the report to state the link being assumed, identify evidence for each link and describe the missing evidence that would otherwise be needed.
 
-When a claim appears across multiple sources, we give it greater weight, especially when the sources provide independent evidence. We trace their citations and underlying evidence, since repeated accounts that rely on the same original study are not independent confirmation. We do not accept every claim made in the reviewed papers. We assess each claim against its methods, assumptions and available evidence, and will discuss disagreements and qualifications in Section~\ref{Discussion}.
+Independent sources can provide stronger support for a claim than repeated accounts that rely on the same original study. We consider claims in light of their methods, assumptions and available evidence rather than accepting every claim made in the reviewed papers. Disagreements and qualifications are discussed in Section~\ref{Discussion}.
 
 These criteria are applied in the following section's review of bit-flip mechanisms and their use against AI models.
 
-\paragraph{Recording negative results.}
-Negative searches should record the query, source or database, date and result so the scope of an absence claim can be checked. The report lists database snapshots and search approaches, but does not reproduce complete per-query logs. Absence claims should therefore be supported by the recorded searches and by authoritative statements that no case is known, where available.
-
+\paragraph{Interpreting negative results.}
 There is published research on bit-flip attacks, including laboratory demonstrations and software simulations. The negative finding in this report is narrower. The public sources reviewed did not provide a confirmed in-the-wild malicious bit-flip attack in operation. This does not mean that no attack is possible, that no undisclosed incident occurred or that no laboratory demonstration exists. In particular, the lack of a public incident involving AI models is not treated as evidence that bit-flip attacks in general have not been studied or that their mechanisms are infeasible. Source absence, mechanism feasibility, model sensitivity, attacker capability and defensive value are distinct questions.
 
-\paragraph{Storing and updating sources.}
-Open-access documents are downloaded and stored with a short reading note for each source. Duplicate files are removed by comparing their checksums, and every cited source receives an entry in the bibliography. Since a search only reflects what was public on the day it was run, each search is dated, and when a known upcoming event could change a conclusion (such as the release of attack code), a date for checking again is recorded.
-
 \paragraph{Limitations.}
-Some documents could not be read, because they were behind a paywall or because the website refused automated access. Our searches were mostly carried out in English, with a smaller number in French and German. Complete query-by-query logs, result counts and screening decisions are not provided. The negative finding should therefore be read as applying to the sources and databases reviewed, not as proof of an exhaustive search. More generally, absence from the public record does not prove that an attack never happened. It only shows that none has been disclosed.
+Some documents could not be read because they were behind a paywall. When looking for actual bit-flip attack incidents, we did not search sites that did not allow automated searches. Our searches were mostly carried out in English, with a smaller number in French and German. Complete query-by-query logs, result counts and screening decisions are not provided. The negative finding should therefore be read as applying to the sources and databases reviewed, not as proof of an exhaustive search. Absence from the reviewed sources does not prove that an attack never happened or was never disclosed.
 
 % Add a row for each new database searched, with its version or size on the day of the search.
 \begin{table}[H]
