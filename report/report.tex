@@ -15,6 +15,7 @@
 \usepackage{xcolor}
 \usepackage{graphicx} % Add this package for including images
 \usepackage[hidelinks]{hyperref} % Add this package for hyperlinks
+\usepackage{xr-hyper} % cross-references between report.pdf and report_appendix.pdf
 \usepackage{caption} % Add this package for caption customization
 \captionsetup{font=small, margin=0.1\textwidth}
 \usepackage{float}
@@ -66,7 +67,24 @@
   \end{titlepage}
 }
 
+% report_appendix.tex defines \APPENDIXONLY and inputs this file to build the appendix as its own PDF.
+\ifdefined\APPENDIXONLY
+  \externaldocument{report}[report.pdf]
+\else
+  \externaldocument{report_appendix}[report_appendix.pdf]
+\fi
+
 \begin{document}
+\ifdefined\APPENDIXONLY
+\begin{center}
+  {\LARGE\bfseries Appendices\par}
+  \vspace{0.5em}
+  {\large \thetitle\par}
+  {\large \theauthor, \thedate\par}
+\end{center}
+\appendix
+\input{appendix.tex}
+\else
 
 \hypersetup{pageanchor=false}
 \maketitle
@@ -127,9 +145,6 @@
 \section{References}
 \printbibliography[heading=none]
 
-\newpage
-\appendix
-
-\input{appendix.tex}
+\fi
 
 \end{document}
