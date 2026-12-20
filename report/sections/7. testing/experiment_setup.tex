@@ -9,7 +9,7 @@ The experiments are run by \texttt{cdogsim}, the framework described in Section~
 \subsubsection{Testing Environment}
 \label{TestingEnvironment}
 
-The virtual machine runs Debian~13. It is built by Vagrant, with VirtualBox on Windows hosts or, optionally, with libvirt and KVM on Linux hosts, and it comes in the four sizes of Table~\ref{tab:setup-profiles}. Provisioning installs the pinned llama.cpp release and a Python environment containing the framework, then runs \texttt{cdogsim doctor} to check that the machine gives repeatable results. The repository is shared with the virtual machine, so results are written directly into the host's copy of the repository, so the virtual machine does not protect these shared files from changes made inside it, while the models, the llama.cpp programs and the scratch copies of the model stay on the virtual machine's own disk.
+The virtual machines run Debian~13. We used Vagrant with VirtualBox on Linux, while some runs used KVM. The Vagrant configuration provides the four sizes in Table~\ref{tab:setup-profiles}. Its provisioning installs the pinned llama.cpp release and a Python environment containing the framework, then runs \texttt{cdogsim doctor} to check that the machine gives repeatable results. The Vagrant configuration shares the repository with the virtual machine, so changes to shared files appear on the host. At least one run instead used a separate checkout inside the virtual machine, and its results were copied back afterwards. Models, llama.cpp programs and scratch copies of the model stay on the virtual machine's own disk.
 
 \begin{table}[htbp]
     \centering
@@ -46,7 +46,7 @@ The runs in virtual machines were made on three host computers, listed in Table~
     \label{tab:setup-hosts}
 \end{table}
 
-Under VirtualBox on a Windows host with Hyper-V turned on, the whole virtual machine froze once in about 15 hours of runs and had to be restarted, and on a busy host every call ran about 2.5 times slower. Runs resume cleanly after such an interruption, but speed measurements depend on how busy the host is. In about 2\,\% of runs under VirtualBox, \texttt{llama-perplexity} exited normally without printing its result. The report leaves these rows out rather than counting them as harmless or as catastrophic.
+Under VirtualBox, the whole virtual machine froze once in about 15 hours of runs and had to be restarted, and on a busy host every call ran about 2.5 times slower. Runs resume cleanly after such an interruption, but speed measurements depend on how busy the host is. In about 2\,\% of runs under VirtualBox, \texttt{llama-perplexity} exited normally without printing its result. The report leaves these rows out rather than counting them as harmless or as catastrophic.
 
 \subsubsection{Models and Data}
 \label{ModelsAndData}
