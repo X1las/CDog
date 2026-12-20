@@ -1,15 +1,9 @@
 \subsection{XOR-Mask Bit Flips}
 \label{XORMaskBitFlips}
-%We need a way to cite this section, either referring to some C articles, our own code or both.
-
 Exclusive OR (XOR) is a common way to express a controlled bit toggle, where applying a mask with only bit \(k\) set to a byte \(x\) changes that bit and leaves the others unchanged:
 \[
     x_{\mathrm{new}} = x_{\mathrm{old}} \oplus (1 \ll k).
 \]
-The operation is reversible, as applying the same mask again restores the original byte, while a multi-bit mask toggles every position set in that mask. In C, shifts must use an appropriate unsigned type and a position within the type's width, while access to the data must be granted separately from the XOR operation.
+Applying the same mask again restores the original byte, while a multi-bit mask toggles every position set in that mask \parencite{MicrosoftBitwise2022}. In C, using an unsigned integer type of at least \texttt{unsigned int} rank avoids signed-shift hazards, and the shift count must be nonnegative and smaller than the width of the promoted left operand \parencite{MicrosoftShifts2023}.
 
-It is important not to treat “XOR attack” as a single attack family comparable to Rowhammer, because XOR describes the bitwise operation used to toggle data. The mechanism and required access depend on where the data resides and how the write is made. A software process might edit an authorized model-file copy, or a controlled test harness might alter a running process's memory. A hardware fault might produce the same changed bit without executing an XOR instruction, so the operation does not determine the attacker's privileges or prove that a protected target is reachable.
-
-In this report, XOR-mask names the toggling operation, not a complete attack path. Using it in a controlled experiment establishes a chosen data change, but does not by itself establish an external actor's access or the physical reachability of the selected location. The target's numeric encoding also matters. A storage-bit change can affect a packed weight, a shared quantization field, or a floating-point sign, exponent, or fraction, with different consequences.
-
-Accordingly, this chapter uses “XOR-mask” for the controlled toggling operation and software-injection path, and “Rowhammer” for a software-triggered DRAM hardware fault. In either case, state the bit-selection strategy (random or targeted) and the attacker's model knowledge (white-box, gray-box, or black-box) separately.
+XOR describes the operation, not a complete attack path. A controlled test can use it to change a model-file copy or running-process memory, but doing so requires access to the data and does not establish that an external actor could reach the same location (Section~\ref{SimWhere}). Rowhammer, by contrast, causes a hardware fault without executing an XOR instruction \parencite{Kim2014}. In either case, the effect also depends on the numeric encoding. A changed bit can affect a packed weight, a shared quantization field, or a floating-point sign, exponent, or fraction (Section~\ref{SimAttacks}, \parencite{WeightSentry2026}).
