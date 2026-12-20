@@ -1,12 +1,10 @@
 \section{Analysis}
 \label{Analysis}
 
-This section aims to interpret the test results in relation to our central question about runtime bit-flip attacks against local AI models. The experiments provide a conditional answer because selected software flips changed model outputs, and targeted searches produced harmful answers in some tested configurations. This establishes model sensitivity under controlled conditions, not that an attacker can gain the required access, deliver a physical fault, or detect and mitigate changes in deployment. The following sections first synthesize the test results, then consider targeted searches, attacker assumptions, practical implications, and defenses.
+This section considers how bit flips may be produced and detected in local AI models, how an AI-enabled adversary might use them, and how their effects could be mitigated or reversed. Our experiments show that selected software changes can alter model outputs under controlled conditions. The literature provides possible detection and response methods, while AI-enabled attacks and the effectiveness of runtime defenses remain untested. The following sections first discuss the test findings, then consider targeted searches, attacker assumptions, prevention, and response.
 
 \input{sections/8. analysis/answer_and_synthesis}
 \input{sections/8. analysis/targeted_searches}
 \input{sections/8. analysis/threat_model}
-\input{sections/8. analysis/practical_value}
 \input{sections/8. analysis/prevention_and_response}
-\input{sections/8. analysis/open_questions}
 \input{sections/8. analysis/analysis_sq3}

@@ -63,10 +63,10 @@ The models are listed in Table~\ref{tab:setup-models}. They are instruction-tune
         Qwen3.5-0.8B & text-only file from the Ollama library, 99.8\,\% Q8\_0, with the output layer shared with the token embedding & random and targeted flips, live flips, targeted search, encryption \\
         Qwen2.5-1.5B-Instruct & Q4\_K\_M file, 68\,\% Q4\_K (5,255,424 Q4\_K blocks) & Q4\_K experiments, noise floor, determinism, HellaSwag \\
         Qwen2.5-0.5B-Instruct & Q4\_K\_M file, only 6\,\% Q4\_K & smoke tests of the pipeline \\
-        Qwen2.5-0.5B, -1.5B and -3B-Instruct & Q8\_0 files & multi-model swap campaign \\
-        Qwen2.5-3B and -7B-Instruct & Q4\_K\_M files, with the 7B file from a third party & multi-model swap campaign \\
-        Llama-3.2-1B-Instruct & Q8\_0 file from a third party & multi-model swap campaign \\
-        SmolLM2-1.7B-Instruct & Q8\_0 file from a third party & multi-model swap campaign \\
+        Qwen2.5-0.5B, -1.5B and -3B-Instruct & Q8\_0 files & cross-model swap comparison \\
+        Qwen2.5-3B and -7B-Instruct & Q4\_K\_M files, with the 7B file from a third party & cross-model swap comparison \\
+        Llama-3.2-1B-Instruct & Q8\_0 file from a third party & cross-model swap comparison \\
+        SmolLM2-1.7B-Instruct & Q8\_0 file from a third party & cross-model swap comparison \\
         \bottomrule
     \end{tabular}
     \caption{The models used in the simulations.}
