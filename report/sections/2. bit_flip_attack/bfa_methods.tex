@@ -1,9 +1,7 @@
 \subsection{BFA Selection Methods}
 \label{BFAMethods}
 
-% Not all methods have sources, these should be thrown out at the end if we don't find any, or moved to the analysis section if they get provend/displayed only after testing.
-
-The number and choice of bits are a different question from the mechanism that changes them, although the mechanism can limit the choice: DeepHammer, for example, flips at most one bit per memory page \parencite{NeuroPots2023}. A random software injector, for example, can choose bits uniformly and then toggle them with XOR, while a Rowhammer-based study may instead use a hardware-specific fault-triggering method. The following strategies summarize research approaches.
+The number and choice of bits are a different question from the mechanism that changes them, although the mechanism can limit the choice: DeepHammer, for example, flips at most one bit per memory page \parencite[as cited in][]{NeuroPots2023}. A random software injector, for example, can choose bits uniformly and then toggle them with XOR, while a Rowhammer-based study may instead use a hardware-specific fault-triggering method. The following strategies summarize research approaches.
 
 \begin{description}
     \item[Random flips.] Bits are sampled without optimizing for a chosen model outcome, providing a baseline for sensitivity and fault-coverage experiments. Research has used random flips to compare model responses with gradient-guided selection and to evaluate a defense \parencite{Rakin2019,WeightSentry2026}. Results depend on the eligible fields, number of flips, model format, and sampling procedure, and random draws are not a universal estimate of natural hardware-error rates.

@@ -52,7 +52,7 @@ The harness measured two samples of Q4\_K flips in Qwen2.5-1.5B-Instruct: a smal
 \footnotesize
 \setlength{\tabcolsep}{4pt}
 \begin{longtable}{@{}rL{0.15\textwidth}L{0.28\textwidth}L{0.28\textwidth}L{0.18\textwidth}@{}}
-    \caption{The ten checks of \texttt{cdogsim} against the earlier scripts. Earlier results are files under \texttt{archive/}, and run folders are under \texttt{sim/results/}. KL divergences are means over 512 tokens, rounded to three significant figures; \emph{top-1} is the share of tokens whose most likely prediction is unchanged, and \emph{catastrophic} is defined in Section~\ref{SimVerdicts}.}
+    \caption{The ten checks of \texttt{cdogsim} against the earlier scripts. Earlier results are files under \texttt{archive/}, and run folders are under \texttt{sim/results/}. KL divergences are means over the 255 scored positions of 512 tokens, rounded to three significant figures; \emph{top-1} is the share of tokens whose most likely prediction is unchanged, and \emph{catastrophic} is defined in Section~\ref{SimVerdicts}.}
     \label{tab:parity} \\
     \toprule
     & Check & Earlier result & \texttt{cdogsim} result & Run folder \\
