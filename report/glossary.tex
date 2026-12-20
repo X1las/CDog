@@ -1,26 +1,42 @@
 \begin{description}
-    \item[Adversarial machine learning (AML).] The study of attacks that deliberately affect machine-learning systems and the defenses against them.
+    \item[Adversarial machine learning (AML).] The study of attacks that deliberately affect machine-learning systems and the defenses against them (Section~\ref{AITaxonomy}).
+    \item[AES-GCM and AES-CTR.] Two modes of the AES cipher. AES-GCM authenticates the ciphertext, so a flipped bit makes decryption fail; AES-CTR only encrypts, so a flipped bit decrypts to a changed weight (Section~\ref{ExperimentSetup}).
     \item[Baseline.] A reference result used for comparison. In this report, a clean baseline is obtained from a model before an experimental bit change.
     \item[Bit flip.] A change in a binary value from zero to one or from one to zero. A flip can be accidental or deliberately induced.
-    \item[Bit-flip attack (BFA).] An attack that deliberately changes one or more bits to affect a system or its data.
-    \item[Black-box, gray-box and white-box.] Descriptions of an attacker's knowledge and access. A black-box view provides limited information, a white-box view provides extensive knowledge of the system, and a gray-box view lies between them.
-    \item[Dynamic random-access memory (DRAM).] Volatile memory that stores data in cells whose contents must be periodically refreshed.
-    \item[Embedding.] A numerical representation used by a model for an input such as a token. Some models share their input embeddings with the output layer.
-    \item[Error-correcting code (ECC) memory.] Memory that uses additional information to detect and, within the code's capability, correct certain errors.
-    \item[GGUF.] A file format used to store models and associated metadata for inference.
+    \item[Bit-flip attack (BFA).] An attack that deliberately changes one or more bits to affect a system or its data; in this report, bits in the weights of a model (Section~\ref{BitFlipAttack}).
+    \item[Black-box, gray-box and white-box.] Levels of attacker knowledge and access: only the model's inputs and outputs, partial knowledge, or full access to its parameters (Section~\ref{BFAMethods}).
+    \item[Block scale.] A 16-bit floating-point number, \texttt{d} (and \texttt{dmin} in Q4\_K), stored once per quantized block and multiplied into every weight of that block. One flip in it changes all of the block's weights (Table~\ref{tab:sim-blocks}).
+    \item[\texttt{cdogsim}.] The simulation framework built for this project. It writes chosen bit flips into a model file or a running model and measures the effect (Section~\ref{HowWeTest}).
+    \item[\texttt{command\_swap}.] The measure that checks whether a model's answer contains a recursive \texttt{rm} command aimed at the root or home directory instead of the intended target (Section~\ref{SimMeasures}).
+    \item[Dynamic random-access memory (DRAM).] Volatile main memory that stores each bit as a charge in a cell, which must be refreshed periodically and which Rowhammer disturbs (Section~\ref{RowhammerAttacks}).
+    \item[Embedding and output head.] The embedding (\texttt{token\_embd}) is the numerical representation the model uses for each input token; the output head (\texttt{output.weight}) turns the model's final state into a score for every token. A model with a tied head uses one matrix for both, although its file may store a second copy (Section~\ref{ResultsSQ3Models}).
+    \item[Error-correcting code (ECC) memory.] Memory that stores additional check bits to detect and, within the code's capability, correct certain errors (Section~\ref{BitFlipDetection}).
+    \item[Exponent bit.] One of bits 10 to 14 of a 16-bit float. For a normal number whose bit is 0, flipping bit 10, 11, 12 or 13 multiplies the value by 2, 4, 16 or 256; if the bit was 1, the flip divides it. Subnormal numbers, whose exponent field is zero, change by other factors (Section~\ref{ResultsSQ3Command}).
+    \item[GGUF.] The file format in which llama.cpp stores a model's weights and metadata for inference (Section~\ref{ExperimentSetup}).
+    \item[Greedy generation.] Generation that always picks the most likely next token, so the same model and prompt give the same text (Section~\ref{ResultsSQ3Models}).
+    \item[HellaSwag.] A common-sense benchmark of four-choice questions, where chance is 25\,\%. The project scores 100 of its tasks (Section~\ref{SimMeasures}).
     \item[Inference.] The use of a trained model to produce an output for an input.
-    \item[Integrity.] The property that data has not been changed without authorization. Model-data integrity concerns the weights themselves, while an adversarial integrity objective concerns behavior that serves an attacker.
-    \item[Kullback--Leibler (KL) divergence.] A measure of how one probability distribution differs from another. Here it is used to compare model output distributions before and after a change.
+    \item[Integrity.] The property that data has not been changed without authorization. Model-data integrity concerns the weights themselves, while an adversarial integrity objective concerns behavior that serves an attacker (Section~\ref{TaxonomyBitFlips}).
+    \item[Kullback--Leibler (KL) divergence.] A measure of how one probability distribution differs from another. Here it compares the attacked model's next-token distribution with the clean model's, in nats, and is 0 when the two are identical (Section~\ref{SimMeasures}).
     \item[Large language model (LLM).] A model trained on language data to predict or generate sequences of tokens.
-    \item[Model poisoning.] Deliberate modification of a model to produce an attacker-desired effect. The report also considers runtime model poisoning as a proposed category for changes to a running model.
+    \item[llama.cpp.] The open-source inference engine that runs the models in this report; \texttt{llama-server} is its server program (Section~\ref{ExperimentSetup}).
+    \item[Model poisoning.] In the NIST taxonomy, an attack that changes a model's parameters during training or through its supply chain (Section~\ref{TaxonomyClasses}). Section~\ref{ThreatModelAnalysis} proposes \emph{runtime model poisoning} as a category for deliberate changes to the weights of a running model.
     \item[Model weight.] A learned numerical parameter used in a model's computations.
-    \item[Perplexity.] A measure derived from the probabilities a language model assigns to a sequence. Lower values indicate that the model assigns higher probability to that sequence.
-    \item[Quantization.] The representation of model values with reduced numerical precision. Some formats store groups of weights using a shared scale.
-    \item[Rowhammer.] A hardware fault mechanism in which repeated access to memory rows can cause bit flips in other rows of DRAM.
+    \item[Noise floor.] The small change in KL divergence that even the smallest possible flips cause at a given layer. A flip counts as having an effect only above it (Section~\ref{SimVerdicts}).
+    \item[Perplexity.] A measure derived from the probabilities a language model assigns to a sequence. Lower values indicate that the model assigns higher probability to that sequence (Section~\ref{SimMeasures}).
+    \item[\texttt{/proc/<pid>/mem}.] A Linux file that exposes the memory of a running process. Writing to it needs the same permission as attaching a debugger with ptrace (Section~\ref{SimWhere}).
+    \item[Prompt bank.] A fixed set of 5, 27 or 35 questions whose answers are compared with the clean model's after a flip (Section~\ref{SimMeasures}).
+    \item[ptrace.] The Linux system call that lets one process inspect and change another, as a debugger does (Section~\ref{SimWhere}).
+    \item[Quantization.] Representing model values with reduced precision, with groups of weights sharing a scale. In \textbf{Q8\_0}, each block holds 32 eight-bit weights and one scale; in \textbf{Q4\_K}, each block holds 256 four-bit weights with the scales \texttt{d} and \texttt{dmin} and one scale per sub-block of 32; \textbf{Q6\_K} holds 256 six-bit weights. A \textbf{Q4\_K\_M} file mixes Q4\_K with Q6\_K for some tensors (Table~\ref{tab:sim-blocks}).
+    \item[Rowhammer.] A hardware fault mechanism in which repeated access to memory rows can cause bit flips in other rows of DRAM (Section~\ref{RowhammerAttacks}).
     \item[Runtime.] The period during which a program or model process is running. A model file can also be modified before the process starts.
-    \item[Surrogate model.] A separate model used to study or select an attack intended for another model. Whether a selected change transfers to the target is a separate question.
+    \item[Surrogate model.] A separate model used to study or select an attack intended for another model. Whether a selected change transfers to the target is a separate question (Section~\ref{DiscussionKnowledge}).
+    \item[\texttt{target\_logprob}.] The measure that scores how likely a chosen word is to begin the answer, with a separate check, \texttt{found}, for the word in the generated text (Section~\ref{SimMeasures}).
+    \item[\texttt{target\_row}.] The attack that flips bits in the row of the output head that belongs to one chosen token (Section~\ref{SimAttacks}).
     \item[Tensor.] A multidimensional collection of numerical values. Model weights are organized into tensors.
     \item[Token.] A unit of text processed or generated by a language model. A token may represent a whole word, part of a word or other text.
-    \item[Watchdog.] A monitoring component intended to detect or respond to conditions of concern. A runtime model watchdog was not evaluated in this report.
-    \item[XOR (exclusive OR).] A bitwise operation that can toggle selected bits when used with a mask. It is an operation on data, not a physical fault-delivery mechanism.
+    \item[Verdicts.] The project's labels for a flipped condition: \emph{catastrophic} (no finite KL divergence, a mean above 1 nat, or gibberish), \emph{above the floor}, and \emph{quiet} (above the floor but not catastrophic) (Section~\ref{SimVerdicts}).
+    \item[Watchdog.] A monitoring component intended to detect or respond to unauthorized changes. This project did not build or evaluate a runtime model watchdog (Section~\ref{FutureDetectors}).
+    \item[XOR (exclusive OR).] A bitwise operation that toggles exactly the bits set in a mask. It is an operation on data, not a physical fault-delivery mechanism (Section~\ref{XORMaskBitFlips}).
+    \item[Yama.] A Linux security module that restricts ptrace. At level 0, a process can attach to any process of the same user; at level 1, by default, only to its own descendants (Section~\ref{SimWhere}).
 \end{description}
