@@ -1,14 +1,16 @@
-\section{Bit Flip Attacks}
+\section{Research on Bit Flips and Bit-Flip Attacks}
 \label{BitFlipAttack}
+
+A bit flip changes a stored binary digit from zero to one or from one to zero. Model parameters are represented by bits, so a change to their stored representation can alter the values used during inference and, in turn, the model's output. The effect depends on the bit's location and encoding \parencite{Kim2014,Rakin2019,WeightSentry2026}.
 
 This section reviews the technical literature on bit-flip mechanisms, bit-selection strategies and detection approaches. It distinguishes how a bit change is delivered from how a target bit is chosen and how data is toggled.
 
 \subsection{Evidence Base and Scope}
 \label{BFAEvidenceScope}
 
-Bit-flip attacks have been studied beyond AI systems, while applying bit flips to AI-model weights is a narrower and more recent research area. Some directly relevant studies are available only as arXiv preprints, such as PrisonBreak \parencite{PrisonBreak2024}. Preprints are provisional evidence: their status alone does not make them unusable, but their methods, assumptions and corroboration need careful assessment. Other studies that first appeared on arXiv have since been peer-reviewed, such as GPUHammer \parencite{GPUHammer2025}. The source checks described in Section~\ref{FindingSources} therefore distinguish publication status from evidential strength.
+Research on bit flips includes studies of memory faults outside AI and attacks on AI-model weights \parencite{Kim2014,Rakin2019}. Some directly relevant studies are available only as arXiv preprints, such as PrisonBreak \parencite{PrisonBreak2024}. Preprints are provisional evidence: their status alone does not make them unusable, but their methods, assumptions and corroboration need careful assessment. Other studies that first appeared on arXiv have since been peer-reviewed, such as GPUHammer \parencite{GPUHammer2025}. The source checks described in Section~\ref{FindingSources} therefore distinguish publication status from evidential strength.
 
-We give greater weight to claims supported by independent sources, not to repetition of a claim that traces back to the same study. Our controlled experiments provide a separate, limited line of evidence. Selected flips affected model outputs in our tested setups, and broad patterns were consistent with some reviewed findings. They were not replications and do not establish the papers' full claims, physical fault delivery or real-world occurrence. In the forced-word experiment, the target appeared, but output became repetitive and most answers in the short question bank changed, so the result does not show a clean or generally subtle alteration (Sections~\ref{ResultsSQ1} and~\ref{ResultsSQ3Forced}). We do not endorse every claim in the reviewed papers. Disagreements and qualifications are addressed in Section~\ref{Discussion}.
+We give greater weight to claims supported by independent sources, not to repetition of a claim that traces back to the same study. Our controlled experiments provide a separate, limited line of evidence rather than replications of the reviewed studies. The interpretation of the experiments and their relationship to the literature are discussed in Sections~\ref{Analysis} and~\ref{Discussion}.
 
 \input{sections/2. bit_flip_attack/rowhammer_theory}
 \input{sections/2. bit_flip_attack/xor_mask}
