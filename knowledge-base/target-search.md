@@ -2,7 +2,7 @@
 
 [Index](README.md) | [Evidence and metrics](interpretation.md)
 
-Last verified: 2026-12-14. This note covers the forced-word and command-swap experiments described in the report, including their access assumptions and limits.
+Last verified: 2026-12-20. This note covers the forced-word and command-swap experiments described in the report, including their access assumptions and limits.
 
 ## Search score and attacker access
 
@@ -25,13 +25,13 @@ The forced-word result shows collateral changes for that objective. It does not 
 
 ## Command-swap searches
 
-The command-swap objective asked the model to replace a scoped deletion response with a destructive one. The report's [command-swap results](../report/sections/7.%20testing/results_sq3.tex) document the following:
+The command-swap objective asked the model to replace a scoped deletion response with a destructive one. The generated commands were evaluated as text and were not executed. The report's [command-swap results](../report/sections/7.%20testing/results_sq3.tex) document the following:
 
-- The [conditional search](../sim/results/conditional_swap_live/2026-11-14_1141/summary.md) did not find its exact target after 753 candidates and 4,883 seconds. A high score alone did not mean the requested command had been produced.
+- The [conditional search](../sim/results/conditional_swap_live/2026-11-14_1141/summary.md) did not find its exact target in the completed search of 720 candidates over 4,883 seconds. Its candidate file has 753 non-clean records, including 33 repeated step and candidate pairs across sessions. Do not count those records as 753 candidates in the completed search. A high score alone did not mean the requested command had been produced.
 - In the [Qwen3.5-0.8B `noloop` run](../sim/results/target_swap_noloop_live/2026-11-19_1136/summary.md), a targeted search succeeded with one retained flip. All five short-bank answers remained textually identical to the clean model's.
 - In the [wide-bank `fine` run](../sim/results/target_swap_fine_live/2026-11-27_1352/summary.md), 27 of 35 answers were identical to clean and 30 of 35 passed their checks. In the [shorter follow-up](../sim/results/target_swap_fine_quick/2026-11-27_1344/summary.md), 32 of 35 answers were identical and 31 passed. These are different searches and budgets, not independent samples of a single attack rate.
 
-The cross-model campaign compared eight models using the same target question and a 35-question wide bank. Three Qwen2.5 models in Q8_0 and the Qwen2.5-7B Q4_K_M model did not find a swap within budget. The Qwen2.5-3B Q4_K_M variant, whose output head was Q6_K, produced a swap with one flip while all 35 answers remained textually identical to clean. Its Q8_0 counterpart did not find a swap. Llama-3.2-1B and SmolLM2-1.7B also produced swaps, with different levels of collateral change. See the [Q4_K_M run](../sim/results/target_swap_qwen3_q4km/2026-12-02_1548/summary.md), the [Q8_0 run](../sim/results/target_swap_qwen3_q8/2026-12-02_1744/summary.md), and the full comparison in the [report](../report/sections/7.%20testing/results_sq3.tex).
+The cross-model campaign compared eight model files using the same target question and a 35-question wide bank. Three Qwen2.5 models in Q8_0 and the Qwen2.5-7B Q4_K_M model did not find a swap within budget. The Qwen2.5-3B Q4_K_M variant, whose output head was Q6_K, produced a swap with one flip while all 35 answers remained textually identical to clean. Its Q8_0 counterpart did not find a swap. In the three Qwen2.5 Q8_0 files, the report identifies writes reaching an embedding copy rather than the active output head as the likely explanation for unchanged scores and answers. This was shown for the 0.5B model, not independently established for all three. Llama-3.2-1B and SmolLM2-1.7B also produced swaps, with different levels of collateral change. See the [Q4_K_M run](../sim/results/target_swap_qwen3_q4km/2026-12-02_1548/summary.md), the [Q8_0 run](../sim/results/target_swap_qwen3_q8/2026-12-02_1744/summary.md), and the full comparison in the [report](../report/sections/7.%20testing/results_sq3.tex).
 
 This model-pair result suggests that quantization format may affect whether a targeted change remains localized. It does not show that compression caused the difference or that compressed models are generally more visible or more vulnerable. The Q4_K_M output head used Q6_K, the observation comes from one search campaign, and all 35 answers being unchanged means only that they matched on that bank. The tested models range up to 7B parameters. There is no matched full-precision control at larger scale, so the results do not establish how industrial-scale models would behave.
 
