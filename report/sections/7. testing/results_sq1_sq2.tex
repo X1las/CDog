@@ -1,3 +1,4 @@
+\FloatBarrier
 \subsection{Results}
 \label{ResultsSQ1SQ2}
 
@@ -82,10 +83,12 @@ Following the minimal-flip checks, four runs examine flips in quantized model fi
 
 Each arm ran for 10 seeds on Qwen3.5-0.8B. They tested random bits (8 to 32{,}768 flips), bit 14 of the Q8\_0 scale \texttt{d} (1, 3 or 8 flips) and the exponent bits of the float tensors (1, 3 or 8 flips). Short-bank accuracy was 100\,\% after eight random flips and 6\,\% after 512, while one flip of the Q8\_0 scale gave 44\,\% accuracy. This run has no KL divergence measure, so it does not use the verdict categories in Section~\ref{SimVerdicts}.
 
+\FloatBarrier
 \subsubsection{Benchmark and live-memory checks}
 \label{ResultsBenchmarkLive}
 
-The \run{hellaswag\_panel} run measures selected Q4\_K flips on a common-sense benchmark. The \run{runtime\_before\_after} run moves from file flips to flips in a running model, measuring its answers before the change, after it and after undoing it.
+\paragraph{HellaSwag benchmark}
+The \run{hellaswag\_panel} run measures selected Q4\_K flips on a common-sense benchmark. The six flips, three in \texttt{d} and three in \texttt{dmin}, fell in six of the seven locations. None fell in the middle feed-forward layers. Accuracy remained at the clean model's 62\,\% for two flips and fell to 17--29\,\% for the other four.
 
 \begin{table}[htbp]
     \centering
@@ -96,7 +99,9 @@ The \run{hellaswag\_panel} run measures selected Q4\_K flips on a common-sense b
     \label{tab:res-hellaswag}
 \end{table}
 
-The six flips, three in \texttt{d} and three in \texttt{dmin}, fell in six of the seven locations. None fell in the middle feed-forward layers. Accuracy remained at the clean model's 62\,\% for two flips and fell to 17--29\,\% for the other four.
+\FloatBarrier
+\paragraph{Live-memory checks}
+The \run{runtime\_before\_after} run moves from file flips to flips in a running model, measuring its answers before the change, after it and after undoing it.
 
 \begin{table}[htbp]
     \centering
