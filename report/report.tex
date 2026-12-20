@@ -68,7 +68,11 @@
 }
 
 % report_appendix.tex defines \APPENDIXONLY and inputs this file to build the appendix as its own PDF.
+% References into the other PDF print as plain text (e.g. "Table A.2"), without a clickable link.
+\makeatletter\renewcommand{\hyper@linkfile}[3]{#1}\makeatother
 \ifdefined\APPENDIXONLY
+  \renewcommand{\thetable}{A.\arabic{table}}
+  \renewcommand{\thefigure}{A.\arabic{figure}}
   \externaldocument{report}[report.pdf]
 \else
   \externaldocument{report_appendix}[report_appendix.pdf]
