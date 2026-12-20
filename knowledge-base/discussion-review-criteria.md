@@ -4,6 +4,12 @@
 
 Last reviewed: 2026-12-19. This note records a professor-style review of the Discussion and, later, the whole report. It combines reusable review criteria with observations about the draft at dated review points. Recheck the manuscript before treating draft-specific observations as current.
 
+## Update from 2026-12-20
+
+The report now has the title *Investigating Bit Flips in Local Language Models* and populated [abstract](../report/abstract.tex), [glossary](../report/glossary.tex), [AI disclosure](../report/disclosure.tex) and [conclusion](../report/sections/11.%20conclusion/_header.tex). References below to the earlier title or placeholder sections describe the 2026-12-19 draft, not the current state.
+
+The [Introduction](../report/sections/1.%20introduction/scope_and_limitations.tex) now briefly identifies the major experimental boundaries. The [Testing section](../report/sections/7.%20testing/_header.tex) was also revised to distinguish the VM arrangements, qualify repeatability and dirty code, summarize selected measured results, and state that generated commands were not executed. Recheck the underlying records and the remainder of the earlier review before treating other observations as resolved.
+
 ## Overall assessment
 
 The Discussion is careful about evidence limits and usefully distinguishes model sensitivity from fault delivery, deployment access and real-world harm. Its main weakness is that it often repeats what the experiments do not establish instead of synthesizing what the evidence does establish, why it matters, and how strongly the claim is supported. Preserve the caution, but use it to build a clearer argument rather than repeating caveats in each subsection.
@@ -39,7 +45,7 @@ These are possible additions, not required subsections. Include only those that 
 - **External validity of the serving stack.** The experiments use particular local GGUF models and a specific inference framework. Discuss what may change with another backend, tokenizer or chat template, decoding settings, wrapper, hardware, or deployment pipeline. In particular, a generated destructive command is not the same as a command being executed, and tool-mediated systems may transform or gate outputs. Keep these as scope questions unless tested.
 - **Reproducibility and version sensitivity.** Consider whether an independent reader could reproduce the key outcomes from the recorded model hashes, software versions, configs, seeds, host conditions and raw run data. Explain which details are frozen and which may affect results, such as backend updates, host load or search randomness. The goal is to distinguish repeatability of a documented configuration from general reproducibility across environments.
 - **Risk prioritization and deployment controls.** The report identifies possible harms but does not estimate likelihood or compare scenarios. A discussion could rank illustrative scenarios by required access, persistence, observability, exposed asset and consequence, while clearly labeling any ranking as qualitative. It could also ask which existing controls interrupt each step of the attack path, rather than presenting a generic list of defenses.
-- **Dual-use and responsible communication.** Because the experiments include a destructive-command output, discuss how the demonstration is safely bounded: commands are evaluated as text rather than executed, and no deployment is targeted. Consider whether the report should explain safe handling of artifacts or avoid giving readers an impression that a lab output is a verified end-to-end exploit. The current [Disclosure](../report/disclosure.tex) is a placeholder, so revisit this topic if that section is completed.
+- **Dual-use and responsible communication.** Because the experiments include a destructive-command output, explain how the demonstration is safely bounded. Commands are evaluated as text rather than executed, and no deployment is targeted. Avoid giving readers an impression that a lab output is a verified end-to-end exploit. The [Disclosure](../report/disclosure.tex) now describes AI assistance rather than serving as a placeholder.
 
 ## Whole-report review from 2026-12-19
 

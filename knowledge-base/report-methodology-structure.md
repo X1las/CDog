@@ -2,7 +2,7 @@
 
 [Knowledge base](README.md) | [Writing and citation style](writing-style.md) | [Evidence and metrics](interpretation.md)
 
-Last verified: 2026-12-19. This note records the user's requested framing and the current division between the report's methodology, BFA background, testing, analysis, discussion and future-work sections. Read it before revising those sections so that later edits preserve the agreed scope and do not reintroduce duplication.
+Last verified: 2026-12-20. This note records the user's requested framing and the current division between the report's methodology, BFA background, testing, analysis, discussion and future-work sections. Read it before revising those sections so that later edits preserve the agreed scope and do not reintroduce duplication.
 
 ## User-directed decisions
 
@@ -14,6 +14,8 @@ Last verified: 2026-12-19. This note records the user's requested framing and th
 - Separate mechanism feasibility, model sensitivity, attacker capability, and real-world occurrence. Software-selected flips in the test framework do not demonstrate physical fault delivery, including Rowhammer.
 - Treat preprints as provisional evidence, not automatically unusable evidence. Give more weight to claims supported by independent sources, not to repetition derived from the same study. Assess claims critically and record disagreements rather than implying agreement with every paper.
 - Describe the experiments as a separate, limited evidence stream. They are not replications of the cited studies and do not establish the papers' full claims, hardware delivery, or real-world occurrence. The forced-word experiment reached its target in the tested setup but produced repetitive output and changed most answers in the short question bank, so do not present it as a clean or generally subtle alteration.
+- The [Introduction's scope](../report/sections/1.%20introduction/scope_and_limitations.tex) gives a short account of the main experimental limits. File flips happen before loading and live flips affect a running process. Neither demonstrates physical delivery or an intrusion. AI-assisted selection, runtime detection and recovery from unknown corruption were not evaluated.
+- The [threat-model analysis](../report/sections/8.%20analysis/threat_model.tex) proposes runtime model poisoning as a possible category for deliberate changes to a running model. This is the report's proposal, not an established NIST category. The controlled live changes are not themselves an adversarial attack.
 - The user first limited edits to the methodology, then asked to reduce overlap with the BFA section, align the methodology with the rest of the report, and move material between sections. The current agreed structure below reflects those later requests.
 
 ## Current section responsibilities
@@ -33,9 +35,11 @@ The main LaTeX document keeps Research Methodology before Bit Flip Attacks. Test
 - If the reviewed-source finding changes, update the search record and its scope. Do not turn the existing non-systematic review into an exhaustive or systematic claim without doing and documenting that work.
 - If adding claims about preprints, corroboration, or project experiments, keep the evidence distinction and limitations above. Cite external research for paper findings and use run records for results from the project's tests.
 - Keep technical descriptions of BFA mechanisms and published approaches in the BFA section. Keep search and source-evaluation procedure in the methodology. Keep the framework implementation and experimental protocol in Testing.
+- For the test environment, distinguish the [Vagrant shared-folder configuration](../vm/Vagrantfile) from the separately documented VM checkout whose [results were copied back](../sim/docs/target-swap-rm-rf-experiment.md). VirtualBox was used with Vagrant on Linux, and some runs used KVM. Run records describe the guest OS, so do not infer a Windows host or a host-specific provider from those records alone.
+- The [results](../report/sections/7.%20testing/results_sq1_sq2.tex) now include brief descriptions of measured outcomes alongside the tables. Keep those observations in Testing and broader interpretation in Analysis. The [command-swap results](../report/sections/7.%20testing/results_sq3.tex) explicitly state that generated commands were not executed.
 - For analysis of targeted behavior, quantization effects, and attacker knowledge assumptions, follow [Evidence and interpretation](interpretation.md) and [Targeted-answer and command-swap searches](target-search.md). Treat the proposed role of quantization in localized behavior as a hypothesis until matched-format experiments isolate it.
 - For report prose and citation formatting, follow [Writing and citation style](writing-style.md). For interpreting experimental evidence, follow [Evidence and metrics](interpretation.md).
-- Before submission, check that the title, research question, sub-questions, abstract, conclusion and actual evaluations make the same bounded claim. The [critical review notes](discussion-review-criteria.md) record dated cross-report comments, including measurement validity, adaptive-search interpretation and incomplete front or back matter.
+- Before submission, check that the title, research question, sub-questions, abstract, conclusion and actual evaluations make the same bounded claim. The title is *Investigating Bit Flips in Local Language Models*. The [abstract](../report/abstract.tex), [glossary](../report/glossary.tex), [AI disclosure](../report/disclosure.tex) and [conclusion](../report/sections/11.%20conclusion/_header.tex) are populated. The disclosure states that AI made a substantial contribution and that the authors remain responsible for the final work. Earlier placeholder observations in the [critical review notes](discussion-review-criteria.md) are historical.
 
 ## Sources checked
 

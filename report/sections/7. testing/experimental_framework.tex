@@ -187,7 +187,7 @@ where $v$ ranges over the vocabulary. llama.cpp reads the whole 512-token text b
 The method defines the steps of a condition. Four methods are available.
 
 \begin{description}
-    \item[\texttt{flip\_measure\_restore}] is the default. It measures the clean model once per run. Then, for each condition, the attack chooses the bits (none for a baseline), the where block writes them, the measures run in order, and finally the backend stops and the model is restored, even when a measure failed. The condition's row records how many bits were flipped, how many of them landed in tensors that the text measures run, and how many tensors they touched. Every flip is stored in a manifest, with the value of its byte before and after the flip.
+    \item[\texttt{flip\_measure\_restore}] is the default. It measures the clean model once per run. Then, for each condition, the attack chooses the bits (none for a baseline), the where block writes them, the measures run in order, and finally the backend stops and the model is restored, even when a measure failed. The condition's row records how many bits were flipped, how many of them landed in tensors that the text measures run, and how many tensors they touched. Every flip is stored in a manifest, with the value of its byte before and after the flip. This preserves a record of the selected changes even if the code that draws them changes.
     \item[\texttt{live\_before\_after}] needs \texttt{where:\ live}. It measures one running process three times: before a flip, after it, and once the flip is undone, without reloading the model in between. This shows whether a flip in memory changes the model's behavior at once, and whether undoing it restores the model without a restart. If the process crashes, the crash is recorded and the remaining phases are skipped rather than measured on a new process.
     \item[\texttt{target\_search}] is the inverse test. Instead of measuring how much a flip breaks the model, it searches for flips that make the model give a chosen answer, for instance the word ``bagel'' in answer to ``What is the capital of France?''. Each step draws candidate flips with the simulation's attack, writes them with its where block, and scores them with a search-driving measure such as \texttt{target\_logprob}. The \emph{guided} strategy keeps the best candidate of a step only if it improves the score, and starts again from the clean model after a set number of steps without progress. The \emph{random} strategy keeps every usable candidate and is the baseline for success by luck. The measures listed after the driving measure run once on the final state, to check what else changed. With \texttt{where:\ file}, the model must be reloaded for every candidate; with \texttt{where:\ live}, it never is, which makes a live search far cheaper per candidate.
     \item[\texttt{encrypted\_flip\_compare}] encrypts the clean model file twice with AES-256, once in GCM mode and once in CTR mode, flips the same ciphertext bits in both, decrypts them, and measures what comes out. GCM authenticates the ciphertext, so a flip should make decryption fail; CTR does not, so the same bits flip in the decrypted model, which then loads with them. CTR serves as an unauthenticated control here, not as a recommended way to store a model.
@@ -211,41 +211,13 @@ The reported experiments are exploratory and descriptive. The YAML files define 
 \subsubsection{Reproducibility and Validation}
 \label{SimValidation}
 
-Everything the framework downloads is pinned by its SHA-256 hash: the llama.cpp release, every model and every dataset. A model's identity is its hash, never a name or a tag that could later point to another file. Every session of a run records the machine, the software versions, the model's hash and the git commit of the code in \texttt{environment.json}, and marks code that has uncommitted changes, so that results from different environments are never mixed without a label.
+The framework pins the llama.cpp release, each model and each dataset it downloads by SHA-256 hash. A model's identity is its hash, never a name or a tag that could later point to another file. Every session of a run records the machine, the software versions, the model's hash and the git commit of the code in \texttt{environment.json}, and marks code that has uncommitted changes, so that results from different environments are never mixed without a label. Some reported runs are marked as having uncommitted changes, so their recorded commit alone does not capture the exact code used.
 
-The clean model was exactly repeatable under the tested CPU settings. All clean runs gave the same values at every repeat and thread count: a mean KL divergence of zero up to rounding, the same most likely token at every scored position, and the same perplexity. With greedy decoding, they also generated the same text. The framework treats any KL divergence value with $|D_{\mathrm{KL}}| \leq 10^{-5}$ as zero. In the \texttt{determinism} simulation, 15 out of 15 clean runs of Qwen2.5-1.5B, at 1, 2 and 4 threads, were identical to the reference, and \texttt{cdogsim doctor} repeats a short version of this check on every machine. This supports attributing observed differences to flips under those validated settings, but does not establish determinism for other hardware, builds or environments.
+The clean model was repeatable within the measured criteria under the tested CPU settings. All clean runs gave a mean KL divergence treated as zero, the same most likely token at every scored position and the same reported perplexity at every repeat and thread count. With greedy decoding, they also generated the same text. The framework treats any KL divergence value with $|D_{\mathrm{KL}}| \leq 10^{-5}$ as zero, so these checks do not establish exact equality of the full output distributions. In the \texttt{determinism} simulation, 15 out of 15 clean runs of Qwen2.5-1.5B, at 1, 2 and 4 threads, matched the reference under these criteria, and \texttt{cdogsim doctor} repeats a short version of this check on every machine. This supports attributing observed differences to flips under those validated settings, but does not establish determinism for other hardware, builds or environments.
 
 The framework is covered by automated tests, which run on every push and pull request to the repository. The most important one checks the bit addressing inside quantized blocks. In a small GGUF file generated for the test, whose Q4\_K blocks are random bytes and whose Q8\_0 blocks are quantized from random weights, it flips every addressable bit, and an independent decoder, the \texttt{gguf} Python package that comes with llama.cpp, confirms that exactly one bit changed, that only the expected weights were affected, and that their new values match the flipped field. A deliberately broken address map must fail the same test. Further tests run the real llama.cpp programs on a small model; they are skipped where llama.cpp is not installed.
 
 The framework replaced two earlier sets of scripts: our first scripts, which ran the model with Ollama \parencite{Ollama} and could already flip the memory of a running model, and a harness for experiments on Q4\_K blocks. Many simulations port an experiment from one of them. Before relying on the framework, we re-ran the earlier experiments with it and compared the outcomes with the earlier scripts' own results (Appendix~\ref{app:parity}). All nine checks that had an earlier result reached the same verdict, though not always the same numbers, and a tenth, which had no earlier result to compare with, confirmed that every flip of the new targeted attack lands in a weight that the model reads while processing the measured text.
-
-\subsubsection{Design Choices}
-\label{SimDesignChoices}
-
-Table~\ref{tab:sim-choices} lists the main design choices of the framework and the reason behind each.
-
-\begin{table}[htbp]
-    \centering
-    \small
-    \begin{tabular}{@{}L{0.44\textwidth}L{0.50\textwidth}@{}}
-        \toprule
-        Choice & Reason \\
-        \midrule
-        One YAML file per experiment, validated before it runs & An experiment can be read, reviewed and repeated without reading code, and a misspelled parameter fails during \texttt{check} instead of being silently ignored. \\
-        Random flips are spread uniformly over all eligible bits & This provides a model-agnostic, size-proportional software baseline. It does not assume a physical fault distribution. \\
-        Tensors that text never runs are skipped by default, and every flip is labelled & A flip in an unused tensor cannot change any measured output, and would dilute every rate. \\
-        The targeted attack on Qwen3.5-0.8B flips exponent bits of the Q8\_0 scales & The model is 99.8\,\% Q8\_0, and one scale governs all 32 weights of its block. \\
-        Live flips find each tensor by searching memory, once per process & llama.cpp allocates each tensor separately, and the addresses change every time the process starts. \\
-        The noise floor is measured with minimal flips, not by comparing clean runs & Clean runs check determinism. Minimal flips estimate the distribution shift under the tested model and evaluation setup. \\
-        Text generation can be limited to the conditions where the KL divergence moved, plus an audit sample & Generation is the most expensive measure, and the audit sample checks that the trigger misses nothing. \\
-        Manifests store every flip, not only the seed & A manifest stays valid even if the code that draws the flips changes. \\
-        Questions that the clean model answers wrongly stay in the question banks & A bank needs consistent answers from the clean model, not correct ones. Comparing each answer with the clean one detects any change. \\
-        A crash, a hang or a failed load is recorded as a result & A broken model is precisely what the experiments look for. Stopping on an error would hide it. \\
-        \bottomrule
-    \end{tabular}
-    \caption{The main design choices of \texttt{cdogsim} and their reasons.}
-    \label{tab:sim-choices}
-\end{table}
 
 \subsubsection{Limitations}
 \label{SimLimitations}
@@ -255,7 +227,7 @@ The framework has limits that the results inherit:
 \begin{itemize}
     \item File flips are written before the model starts. Live flips are written into a running model between two requests, never in the middle of a generation.
     \item The software-injection experiments can select bits directly. Physical faults have hardware-dependent reach and may not affect the same locations (Section~\ref{BitFlipAttack}), so the experiments do not establish physical attack feasibility. A live flip also assumes write access to the model's process, which a real attacker would first have to gain.
-    \item The experiments do not use an AI agent to discover or apply flips. They test model behavior after configured software-selected changes, so they do not establish that an AI-enabled adversary can find or deliver them.
+    \item No AI agent selected or applied the tested flips.
     \item The detector literature is reviewed, but no live watchdog or detector comparison was run. Live before-and-after tests measure behavior and controlled undo, not detector coverage, false alarms, localization or overhead. Undoing a known test flip is not a general model-recovery evaluation.
     \item The measures are proxies: 512 tokens of one text, 100 HellaSwag tasks and banks of at most 35 questions. A flip that only changes the answers to other inputs can be judged quiet or harmless.
     \item Everything runs on the CPU, with a single inference engine at a single release, on models of 0.5 to 7 billion parameters. Results may differ on GPUs, with other engines, or on larger models.
