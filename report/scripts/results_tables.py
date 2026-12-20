@@ -47,6 +47,7 @@ RUNS = {
     "determinism": "determinism/2026-10-20_1830",
     "hellaswag": "hellaswag_panel/2026-10-21_1700",
     "runtime": "runtime_before_after/2026-12-07_2054",   # the rerun after the live-method fix (ed0ce9a)
+    "encryption": "encrypted_model/2026-11-07_1408",
 }
 
 MINUS = "$-$"
@@ -339,6 +340,24 @@ def runtime() -> str:
     return "\n".join([*lines, r"        \bottomrule", r"\end{tabular}"])
 
 
+def encryption() -> str:
+    """Both modes of encrypted_flip_compare, per flip count; the answer counts list the seeds in order."""
+    rows = rp.load_rows(run_dir("encryption"))
+    ok = rows[rows.status == "ok"].sort_values(["attack.num_flips", "seed"])
+    lines = [r"\begin{tabular}{@{}rrrrrr@{}}", r"        \toprule",
+             r"         &  & GCM & \multicolumn{3}{c}{CTR} \\",
+             r"        \cmidrule(lr){3-3}\cmidrule(lr){4-6}",
+             r"        flips & $n$ & \shortstack[c]{failed\\authentication} & \shortstack[c]{decrypted\\and ran}"
+             r" & \shortstack[c]{correct answers\\(of 5), per seed} & \shortstack[c]{same as clean\\(of 5), per seed} \\",
+             r"        \midrule"]
+    for n, g in ok.groupby("attack.num_flips"):
+        ran = (g.ctr_decrypt_status == "ok") & (g.ctr_measure_status == "completed") & (g.ctr_n_errors == 0)
+        lines.append(row(int(n), len(g), int((g.gcm_decrypt_status == "auth_failed").sum()), int(ran.sum()),
+                         ", ".join(str(int(x)) for x in g.ctr_n_correct),
+                         ", ".join(str(int(x)) for x in g.ctr_n_same_as_clean)))
+    return "\n".join([*lines, r"        \bottomrule", r"\end{tabular}"])
+
+
 TABLES = {
     "res_q4k_field": q4k_field,
     "res_q4k_headline": q4k_headline,
@@ -348,6 +367,7 @@ TABLES = {
     "res_determinism": determinism,
     "res_hellaswag": hellaswag,
     "res_runtime": runtime,
+    "res_encryption": encryption,
 }
 
 
