@@ -7,11 +7,15 @@
   sortcites=true
 ]{biblatex}
 \setlength{\bibitemsep}{0.5em}
+\setcounter{biburlnumpenalty}{9000}
+\setcounter{biburllcpenalty}{7000}
+\setcounter{biburlucpenalty}{8000}
 \addbibresource{references.bib}
 \usepackage{parskip}
 \usepackage{xcolor}
 \usepackage{graphicx} % Add this package for including images
-\usepackage{hyperref} % Add this package for hyperlinks
+\usepackage[hidelinks]{hyperref} % Add this package for hyperlinks
+\usepackage{xr-hyper} % cross-references between report.pdf and report_appendix.pdf
 \usepackage{caption} % Add this package for caption customization
 \captionsetup{font=small, margin=0.1\textwidth}
 \usepackage{float}
@@ -63,7 +67,28 @@
   \end{titlepage}
 }
 
+% report_appendix.tex defines \APPENDIXONLY and inputs this file to build the appendix as its own PDF.
+% References into the other PDF print as plain text (e.g. "Table A.2"), without a clickable link.
+\makeatletter\renewcommand{\hyper@linkfile}[3]{#1}\makeatother
+\ifdefined\APPENDIXONLY
+  \renewcommand{\thetable}{A.\arabic{table}}
+  \renewcommand{\thefigure}{A.\arabic{figure}}
+  \externaldocument{report}[report.pdf]
+\else
+  \externaldocument{report_appendix}[report_appendix.pdf]
+\fi
+
 \begin{document}
+\ifdefined\APPENDIXONLY
+\begin{center}
+  {\LARGE\bfseries Appendices\par}
+  \vspace{0.5em}
+  {\large \thetitle\par}
+  {\large \theauthor, \thedate\par}
+\end{center}
+\appendix
+\input{appendix.tex}
+\else
 
 \hypersetup{pageanchor=false}
 \maketitle
@@ -124,9 +149,6 @@
 \section{References}
 \printbibliography[heading=none]
 
-\newpage
-\appendix
-
-\input{appendix.tex}
+\fi
 
 \end{document}

@@ -1,5 +1,8 @@
 all:
 	latexmk -pdf -interaction=nonstopmode report.tex
+	latexmk -pdf -interaction=nonstopmode report_appendix.tex
+	latexmk -pdf -interaction=nonstopmode report.tex
+	latexmk -pdf -interaction=nonstopmode report_appendix.tex
 
 clean:
 	latexmk -C

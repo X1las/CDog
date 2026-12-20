@@ -2,6 +2,7 @@
 python3venv
 report/*
 !report/report.pdf
+!report/report_appendix.pdf
 !report/sections/
 !report/scripts/
 vm/.vagrant/
