@@ -1,4 +1,14 @@
 \section{Future Work}
 \label{FutureWork}
 
-% Future Work goes here.
+% Ranked follow-up tests and AI-selector criteria moved from X1las's draft Discussion
+% (testing_approach.tex and ai_assisted_selection.tex) at Enoal's request. Other future work can be added here.
+
+Three follow-up tests would reduce the largest uncertainties of the Discussion, in this order:
+\begin{enumerate}
+    \item Compare the same checkpoint across quantized formats that share the attacked field, holding the target, output head, mutation field, candidate budget, and control prompts constant, and add the original-precision model as a separate control, whose weights have no block scale to flip. Repeated searches would test whether format changes localization rather than confounding it with model family or head layout.
+    \item Re-evaluate targeted outputs with held-out prompts and an explicit task-level rubric, alongside the existing exact-text checks. Match candidate and wall-clock budgets across random and guided selection, and report score, target occurrence, coherent task success, collateral effects, and unsuccessful runs separately.
+    \item Evaluate runtime detectors against known post-load mutations using both broad and targeted changes. Report detection coverage, false alarms, latency, overhead, and restoration of the clean behavior, keeping detector performance distinct from successful reversal of a known change.
+\end{enumerate}
+
+Outside this ranking, the selection of bits by an AI system was not evaluated (Section~\ref{DiscussionKnowledge}). An AI system could be studied as a candidate-ranking method, but useful evidence would require held-out models, fixed information and query budgets, comparison with random and domain-specific baselines, and separate measures of target success and collateral effects. Better candidate ranking would not establish transfer to a different checkpoint or provide a way to write the selected bit.
