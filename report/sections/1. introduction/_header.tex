@@ -5,7 +5,7 @@ In our earlier report, we posited that autonomous agents could hack other system
 
 The threat we consider therefore includes both autonomous agents and human attackers empowered by AI. A malicious user might employ a jailbroken or purpose-built model to help alter another AI model's weights at runtime, potentially resulting in altered statements. More broadly, AI assistance could make complex, established attack techniques more practical by reducing the expertise and effort required, and by identifying patterns or connections in noisy or seemingly unrelated data that might otherwise go unnoticed. This motivates examining such techniques not because AI invented them, but because AI may change who can carry them out and at what scale.
 
-This report focuses on bit-flip attacks (BFAs) that alter model-weight data in a running model. We ask whether this kind of corruption can produce targeted, potentially subtle changes in model behavior, and how it can be detected and mitigated. The Hugging Face incident did not involve BFAs on model weights. This report examines bit flips as a distinct model-integrity risk.
+This report focuses on BFAs that alter model-weight data in a running model. We ask whether this kind of corruption can produce targeted, potentially subtle changes in model behavior, and how it can be detected and mitigated. The Hugging Face incident did not involve BFAs on model weights. This report examines bit flips as a distinct model-integrity risk.
 
 \input{sections/1. introduction/the_problem}
 \input{sections/1. introduction/scope_and_limitations}

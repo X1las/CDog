@@ -3,7 +3,7 @@
 
 This subsection describes the exploratory, narrative literature review used for this report. It is not a systematic review. It summarizes how sources were gathered, screened and interpreted, but does not provide a complete search log or claim exhaustive coverage.
 
-The review considers bit-flip attacks as a general phenomenon. Their use against local AI models is treated as a narrower application of that research. Relevant sources include work on the physical or computational feasibility of bit flips, demonstrations against software or AI systems, and reports of attacks in operation. Evidence from one category is not substituted for evidence from another.
+The review considers BFAs as a general phenomenon. Their use against local AI models is treated as a narrower application of that research. Relevant sources include work on the physical or computational feasibility of bit flips, demonstrations against software or AI systems, and reports of attacks in operation. Evidence from one category is not substituted for evidence from another.
 
 \paragraph{Gathering and screening sources.}
 We gathered a pool of potentially relevant sources and carried out an initial screening. AI-generated summaries of papers helped us assess their contents and identify sources related to the report's topic. We used these summaries to filter out sources that appeared unrelated, then read the selected sources ourselves and assessed their relevance to the research. In some cases, we also checked publication or journal details. The initial screening determined whether a source appeared relevant, not whether its claims were correct.
@@ -13,14 +13,16 @@ We consider any source as a potential lead to relevant observations, regardless 
 
 The review draws on different kinds of sources.
 \begin{itemize}
-    \item Peer-reviewed papers from security and machine-learning venues (such as USENIX Security, IEEE S\&P, ACM CCS and ICML), and their preprints on arXiv.
-    \item Surveys and systematisation-of-knowledge (SoK) papers, which cover many attacks at once and often comment on how realistic they are.
-    \item Official and institutional documents, such as those of NIST, ENISA, MITRE and OWASP.
-    \item Vendor security advisories and CVE records.
+    \item Peer-reviewed papers from security and machine-learning venues, such as USENIX Security, the Institute of Electrical and Electronics Engineers (IEEE) Symposium on Security and Privacy, the Association for Computing Machinery (ACM) Conference on Computer and Communications Security and the International Conference on Machine Learning, and their preprints on arXiv.
+    \item Surveys and systematisation-of-knowledge papers, which cover many attacks at once and often comment on how realistic they are.
+    \item Official and institutional documents, such as those of the National Institute of Standards and Technology (NIST), the European Union Agency for Cybersecurity, MITRE and the Open Worldwide Application Security Project (OWASP).
+    \item Vendor security advisories and Common Vulnerabilities and Exposures records.
     \item Primary incident reports written by the organisations involved, and independent investigations of those incidents.
     \item Incident databases and security vulnerability catalogues (Table~\ref{tab:databases_searched}).
     \item Security press and specialist blogs, which can provide leads and context.
 \end{itemize}
+
+The databases in Table~\ref{tab:databases_searched} include MITRE's Adversarial Threat Landscape for Artificial-Intelligence Systems (ATLAS), the AI, Algorithmic, and Automation Incidents and Controversies (AIAAIC) repository and the AI Vulnerability Database (AVID). They also include resources maintained by the Organisation for Economic Co-operation and Development (OECD) and the Cybersecurity and Infrastructure Security Agency (CISA).
 
 \paragraph{Assessing sources.}
 Sources are considered qualitatively in relation to the sub-questions, their methods and the type of evidence they provide. Publication status is also relevant to their assessment, although many sources on this topic are recent. These considerations are not combined into a formal numerical quality score. The review distinguishes between different kinds of evidence.
@@ -33,17 +35,17 @@ Sources are considered qualitatively in relation to the sub-questions, their met
     \item \textbf{Related, different mechanism:} a real incident that was not caused by the mechanism under study, or a bit-flip that happened by accident rather than through an attack.
 \end{itemize}
 
-The scope of a source also matters. Hardware evidence supports a fault mechanism only under the device and system conditions studied. Software simulations and laboratory demonstrations support feasibility or model sensitivity only under their stated conditions, not the occurrence of an in-the-wild attack. Evidence about one AI-model application does not by itself establish the prevalence or real-world occurrence of bit-flip attacks in general. Extrapolation requires the report to state the link being assumed, identify evidence for each link and describe the missing evidence that would otherwise be needed.
+The scope of a source also matters. Hardware evidence supports a fault mechanism only under the device and system conditions studied. Software simulations and laboratory demonstrations support feasibility or model sensitivity only under their stated conditions, not the occurrence of an in-the-wild attack. Evidence about one AI-model application does not by itself establish the prevalence or real-world occurrence of BFAs in general. Extrapolation requires the report to state the link being assumed, identify evidence for each link and describe the missing evidence that would otherwise be needed.
 
 Independent sources can provide stronger support for a claim than repeated accounts that rely on the same original study. We consider claims in light of their methods, assumptions and available evidence rather than accepting every claim made in the reviewed papers. Disagreements and qualifications are discussed in Section~\ref{Discussion}.
 
 These criteria are applied in the following section's review of bit-flip mechanisms and their use against AI models.
 
 \paragraph{Interpreting negative results.}
-There is published research on bit-flip attacks, including laboratory demonstrations and software simulations. The negative finding in this report is narrower. The public sources reviewed did not provide a confirmed in-the-wild malicious bit-flip attack in operation. This does not mean that no attack is possible, that no undisclosed incident occurred or that no laboratory demonstration exists. In particular, the lack of a public incident involving AI models is not treated as evidence that bit-flip attacks in general have not been studied or that their mechanisms are infeasible. Source absence, mechanism feasibility, model sensitivity, attacker capability and defensive value are distinct questions.
+There is published research on BFAs, including laboratory demonstrations and software simulations. The negative finding in this report is narrower. The public sources reviewed did not provide a confirmed in-the-wild malicious BFA in operation. This does not mean that no attack is possible, that no undisclosed incident occurred or that no laboratory demonstration exists. In particular, the lack of a public incident involving AI models is not treated as evidence that BFAs in general have not been studied or that their mechanisms are infeasible. Source absence, mechanism feasibility, model sensitivity, attacker capability and defensive value are distinct questions.
 
 \paragraph{Limitations.}
-Some documents could not be read because they were behind a paywall. When looking for actual bit-flip attack incidents, we did not search sites that did not allow automated searches. Our searches were mostly carried out in English, with a smaller number in French and German. Complete query-by-query logs, result counts and screening decisions are not provided. The negative finding should therefore be read as applying to the sources and databases reviewed, not as proof of an exhaustive search. Absence from the reviewed sources does not prove that an attack never happened or was never disclosed.
+Some documents could not be read because they were behind a paywall. When looking for actual BFA incidents, we did not search sites that did not allow automated searches. Our searches were mostly carried out in English, with a smaller number in French and German. Complete query-by-query logs, result counts and screening decisions are not provided. The negative finding should therefore be read as applying to the sources and databases reviewed, not as proof of an exhaustive search. Absence from the reviewed sources does not prove that an attack never happened or was never disclosed.
 
 % Add a row for each new database searched, with its version or size on the day of the search.
 \begin{table}[H]
